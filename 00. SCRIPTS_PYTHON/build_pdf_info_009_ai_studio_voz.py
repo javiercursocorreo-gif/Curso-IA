@@ -149,8 +149,27 @@ def build_pdf():
     story.append(t_p2)
     story.append(Spacer(1, 5))
 
-    # 4. 3 Preguntas de reflexión en el aula
-    story.append(Paragraph("4. Tres preguntas clave para comentar en el aula", sec_title))
+    # 4. Ampliación: PDF a Animación 2D/3D con Voz
+    story.append(Paragraph("4. Ampliación: De PDF o Cuento a Animación Interactiva con Voz (Gratis)", sec_title))
+    anim_text = (
+        "<b>¿Quieres convertir un PDF, un cuento o un resumen de clase en una historia animada con voz?</b><br/>"
+        "1. <b>Animación en Gemini Canvas:</b> Adjunta tu PDF en Gemini, activa <b>Canvas</b> y pide: <i>«Crea directamente en pantalla una animación visual interactiva paso a paso de este documento, con letra grande y botones de Siguiente/Anterior»</i>.<br/>"
+        "2. <b>Locución en Google AI Studio:</b> Copia el guion en <b>aistudio.google.com/generate-speech</b>, elige voz cálida o diálogo a 2 voces y descarga el audio gratis."
+    )
+    t_anim = Table([[Paragraph(anim_text, bullet)]], colWidths=[W])
+    t_anim.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#FAF5FF')),
+        ('BOX', (0, 0), (-1, -1), 0.8, colors.HexColor('#9333EA')),
+        ('TOPPADDING', (0, 0), (-1, -1), 5),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+    ]))
+    story.append(t_anim)
+    story.append(Spacer(1, 5))
+
+    # 5. 3 Preguntas de reflexión en el aula
+    story.append(Paragraph("5. Tres preguntas clave para comentar en el aula", sec_title))
     q_list = [
         "1. ¿Qué diferencia notas al activar un <b>Estilo</b> (como <i>Amigable</i>) y la <b>Expresión</b> frente a una voz plana de GPS?",
         "2. ¿Qué precauciones debemos tener si escuchamos audios muy realistas por WhatsApp de supuestos familiares o bancos?",

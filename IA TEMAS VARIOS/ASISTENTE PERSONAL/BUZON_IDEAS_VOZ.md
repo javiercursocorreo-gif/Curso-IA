@@ -47,3 +47,7 @@
 - [ ] **[28/11/2026 11:33 - iPhone]**: https://mail.google.com/mail/u/0/#inbox/KtbxLwgVSfrqpNrMXLqSHwLkXFlmCnWcwg?projector=1
 - [ ] **[28/11/2026 21:35 - iPhone]**: https://youtube.com/watch?v=yNU-nhrMNgA&is=tvuX5hltvrzAR6UL
 - [ ] **[30/11/2026 00:41 - iPhone]**: https://youtube.com/shorts/DWakx-QgX0U?is=MNNXN6XmjTTeHz1r
+- [ ] **[30/11/2026 10:50 - iPhone]**: https://youtube.com/watch?v=D6I-SE7BXNw&is=RVy4wNQPIx7ojzju
+- [ ] **[30/11/2026 10:50 - iPhone]**: https://youtube.com/watch?v=cx1hHeb-OMk&is=A2Im0Z3ML7Sk5f5m
+- [ ] **[30/11/2026 10:51 - iPhone]**: https://youtube.com/shorts/atozbL3QsJg?is=hDGhhh3RFfnMlqQZ
+- [ ] **[30/11/2026 10:53 - iPhone]**: https://youtube.com/watch?v=83qdP85YvhI&is=PJN6UaCGTaJjJ97j
