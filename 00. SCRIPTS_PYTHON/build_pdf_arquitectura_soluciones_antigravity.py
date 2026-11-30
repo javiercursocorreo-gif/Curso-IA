@@ -8,7 +8,7 @@ Genera la Guía Maestra Técnica y Didáctica Definitiva (Versión Enciclopédic
 Fase 4 unificada en Fase 3, Plantilla Universal en 1 Clic para todos y Kit de Alumnos vertical sin terminal de instalación)
 
 Destinos sincronizados:
-1. 00. ARQUITECTURA SISTEMA CON IA/
+1. 00. ARQUITECTURA SISTEMA CON ANTIGRAVITY/
 2. CURSO-IA/CLASES/7. MAPA_GESTION_PROYECTO_CON_IA/
 """
 
@@ -25,7 +25,7 @@ from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 
 ROOT_DIR = "/Users/externo/Library/Mobile Documents/com~apple~CloudDocs/PERSONAL/CLASES DE TECNOLOGÍA"
-NOBLE_DIR = os.path.join(ROOT_DIR, "00. ARQUITECTURA SISTEMA CON IA")
+NOBLE_DIR = os.path.join(ROOT_DIR, "00. ARQUITECTURA SISTEMA CON ANTIGRAVITY")
 MONO_DIR = os.path.join(ROOT_DIR, "CURSO-IA/CLASES/7. MAPA_GESTION_PROYECTO_CON_IA")
 
 os.makedirs(NOBLE_DIR, exist_ok=True)

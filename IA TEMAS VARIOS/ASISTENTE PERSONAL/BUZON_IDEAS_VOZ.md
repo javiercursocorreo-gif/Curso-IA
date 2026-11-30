@@ -26,6 +26,8 @@
 
 ## ✅ TAREAS COMPLETADAS Y ARCHIVADAS
 *Las ideas que indiques que ya se han resuelto o que pidas borrar se mueven aquí como histórico.*
+- [x] **[28/11/2026]**: **Revisión de Vídeo `yNU-nhrMNgA` (Google AI Studio Generate Speech)**: Generador gratuito de voz realista y diálogos a dos voces (`aistudio.google.com/generate-speech`) con control de estilo y expresión; ideal para narrar cuentos/memorias en `CURSO-IA`, sin cambios en gobernanza.
+- [x] **[28/11/2026]**: **Revisión de 6 Vídeos de YouTube (`0lw0_3WM5XY`, `qhx2kV-r7sk`, `Mh72PK2BBoQ`, `uhUfqT7sL-U`, `_zdmHaYPlvE`, `Gb2338YH_d8`)**: `0lw0_3WM5XY` (Pompeya, integrado en NLM-003), `qhx2kV-r7sk` (Copilot Notebook, integrado en `adaptacion-copilot`), `Mh72PK2BBoQ` (3 frases de prompting), `uhUfqT7sL-U` (7 usos de Gemini Canvas + NotebookLM), `_zdmHaYPlvE` (Gemini Skills en `.zip` con respaldos CSV/PDF/MD) y `Gb2338YH_d8` (Tutorial Gemini Skills + retirada de Gems el 17/12/2026 + limitación con Canvas/Flow/Deep Research).
 - [x] **[28/11/2026]**: **Revisión de 2 Vídeos de YouTube (`kYqg78X9ERc`, `puBfH7v6I2Q`)**: `kYqg78X9ERc` (conectar cuaderno NotebookLM dentro de Gemini para usar *Nano Banana* con personaje/marca coherente) y `puBfH7v6I2Q` (artefactos gratuitos en NotebookLM: mapas históricos adaptados a costas, líneas temporales, juegos 3D y duelos RPG). Útiles para ampliar ejemplos de **Monográfico 2 / 3 en `CURSO-IA`**; sin cambios necesarios en arquitectura/gobernanza (`v1.0`).
 - [x] **[27/11/2026]**: **Revisión de 2 Vídeos de YouTube (`XD7QkzzxQ1I`, `9Y-bOQkXh-I`)**: `XD7QkzzxQ1I` (Gemini + Google Flow + Clipchamp) confirma nuestro flujo actual de `CURSO-IA`; `9Y-bOQkXh-I` (*Voice Mode* con Gemini Live) confirma la sección `3.10` / `4.4` sin cambios necesarios en `v1.0`.
 - [x] **[27/11/2026]**: **Revisión de 11 Vídeos de YouTube (`k5mKu42qu0Y`, `tLrZWFJkeR0`, `PHRcDVu-skc`, `A0sM8-wfLS0`, `utl3hFiv6-g`, `_YIAcXZg9Yk`, `YvoLxTQgre8`, `iDUhGEwyFIo`, `6uaUteZ2eFg`, `FktvHK4fZ0E`, `twf_f7IpjcM`)**: Extraídas e integradas las mejoras útiles manteniendo `v1.0` (*Blueprint Previo* + *Scout ➔ Maker ➔ Checker*, *Carpeta Limpia Zero-Noise*, *Zero-Idle Dispatcher*, *Orchestrator*, `/grill-me`, `/swarm` por cuota y criterio de *Remote Agents* / *Knowledge Work*).
@@ -43,10 +45,5 @@
 - [x] **[07/11/2026]**: Conexión y sincronización automática del Atajo de Siri del iPhone con el Mac vía iCloud (`BUZON_IDEAS.txt`).
 - [x] **[07/11/2026]**: Recompilación con maquetado dinámico y ajuste de líneas del PDF de Alergología.
 - [ ] **[28/11/2026 11:33 - iPhone]**: https://mail.google.com/mail/u/0/#inbox/KtbxLwgVSfrqpNrMXLqSHwLkXFlmCnWcwg?projector=1
-- [ ] **[28/11/2026 16:20 - iPhone]**: https://www.youtube.com/watch?v=0lw0_3WM5XY
-- [ ] **[28/11/2026 16:21 - iPhone]**: https://www.youtube.com/watch?v=_zdmHaYPlvE
-- [ ] **[28/11/2026 16:28 - iPhone]**: https://www.youtube.com/watch?v=Gb2338YH_d8
-- [ ] **[28/11/2026 16:33 - iPhone]**: https://www.youtube.com/watch?v=qhx2kV-r7sk
-- [ ] **[28/11/2026 16:59 - iPhone]**: https://youtube.com/watch?v=uhUfqT7sL-U&is=puMZXZWjhvDYMPmN
-- [ ] **[28/11/2026 21:07 - iPhone]**: https://youtube.com/shorts/Mh72PK2BBoQ?is=uAgGhvUXaIK8Yess
 - [ ] **[28/11/2026 21:35 - iPhone]**: https://youtube.com/watch?v=yNU-nhrMNgA&is=tvuX5hltvrzAR6UL
+- [ ] **[30/11/2026 00:41 - iPhone]**: https://youtube.com/shorts/DWakx-QgX0U?is=MNNXN6XmjTTeHz1r
