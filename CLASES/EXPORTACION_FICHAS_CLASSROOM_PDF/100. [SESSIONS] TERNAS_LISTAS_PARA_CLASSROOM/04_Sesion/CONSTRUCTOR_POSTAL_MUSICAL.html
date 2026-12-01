@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Constructor de Postales Musicales IA (Sesión 04)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    header { text-align: center; max-width: 900px; }
+    .badge {
+      display: inline-block;
+      background: #7e22ce;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 1.75rem; margin-bottom: 6px; }
+    .subtitle { color: #cbd5e1; font-size: 1rem; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      width: 100%;
+      max-width: 1120px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .step-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-title { font-size: 1.05rem; font-weight: 700; color: #38bdf8; }
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      text-align: center;
+    }
+    .file-btn.music { background: linear-gradient(135deg, #9333ea, #7e22ce); }
+    .file-btn:hover { filter: brightness(1.1); }
+    input[type="file"] { display: none; }
+    .file-status { font-size: 0.9rem; color: #94a3b8; }
+    .file-status.ok { color: #34d399; font-weight: 600; }
+
+    label.field-label { font-size: 0.95rem; font-weight: 600; color: #e2e8f0; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 64px; }
+
+    .btn-download {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 800;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+    }
+    .btn-download:hover { filter: brightness(1.08); }
+    .msg {
+      text-align: center;
+      font-size: 0.95rem;
+      padding: 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .msg.err { display: block; background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #fca5a5; }
+    .msg.ok { display: block; background: rgba(16,185,129,0.18); border: 1px solid #10b981; color: #6ee7b7; }
+
+    /* VISTA PREVIA POSTAL */
+    .preview-card {
+      background: #020617;
+      border: 2px solid rgba(168, 85, 247, 0.45);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0f172a;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      transform-origin: center center;
+    }
+    .stage img.playing {
+      animation: kenBurns 18s ease-in-out infinite alternate;
+    }
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate(0, 0); }
+      100% { transform: scale(1.12) translate(-1.5%, -1.5%); }
+    }
+    .placeholder { color: #64748b; text-align: center; padding: 20px; font-size: 1.05rem; }
+    .card-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+    .card-title { font-size: 1.35rem; font-weight: 800; color: #f8fafc; }
+    .card-dedic { font-size: 1.02rem; color: #cbd5e1; font-style: italic; }
+    .play-btn {
+      margin-top: 6px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .play-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="badge">SESIÓN 04 · CONSTRUCTOR DE POSTAL MUSICAL AUTÓNOMA</span>
+    <h1>🖼️ + 🎵 Junta tu Foto y tu Música en 1 Solo Archivo</h1>
+    <p class="subtitle">Carga la imagen de Gemini y el audio de Flow Music (o Google AI Studio) y descarga tu Postal Cinemática lista para enviar.</p>
+  </header>
+
+  <main class="workspace">
+    <section class="panel">
+      <div class="step-box">
+        <div class="step-title">1. Elige tu Imagen (Gemini)</div>
+        <label class="file-btn" for="input-img">🖼️ Seleccionar Foto (.jpg / .png)</label>
+        <input id="input-img" type="file" accept="image/*" />
+        <div id="status-img" class="file-status">Ninguna imagen seleccionada</div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-title">2. Elige tu Música o Voz (Flow Music / AI Studio)</div>
+        <label class="file-btn music" for="input-aud">🎵 Seleccionar Audio (.mp3 / .wav)</label>
+        <input id="input-aud" type="file" accept="audio/*" />
+        <div id="status-aud" class="file-status">Ningún audio seleccionado</div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-title">3. Título y Dedicatoria</div>
+        <label class="field-label" for="inp-title">Título de la Postal:</label>
+        <input id="inp-title" type="text" value="Mi Postal Musical con IA" />
+        <label class="field-label" for="inp-dedic">Dedicatoria o recuerdo:</label>
+        <textarea id="inp-dedic">Creada con cariño usando Gemini y Google Flow Music.</textarea>
+      </div>
+
+      <button id="btn-download" class="btn-download">💾 Descargar mi Postal Musical (.html)</button>
+      <div id="msg-box" class="msg"></div>
+    </section>
+
+    <section class="panel">
+      <div class="step-title" style="color:#c084fc;">👁️ Vista Previa en Vivo</div>
+      <div class="preview-card">
+        <div class="stage">
+          <div id="placeholder" class="placeholder">Aquí aparecerá tu imagen con movimiento cinemático suave</div>
+          <img id="preview-img" alt="Vista previa" />
+        </div>
+        <div class="card-body">
+          <div id="preview-title" class="card-title">Mi Postal Musical con IA</div>
+          <div id="preview-dedic" class="card-dedic">Creada con cariño usando Gemini y Google Flow Music.</div>
+          <button id="btn-play" class="play-btn" disabled>▶ Reproducir / Pausar Música</button>
+          <audio id="preview-audio" loop></audio>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let imgDataUrl = "";
+    let audDataUrl = "";
+    let isPlaying = false;
+
+    const inpImg = document.getElementById("input-img");
+    const inpAud = document.getElementById("input-aud");
+    const inpTitle = document.getElementById("inp-title");
+    const inpDedic = document.getElementById("inp-dedic");
+    const stImg = document.getElementById("status-img");
+    const stAud = document.getElementById("status-aud");
+    const prevImg = document.getElementById("preview-img");
+    const placeholder = document.getElementById("placeholder");
+    const prevTitle = document.getElementById("preview-title");
+    const prevDedic = document.getElementById("preview-dedic");
+    const prevAudio = document.getElementById("preview-audio");
+    const btnPlay = document.getElementById("btn-play");
+    const btnDownload = document.getElementById("btn-download");
+    const msgBox = document.getElementById("msg-box");
+
+    function showMsg(txt, type) {
+      msgBox.textContent = txt;
+      msgBox.className = "msg " + type;
+    }
+
+    inpImg.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        imgDataUrl = reader.result;
+        prevImg.src = imgDataUrl;
+        prevImg.style.display = "block";
+        placeholder.style.display = "none";
+        stImg.textContent = "✅ Cargada: " + f.name;
+        stImg.className = "file-status ok";
+      };
+      reader.readAsDataURL(f);
+    });
+
+    inpAud.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        audDataUrl = reader.result;
+        prevAudio.src = audDataUrl;
+        btnPlay.disabled = false;
+        stAud.textContent = "✅ Cargado: " + f.name;
+        stAud.className = "file-status ok";
+      };
+      reader.readAsDataURL(f);
+    });
+
+    inpTitle.addEventListener("input", () => { prevTitle.textContent = inpTitle.value || "Mi Postal Musical"; });
+    inpDedic.addEventListener("input", () => { prevDedic.textContent = inpDedic.value; });
+
+    btnPlay.addEventListener("click", () => {
+      if (!audDataUrl) return;
+      if (isPlaying) {
+        prevAudio.pause();
+        prevImg.classList.remove("playing");
+        btnPlay.textContent = "▶ Reproducir / Pausar Música";
+        isPlaying = false;
+      } else {
+        prevAudio.play();
+        prevImg.classList.add("playing");
+        btnPlay.textContent = "⏸️ Pausar Música";
+        isPlaying = true;
+      }
+    });
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    btnDownload.addEventListener("click", () => {
+      if (!imgDataUrl) return showMsg("⚠️ Por favor, selecciona primero una imagen en el Paso 1.", "err");
+      if (!audDataUrl) return showMsg("⚠️ Por favor, selecciona primero un archivo de música o voz en el Paso 2.", "err");
+
+      const titleSafe = escapeHtml(inpTitle.value.trim() || "Mi Postal Musical");
+      const dedicSafe = escapeHtml(inpDedic.value.trim());
+
+      const standalone = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${titleSafe}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #020617; color: #f8fafc; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .postal {
+    max-width: 860px; width: 100%; background: #0f172a;
+    border: 2px solid rgba(168,85,247,0.45); border-radius: 20px;
+    overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .stage { width: 100%; aspect-ratio: 16/10; overflow: hidden; background: #000; }
+  .stage img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s; }
+  .stage img.playing { animation: kenBurns 18s ease-in-out infinite alternate; }
+  @keyframes kenBurns {
+    0% { transform: scale(1) translate(0, 0); }
+    100% { transform: scale(1.12) translate(-1.5%, -1.5%); }
+  }
+  .info { padding: 22px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+  h1 { font-size: 1.6rem; }
+  p { font-size: 1.08rem; color: #cbd5e1; font-style: italic; }
+  button {
+    margin: 6px auto 0; background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0f172a; font-weight: 800; font-size: 1.15rem; padding: 14px 28px;
+    border: none; border-radius: 12px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="postal">
+    <div class="stage"><img id="pic" src="${imgDataUrl}" alt="${titleSafe}" /></div>
+    <div class="info">
+      <h1>${titleSafe}</h1>
+      <p>${dedicSafe}</p>
+      <button id="btn">▶ Reproducir / Pausar Música</button>
+      <audio id="aud" src="${audDataUrl}" loop></audio>
+    </div>
+  </div>
+  <script>
+    const aud = document.getElementById("aud");
+    const pic = document.getElementById("pic");
+    const btn = document.getElementById("btn");
+    let playing = false;
+    btn.addEventListener("click", () => {
+      if (playing) {
+        aud.pause(); pic.classList.remove("playing");
+        btn.textContent = "▶ Reproducir / Pausar Música";
+      } else {
+        aud.play(); pic.classList.add("playing");
+        btn.textContent = "⏸️ Pausar Música";
+      }
+      playing = !playing;
+    });
+  <\/script>
+</body>
+</html>`;
+
+      const blob = new Blob([standalone], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const slug = (inpTitle.value.trim() || "postal_musical").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      a.href = url;
+      a.download = slug + ".html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showMsg("✅ ¡Postal descargada! Ábrela o envíala como archivo único .html.", "ok");
+    });
+  </script>
+</body>
+</html>
