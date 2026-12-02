@@ -228,17 +228,18 @@ def build_pdf():
     story.append(KeepTogether([box_card(regla_chat_nuevo, '#EFF6FF', '#2563EB', page_w), Spacer(1, 7)]))
 
     # BLOQUE 4: ALUMNOS AVANZADOS (CONSOLA Y TRABAJO EN SILENCIO)
-    story.append(Paragraph("4. PARA ALUMNOS AVANZADOS: LA CONSOLA Y EL TRABAJO EN SILENCIO", sec_style))
+    story.append(Paragraph("4. PARA ALUMNOS AVANZADOS: LA CONSOLA EN EL MODO TRABAJO EN SILENCIO", sec_style))
     avanzados_box = [
-        Paragraph("⚡ NIVEL TÉCNICO (OPCIONAL PARA QUIENES YA DOMINAN TERMINAL / CONSOLA)", adv_title),
+        Paragraph("⚡ NIVEL TÉCNICO (QUÉ HACE LA CONSOLA BAJO EL CAPÓ)", adv_title),
         Paragraph(
-            "Si ya tienes soltura informática o vienes del mundo técnico, puedes aprovechar el modo <b>Trabajo en Silencio</b> "
-            "que ya viene activado en <code>AGENTS.md</code> y <code>.agents/settings.json</code> del Kit 02:<br/>"
-            "• <b>Ejecución dentro del Sandbox:</b> Antigravity puede lanzar comandos en tu ordenador (scripts de Python, "
-            "compilación de PDFs, verificación de archivos) sin detenerse a pedirte permiso manual en cada paso.<br/>"
-            "• <b>Terminal integrada del IDE:</b> Pulsa en el menú superior <b>Terminal &gt; New Terminal</b> para abrir la consola "
-            "debajo de tus archivos. Cuando la IA te entregue un bloque <code>[COMANDO XX]</code>, puedes pegarlo ahí para "
-            "ejecutar compilaciones o subir cambios a GitHub (<code>git push origin main</code>) de forma desatendida.",
+            "Con el Kit 02 activado (<code>AGENTS.md</code> + <code>.agents/settings.json</code>), Antigravity funciona "
+            "<b>siempre de forma obligatoria en modo Trabajo en Silencio y Cero-Submits</b> (no es opcional: nunca te pedirá "
+            "confirmaciones manuales ni charla de relleno). Si tienes base técnica o informática, así es como aprovechas la consola:<br/>"
+            "• <b>Ejecución obligatoria en Sandbox:</b> Antigravity ejecuta directamente sus lecturas, ediciones y comprobaciones "
+            "dentro de tu carpeta sin detenerse.<br/>"
+            "• <b>Terminal integrada del IDE (<code>Terminal &gt; New Terminal</code>):</b> Cuando un script o subida a GitHub requiere "
+            "ejecución externa, Antigravity te entrega siempre al final un único bloque <code>[COMANDO XX]</code> correlativo para "
+            "pegarlo en la consola y ejecutar compilaciones o <code>git push origin main</code> de forma desatendida.",
             body_style
         )
     ]
