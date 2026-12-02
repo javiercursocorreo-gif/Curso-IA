@@ -152,7 +152,8 @@ def compilar_html():
                     <li>3.8 Pipeline de Despliegue Continuo: GitHub como BKP Blindado y Servidor Web Global (GitHub Pages)</li>
                     <li>3.9 Arquitectura Modular de Skills (SKILL.md): Automatización sin Prompts Largos</li>
                     <li>3.10 Automatización Autónoma: Agentes Remotos, Workspace (Solo Borradores) y Modo Voz</li>
-                    <li>3.11 Catálogo Evolutivo de Mejoras del Ecosistema</li>
+                    <li>3.11 Consejo Crítico Multi-Experto: Roast Room (12 Perfiles en 3 Rondas)</li>
+                    <li>3.12 Catálogo Evolutivo de Mejoras del Ecosistema</li>
                 </ul>
             </li>
         </ul>
@@ -416,7 +417,16 @@ echo "========================================================"
         </ul>
     </div>
 
-    <h2>3.11 Catálogo Evolutivo de Mejoras del Ecosistema</h2>
+    <h2>3.11 Consejo Crítico Multi-Experto: Roast Room (12 Perfiles en 3 Rondas)</h2>
+    <div class="feature-box">
+        <span class="badge badge-feature">Gobernanza de Decisiones Estratégicas y de Inversión</span><br>
+        <ul>
+            <li><strong>Debate Adversativo sin Unanimidad Ciega:</strong> Ante decisiones estratégicas, de inversión, negocio o arquitectura compleja, se convoca un consejo de expertos reales (Jeff Bezos, Warren Buffett, Paul Graham, Alex Hormozi, Naval Ravikant, Elon Musk, etc. hasta 12 perfiles).</li>
+            <li><strong>Dinámica en 3 Rondas (4 en modo rápido / 7 en modo completo):</strong> Cada perfil analiza desde su mentalidad real, señala riesgos ocultos, choca contra las demás posturas y emite un veredicto puntuado antes de decidir.</li>
+        </ul>
+    </div>
+
+    <h2>3.12 Catálogo Evolutivo de Mejoras del Ecosistema</h2>
     <table>
         <thead>
             <tr>
@@ -598,7 +608,8 @@ def compilar_pdf_reportlab():
         Paragraph("3.8 Pipeline de Despliegue Continuo: GitHub como BKP Blindado y Servidor Web Global (GitHub Pages)", toc_sub),
         Paragraph("3.9 Arquitectura Modular de Skills (SKILL.md): Automatización sin Prompts Largos", toc_sub),
         Paragraph("3.10 Automatización Autónoma: Agentes Remotos, Workspace (Solo Borradores) y Modo Voz", toc_sub),
-        Paragraph("3.11 Catálogo Evolutivo de Mejoras del Ecosistema", toc_sub)
+        Paragraph("3.11 Consejo Crítico Multi-Experto: Roast Room (12 Perfiles en 3 Rondas)", toc_sub),
+        Paragraph("3.12 Catálogo Evolutivo de Mejoras del Ecosistema", toc_sub)
     ]
     t_toc = Table([[p_toc]], colWidths=[PAGE_WIDTH])
     t_toc.setStyle(TableStyle([
@@ -804,8 +815,12 @@ def compilar_pdf_reportlab():
     story.append(Paragraph("Diferenciación clave entre <b><code>Automations</code> locales</b> (ven el monorepo y usan <b>Zero-Idle Dispatcher</b> en código puro, 0 tokens en espera) y <b>Agentes Remotos</b> (VMs en la nube con portátil cerrado, solo para repos públicos). El patrón <b>Orchestrator</b> separa planificación de ejecución; <code>/swarm</code> se reserva a tareas grandes por cuota y <code>/grill-me</code> al diseño inicial (manteniendo el <b>IDE</b> como estándar frente al modo <i>Knowledge Work</i>). En <b>Google Workspace</b> rige la regla <b>«Solo Borradores» (<i>Draft-only</i>)</b>, el <b>Modo Voz</b> permite dictar en paralelo y el <b>Buzón del Atajo de YouTube</b> (<code>BUZON_IDEAS_RECIBIDAS.txt</code>) clasifica automáticamente vídeos de arquitectura (con veredicto obligatorio de gobernanza y sincronización en guías) frente a resúmenes personales.", body_style))
     story.append(Spacer(1, 6))
 
+    story.append(Paragraph("3.11 Consejo Crítico Multi-Experto: Roast Room (12 Perfiles en 3 Rondas)", h1_style))
+    story.append(Paragraph("Protocolo de gobernanza para decisiones estratégicas, de inversión o arquitectura compleja: convoca un consejo de hasta 12 perfiles reales (Warren Buffett, Jeff Bezos, Paul Graham, Alex Hormozi, Naval Ravikant, Elon Musk, etc.; 4 consejeros en modo rápido o 7 en completo) que debaten en <b>3 rondas adversativas</b>, evitando la complacencia de la IA y emitiendo un veredicto puntuado.", body_style))
+    story.append(Spacer(1, 6))
+
     # CATÁLOGO EVOLUTIVO
-    story.append(Paragraph("3.11 Catálogo Evolutivo de Mejoras del Ecosistema", h1_style))
+    story.append(Paragraph("3.12 Catálogo Evolutivo de Mejoras del Ecosistema", h1_style))
     table_cat_data = [
         [Paragraph("Hito / Versión", table_header), Paragraph("Ámbito", table_header), Paragraph("Impacto y Beneficio Operativo", table_header)],
         [Paragraph("<b>Índice General Estructurado</b>", table_cell_bold), Paragraph("Navegación / Doc", table_cell), Paragraph("Mantenimiento obligatorio de índice jerárquico al inicio del documento.", table_cell)],
