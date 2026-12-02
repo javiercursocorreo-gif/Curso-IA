@@ -56,3 +56,4 @@
 - [ ] **[02/12/2026 10:33 - iPhone]**: https://youtube.com/shorts/KR1EvMLXS7o?is=TKTmOFwZ8YciPArQ
 - [ ] **[02/12/2026 13:01 - iPhone]**: https://youtube.com/watch?v=utxZm7NAk_c&is=ueVNf6-L1QhXSyX1
 - [ ] **[02/12/2026 15:11 - iPhone]**: https://youtube.com/watch?v=fV1gBvPzwOA&is=KqK62_yWqCT89NnO
+- [ ] **[02/12/2026 17:12 - iPhone]**: https://youtube.com/watch?v=vW7x-rWsuzE&is=GwSf2Qon-ysQs-G8
