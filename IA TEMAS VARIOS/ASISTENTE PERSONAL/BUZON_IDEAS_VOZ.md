@@ -26,6 +26,7 @@
 
 ## ✅ TAREAS COMPLETADAS Y ARCHIVADAS
 *Las ideas que indiques que ya se han resuelto o que pidas borrar se mueven aquí como histórico.*
+- [x] **[30/11/2026]**: **Revisión de 5 Vídeos de YouTube (`DWakx-QgX0U`, `D6I-SE7BXNw`, `cx1hHeb-OMk`, `atozbL3QsJg`, `83qdP85YvhI`)**: `D6I-SE7BXNw` (hábitos de felicidad, resumen personal); `DWakx-QgX0U` (técnica ASD-STE100 de Karpathy para explicaciones claras); `cx1hHeb-OMk` (agentes autónomos y rol supervisor); `atozbL3QsJg` (Skill *Roast Room* de debate multi-experto, equivalente a nuestro *Multi-Perspective Review*); `83qdP85YvhI` (Gemini + Google AI Studio: PDF a animaciones 2D/3D con voz gratis, complemento directo de `INFO-009`).
 - [x] **[28/11/2026]**: **Revisión de Vídeo `yNU-nhrMNgA` (Google AI Studio Generate Speech)**: Generador gratuito de voz realista y diálogos a dos voces (`aistudio.google.com/generate-speech`) con control de estilo y expresión; ideal para narrar cuentos/memorias en `CURSO-IA`, sin cambios en gobernanza.
 - [x] **[28/11/2026]**: **Revisión de 6 Vídeos de YouTube (`0lw0_3WM5XY`, `qhx2kV-r7sk`, `Mh72PK2BBoQ`, `uhUfqT7sL-U`, `_zdmHaYPlvE`, `Gb2338YH_d8`)**: `0lw0_3WM5XY` (Pompeya, integrado en NLM-003), `qhx2kV-r7sk` (Copilot Notebook, integrado en `adaptacion-copilot`), `Mh72PK2BBoQ` (3 frases de prompting), `uhUfqT7sL-U` (7 usos de Gemini Canvas + NotebookLM), `_zdmHaYPlvE` (Gemini Skills en `.zip` con respaldos CSV/PDF/MD) y `Gb2338YH_d8` (Tutorial Gemini Skills + retirada de Gems el 17/12/2026 + limitación con Canvas/Flow/Deep Research).
 - [x] **[28/11/2026]**: **Revisión de 2 Vídeos de YouTube (`kYqg78X9ERc`, `puBfH7v6I2Q`)**: `kYqg78X9ERc` (conectar cuaderno NotebookLM dentro de Gemini para usar *Nano Banana* con personaje/marca coherente) y `puBfH7v6I2Q` (artefactos gratuitos en NotebookLM: mapas históricos adaptados a costas, líneas temporales, juegos 3D y duelos RPG). Útiles para ampliar ejemplos de **Monográfico 2 / 3 en `CURSO-IA`**; sin cambios necesarios en arquitectura/gobernanza (`v1.0`).
@@ -51,3 +52,7 @@
 - [ ] **[30/11/2026 10:50 - iPhone]**: https://youtube.com/watch?v=cx1hHeb-OMk&is=A2Im0Z3ML7Sk5f5m
 - [ ] **[30/11/2026 10:51 - iPhone]**: https://youtube.com/shorts/atozbL3QsJg?is=hDGhhh3RFfnMlqQZ
 - [ ] **[30/11/2026 10:53 - iPhone]**: https://youtube.com/watch?v=83qdP85YvhI&is=PJN6UaCGTaJjJ97j
+- [ ] **[02/12/2026 10:31 - iPhone]**: https://youtube.com/shorts/uc-2DVcYxzY?is=t_u6l4zpJPJCf_Ae
+- [ ] **[02/12/2026 10:33 - iPhone]**: https://youtube.com/shorts/KR1EvMLXS7o?is=TKTmOFwZ8YciPArQ
+- [ ] **[02/12/2026 13:01 - iPhone]**: https://youtube.com/watch?v=utxZm7NAk_c&is=ueVNf6-L1QhXSyX1
+- [ ] **[02/12/2026 15:11 - iPhone]**: https://youtube.com/watch?v=fV1gBvPzwOA&is=KqK62_yWqCT89NnO
