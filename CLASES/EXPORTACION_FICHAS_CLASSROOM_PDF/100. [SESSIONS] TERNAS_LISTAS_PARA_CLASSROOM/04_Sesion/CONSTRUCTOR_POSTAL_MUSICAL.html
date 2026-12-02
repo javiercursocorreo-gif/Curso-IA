@@ -382,23 +382,46 @@
       <h1>${titleSafe}</h1>
       <p>${dedicSafe}</p>
       <button id="btn">▶ Reproducir / Pausar Música</button>
-      <audio id="aud" src="${audDataUrl}" loop></audio>
+      <audio id="aud" controls playsinline loop style="width:100%;max-width:420px;margin:4px auto 0;"></audio>
+      <div id="warn" style="font-size:0.85rem;color:#94a3b8;margin-top:4px;">📱 En móvil desde WhatsApp: si no suena en la vista previa, pulsa <b>Compartir / Abrir en Safari o Chrome</b>.</div>
     </div>
   </div>
   <script>
+    const rawAud = "${audDataUrl}";
     const aud = document.getElementById("aud");
     const pic = document.getElementById("pic");
     const btn = document.getElementById("btn");
+    const warn = document.getElementById("warn");
     let playing = false;
-    btn.addEventListener("click", () => {
-      if (playing) {
-        aud.pause(); pic.classList.remove("playing");
-        btn.textContent = "▶ Reproducir / Pausar Música";
-      } else {
-        aud.play(); pic.classList.add("playing");
-        btn.textContent = "⏸️ Pausar Música";
+
+    (function initAudio() {
+      try {
+        const parts = rawAud.split(",");
+        const mime = (parts[0].match(/:(.*?);/) || [])[1] || "audio/mpeg";
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const blobUrl = URL.createObjectURL(new Blob([arr], { type: mime }));
+        aud.src = blobUrl;
+      } catch (e) {
+        aud.src = rawAud;
       }
-      playing = !playing;
+    })();
+
+    aud.addEventListener("play", () => { playing = true; pic.classList.add("playing"); btn.textContent = "⏸️ Pausar Música"; });
+    aud.addEventListener("pause", () => { playing = false; pic.classList.remove("playing"); btn.textContent = "▶ Reproducir / Pausar Música"; });
+
+    btn.addEventListener("click", async () => {
+      if (playing) {
+        aud.pause();
+      } else {
+        try {
+          await aud.play();
+        } catch (err) {
+          warn.style.color = "#fbbf24";
+          warn.innerHTML = "⚠️ Este visor bloquea el audio automático. Pulsa el ▶ del reproductor de abajo o abre el archivo en <b>Safari / Chrome</b>.";
+        }
+      }
     });
   <\/script>
 </body>
