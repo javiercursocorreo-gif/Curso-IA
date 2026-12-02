@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mapa Mental • Los 11 Protocolos de Gobernanza (Fase 3)</title>
+  <title>Mapa Mental • Protocolos de Gobernanza (Fase 3)</title>
   <style>
     :root {
       --bg: #070b14;
@@ -82,7 +82,6 @@
       .layout { grid-template-columns: 1fr; }
     }
 
-    /* MAPA MENTAL RADIAL */
     .mindmap-box {
       background: var(--card);
       border: 1px solid rgba(255,255,255,0.09);
@@ -158,7 +157,6 @@
       line-height: 1.25;
     }
 
-    /* PANEL DE DETALLE */
     .detail-panel {
       background: var(--card);
       border: 1px solid rgba(255,255,255,0.1);
@@ -233,7 +231,7 @@
   <header>
     <div>
       <span class="pill">FASE 3 · CORE DE GOBERNANZA ANTIGRAVITY</span>
-      <h1>Mapa Mental: Los 11 Protocolos de Nuestro Core</h1>
+      <h1>Mapa Mental: Protocolos de Nuestro Core</h1>
     </div>
     <a class="back-btn" href="MAPA_CLASE_7_GESTION.html">◀ Volver al Mapa</a>
   </header>
@@ -244,7 +242,7 @@
       <div class="core-hub">
         <div class="ico">🧠</div>
         <h2>Core de Gobernanza Antigravity</h2>
-        <span>11 Protocolos · Fase 3</span>
+        <span id="coreCount">Protocolos · Fase 3</span>
       </div>
     </section>
 
@@ -375,18 +373,22 @@
     const quick = document.getElementById('quickList');
     let activeIdx = 0;
 
-    // 11 posiciones en óvalo alrededor del centro (en % del contenedor)
-    const POS = [
-      [50, 9], [74, 14], [87, 31], [89, 53], [81, 74],
-      [63, 89], [37, 89], [19, 74], [11, 53], [13, 31], [26, 14]
-    ];
+    document.getElementById('coreCount').textContent = `${PROTOCOLS.length} Protocolos · Fase 3`;
+
+    function getPos(i, total) {
+      const angle = (-Math.PI / 2) + (2 * Math.PI * i) / total;
+      const rx = 39;
+      const ry = 40;
+      return [50 + rx * Math.cos(angle), 50 + ry * Math.sin(angle)];
+    }
 
     function renderNodes() {
       PROTOCOLS.forEach((p, i) => {
+        const [x, y] = getPos(i, PROTOCOLS.length);
         const btn = document.createElement('button');
         btn.className = 'node-btn';
-        btn.style.left = POS[i][0] + '%';
-        btn.style.top = POS[i][1] + '%';
+        btn.style.left = x + '%';
+        btn.style.top = y + '%';
         btn.style.setProperty('--node-color', p.color);
         btn.innerHTML = `<span class="node-id">PROTOCOLO ${p.id}</span><span class="node-name">${p.short}</span>`;
         btn.onclick = () => selectProtocol(i);
@@ -404,12 +406,13 @@
 
     function drawLines() {
       svg.innerHTML = '';
-      POS.forEach((pos, i) => {
+      PROTOCOLS.forEach((_, i) => {
+        const [x, y] = getPos(i, PROTOCOLS.length);
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
         line.setAttribute('x1', '50%');
         line.setAttribute('y1', '50%');
-        line.setAttribute('x2', pos[0] + '%');
-        line.setAttribute('y2', pos[1] + '%');
+        line.setAttribute('x2', x + '%');
+        line.setAttribute('y2', y + '%');
         line.setAttribute('stroke', i === activeIdx ? PROTOCOLS[i].color : 'rgba(148,163,184,0.22)');
         line.setAttribute('stroke-width', i === activeIdx ? '2.5' : '1.2');
         if (i === activeIdx) line.setAttribute('stroke-dasharray', '5 4');
