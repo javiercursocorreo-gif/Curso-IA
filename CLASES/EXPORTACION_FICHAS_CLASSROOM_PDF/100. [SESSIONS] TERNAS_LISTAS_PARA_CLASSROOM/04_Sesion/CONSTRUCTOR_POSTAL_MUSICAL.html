@@ -222,7 +222,8 @@
         <textarea id="inp-dedic">Creada con cariño usando Gemini y Google Flow Music.</textarea>
       </div>
 
-      <button id="btn-download" class="btn-download">💾 Descargar mi Postal Musical (.html)</button>
+      <button id="btn-video" class="btn-download" style="background:linear-gradient(135deg, #2563eb, #1d4ed8);box-shadow:0 6px 20px rgba(37,99,235,0.35);">🎬 Descargar Vídeo para WhatsApp (.mp4)</button>
+      <button id="btn-download" class="btn-download">💾 Descargar Postal Interactiva (.html)</button>
       <div id="msg-box" class="msg"></div>
     </section>
 
@@ -246,7 +247,9 @@
   <script>
     let imgDataUrl = "";
     let audDataUrl = "";
+    let audArrayBuffer = null;
     let isPlaying = false;
+    let isRecording = false;
 
     const inpImg = document.getElementById("input-img");
     const inpAud = document.getElementById("input-aud");
@@ -262,6 +265,7 @@
     const prevDedic = document.getElementById("preview-dedic");
     const prevAudio = document.getElementById("preview-audio");
     const btnPlay = document.getElementById("btn-play");
+    const btnVideo = document.getElementById("btn-video");
     const btnDownload = document.getElementById("btn-download");
     const msgBox = document.getElementById("msg-box");
 
@@ -287,6 +291,7 @@
           btnPlay.disabled = false;
           stAud.textContent = "✅ Cargado: " + file.name;
           stAud.className = "file-status ok";
+          file.arrayBuffer().then(buf => { audArrayBuffer = buf; });
         }
       };
       reader.readAsDataURL(file);
@@ -438,6 +443,143 @@
       a.remove();
       URL.revokeObjectURL(url);
       showMsg("✅ ¡Postal descargada! Ábrela o envíala como archivo único .html.", "ok");
+    });
+
+    btnVideo.addEventListener("click", async () => {
+      if (isRecording) return;
+      if (!imgDataUrl) return showMsg("⚠️ Por favor, arrastra o selecciona primero una imagen en el Paso 1.", "err");
+      if (!audDataUrl || !audArrayBuffer) return showMsg("⚠️ Por favor, arrastra o selecciona primero un archivo de audio en el Paso 2.", "err");
+
+      isRecording = true;
+      btnVideo.disabled = true;
+      btnDownload.disabled = true;
+
+      try {
+        const img = new Image();
+        img.src = imgDataUrl;
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        const audioBuf = await audioCtx.decodeAudioData(audArrayBuffer.slice(0));
+        const durationSec = Math.min(audioBuf.duration, 30);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 1280;
+        canvas.height = 800;
+        const ctx = canvas.getContext("2d");
+
+        const dest = audioCtx.createMediaStreamDestination();
+        const srcNode = audioCtx.createBufferSource();
+        srcNode.buffer = audioBuf;
+        srcNode.connect(dest);
+        srcNode.connect(audioCtx.destination);
+
+        const canvasStream = canvas.captureStream(30);
+        const combinedStream = new MediaStream([
+          ...canvasStream.getVideoTracks(),
+          ...dest.stream.getAudioTracks()
+        ]);
+
+        const mimeList = [
+          "video/mp4;codecs=avc1,mp4a.40.2",
+          "video/mp4",
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm"
+        ];
+        const chosenMime = mimeList.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+        const recorder = chosenMime ? new MediaRecorder(combinedStream, { mimeType: chosenMime }) : new MediaRecorder(combinedStream);
+        const chunks = [];
+        recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+
+        const titleTxt = (inpTitle.value.trim() || "Mi Postal Musical");
+        const dedicTxt = inpDedic.value.trim();
+        const tStart = performance.now();
+
+        function drawFrame(now) {
+          const elapsed = Math.min((now - tStart) / 1000, durationSec);
+          const prog = elapsed / durationSec;
+          const scale = 1.0 + 0.12 * prog;
+
+          ctx.fillStyle = "#020617";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          const imgRatio = img.width / img.height;
+          const canRatio = canvas.width / canvas.height;
+          let dw, dh;
+          if (imgRatio > canRatio) {
+            dh = canvas.height * scale;
+            dw = dh * imgRatio;
+          } else {
+            dw = canvas.width * scale;
+            dh = dw / imgRatio;
+          }
+          const dx = (canvas.width - dw) / 2;
+          const dy = (canvas.height - dh) / 2;
+          ctx.drawImage(img, dx, dy, dw, dh);
+
+          // Banda inferior elegante con título y dedicatoria
+          const grad = ctx.createLinearGradient(0, canvas.height - 190, 0, canvas.height);
+          grad.addColorStop(0, "rgba(2, 6, 23, 0)");
+          grad.addColorStop(0.35, "rgba(2, 6, 23, 0.78)");
+          grad.addColorStop(1, "rgba(2, 6, 23, 0.94)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, canvas.height - 190, canvas.width, 190);
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 40px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(titleTxt, canvas.width / 2, canvas.height - 92, canvas.width - 100);
+
+          if (dedicTxt) {
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "italic 26px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillText(dedicTxt, canvas.width / 2, canvas.height - 44, canvas.width - 120);
+          }
+
+          showMsg(`🎬 Grabando vídeo para WhatsApp: ${Math.ceil(elapsed)} s / ${Math.ceil(durationSec)} s...`, "ok");
+          if (elapsed < durationSec && isRecording) {
+            requestAnimationFrame(drawFrame);
+          }
+        }
+
+        recorder.onstop = () => {
+          const isMp4 = (recorder.mimeType || chosenMime).includes("mp4");
+          const ext = isMp4 ? "mp4" : "webm";
+          const blob = new Blob(chunks, { type: recorder.mimeType || (isMp4 ? "video/mp4" : "video/webm") });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const slug = titleTxt.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+          a.href = url;
+          a.download = `${slug}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          audioCtx.close();
+          isRecording = false;
+          btnVideo.disabled = false;
+          btnDownload.disabled = false;
+          showMsg(`✅ ¡Vídeo (.${ext}) descargado! Ya puedes enviarlo directo por WhatsApp.`, "ok");
+        };
+
+        recorder.start(250);
+        srcNode.start(0);
+        requestAnimationFrame(drawFrame);
+
+        setTimeout(() => {
+          if (recorder.state === "recording") {
+            srcNode.stop();
+            recorder.stop();
+          }
+        }, durationSec * 1000 + 250);
+      } catch (err) {
+        isRecording = false;
+        btnVideo.disabled = false;
+        btnDownload.disabled = false;
+        showMsg("⚠️ No se pudo grabar el vídeo en este navegador: " + err.message, "err");
+      }
     });
   </script>
 </body>
