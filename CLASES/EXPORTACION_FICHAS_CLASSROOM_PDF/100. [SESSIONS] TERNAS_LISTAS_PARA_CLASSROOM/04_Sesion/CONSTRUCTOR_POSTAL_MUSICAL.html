@@ -61,23 +61,35 @@
       gap: 8px;
     }
     .step-title { font-size: 1.05rem; font-weight: 700; color: #38bdf8; }
-    .file-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      font-weight: 700;
-      font-size: 1rem;
-      padding: 12px 16px;
-      border-radius: 10px;
-      cursor: pointer;
-      border: none;
+
+    .drop-zone {
+      border: 2px dashed #38bdf8;
+      background: rgba(37, 99, 235, 0.14);
+      border-radius: 12px;
+      padding: 18px 14px;
       text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
     }
-    .file-btn.music { background: linear-gradient(135deg, #9333ea, #7e22ce); }
-    .file-btn:hover { filter: brightness(1.1); }
+    .drop-zone.music {
+      border-color: #c084fc;
+      background: rgba(147, 51, 234, 0.14);
+    }
+    .drop-zone.dragover {
+      transform: scale(1.02);
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #fff;
+    }
+    .drop-zone.music.dragover {
+      background: rgba(192, 132, 252, 0.28);
+    }
+    .drop-main { font-size: 1.08rem; font-weight: 800; color: #fff; }
+    .drop-sub { font-size: 0.86rem; color: #cbd5e1; }
+
     input[type="file"] { display: none; }
     .file-status { font-size: 0.9rem; color: #94a3b8; }
     .file-status.ok { color: #34d399; font-weight: 600; }
@@ -117,7 +129,6 @@
     .msg.err { display: block; background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #fca5a5; }
     .msg.ok { display: block; background: rgba(16,185,129,0.18); border: 1px solid #10b981; color: #6ee7b7; }
 
-    /* VISTA PREVIA POSTAL */
     .preview-card {
       background: #020617;
       border: 2px solid rgba(168, 85, 247, 0.45);
@@ -178,23 +189,29 @@
   <header>
     <span class="badge">SESIÓN 04 · CONSTRUCTOR DE POSTAL MUSICAL AUTÓNOMA</span>
     <h1>🖼️ + 🎵 Junta tu Foto y tu Música en 1 Solo Archivo</h1>
-    <p class="subtitle">Carga la imagen de Gemini y el audio de Flow Music (o Google AI Studio) y descarga tu Postal Cinemática lista para enviar.</p>
+    <p class="subtitle">Arrastra la imagen de Gemini y el audio de Flow Music directamente desde Descargas y descarga tu Postal Cinemática.</p>
   </header>
 
   <main class="workspace">
     <section class="panel">
       <div class="step-box">
-        <div class="step-title">1. Elige tu Imagen (Gemini)</div>
-        <label class="file-btn" for="input-img">🖼️ Seleccionar Foto (.jpg / .png)</label>
+        <div class="step-title">1. Foto de Gemini</div>
+        <div id="drop-img" class="drop-zone">
+          <span class="drop-main">🖼️ Arrastra aquí la foto</span>
+          <span class="drop-sub">(o haz clic aquí para buscarla en tu ordenador)</span>
+        </div>
         <input id="input-img" type="file" accept="image/*" />
-        <div id="status-img" class="file-status">Ninguna imagen seleccionada</div>
+        <div id="status-img" class="file-status">Ninguna imagen cargada todavía</div>
       </div>
 
       <div class="step-box">
-        <div class="step-title">2. Elige tu Música o Voz (Flow Music / AI Studio)</div>
-        <label class="file-btn music" for="input-aud">🎵 Seleccionar Audio (.mp3 / .wav)</label>
+        <div class="step-title">2. Audio de Flow Music (o Voz)</div>
+        <div id="drop-aud" class="drop-zone music">
+          <span class="drop-main">🎵 Arrastra aquí el audio</span>
+          <span class="drop-sub">(o haz clic aquí para buscarlo en tu ordenador)</span>
+        </div>
         <input id="input-aud" type="file" accept="audio/*" />
-        <div id="status-aud" class="file-status">Ningún audio seleccionado</div>
+        <div id="status-aud" class="file-status">Ningún audio cargado todavía</div>
       </div>
 
       <div class="step-box">
@@ -233,6 +250,8 @@
 
     const inpImg = document.getElementById("input-img");
     const inpAud = document.getElementById("input-aud");
+    const dropImg = document.getElementById("drop-img");
+    const dropAud = document.getElementById("drop-aud");
     const inpTitle = document.getElementById("inp-title");
     const inpDedic = document.getElementById("inp-dedic");
     const stImg = document.getElementById("status-img");
@@ -251,34 +270,46 @@
       msgBox.className = "msg " + type;
     }
 
-    inpImg.addEventListener("change", (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
+    function loadFile(file, kind) {
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        imgDataUrl = reader.result;
-        prevImg.src = imgDataUrl;
-        prevImg.style.display = "block";
-        placeholder.style.display = "none";
-        stImg.textContent = "✅ Cargada: " + f.name;
-        stImg.className = "file-status ok";
+        if (kind === "img") {
+          imgDataUrl = reader.result;
+          prevImg.src = imgDataUrl;
+          prevImg.style.display = "block";
+          placeholder.style.display = "none";
+          stImg.textContent = "✅ Cargada: " + file.name;
+          stImg.className = "file-status ok";
+        } else {
+          audDataUrl = reader.result;
+          prevAudio.src = audDataUrl;
+          btnPlay.disabled = false;
+          stAud.textContent = "✅ Cargado: " + file.name;
+          stAud.className = "file-status ok";
+        }
       };
-      reader.readAsDataURL(f);
-    });
+      reader.readAsDataURL(file);
+    }
 
-    inpAud.addEventListener("change", (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        audDataUrl = reader.result;
-        prevAudio.src = audDataUrl;
-        btnPlay.disabled = false;
-        stAud.textContent = "✅ Cargado: " + f.name;
-        stAud.className = "file-status ok";
-      };
-      reader.readAsDataURL(f);
-    });
+    function bindDropZone(zoneEl, inputEl, kind) {
+      zoneEl.addEventListener("click", () => inputEl.click());
+      inputEl.addEventListener("change", (e) => loadFile(e.target.files[0], kind));
+      zoneEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        zoneEl.classList.add("dragover");
+      });
+      zoneEl.addEventListener("dragleave", () => zoneEl.classList.remove("dragover"));
+      zoneEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zoneEl.classList.remove("dragover");
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        loadFile(file, kind);
+      });
+    }
+
+    bindDropZone(dropImg, inpImg, "img");
+    bindDropZone(dropAud, inpAud, "aud");
 
     inpTitle.addEventListener("input", () => { prevTitle.textContent = inpTitle.value || "Mi Postal Musical"; });
     inpDedic.addEventListener("input", () => { prevDedic.textContent = inpDedic.value; });
@@ -303,8 +334,8 @@
     }
 
     btnDownload.addEventListener("click", () => {
-      if (!imgDataUrl) return showMsg("⚠️ Por favor, selecciona primero una imagen en el Paso 1.", "err");
-      if (!audDataUrl) return showMsg("⚠️ Por favor, selecciona primero un archivo de música o voz en el Paso 2.", "err");
+      if (!imgDataUrl) return showMsg("⚠️ Por favor, arrastra o selecciona primero una imagen en el Paso 1.", "err");
+      if (!audDataUrl) return showMsg("⚠️ Por favor, arrastra o selecciona primero un archivo de audio en el Paso 2.", "err");
 
       const titleSafe = escapeHtml(inpTitle.value.trim() || "Mi Postal Musical");
       const dedicSafe = escapeHtml(inpDedic.value.trim());
