@@ -191,7 +191,9 @@ def compilar_html():
     </ul>
 
     <div class="solution-box">
-        <strong>💡 Recomendación Oficial y Aviso Enterprise:</strong> En tus proyectos y clases instala siempre <strong>Antigravity IDE</strong> para tener control visual al 100%. <em>Nota corporativa:</em> en cuentas empresariales <strong>Gemini Enterprise</strong>, el IDE independiente no está soportado; las empresas despliegan mediante <strong>Antigravity App</strong>, <strong>CLI (<code>agy</code>)</strong> o <strong>Extensiones de IDE</strong>.
+        <strong>💡 Recomendación Oficial y Aviso Enterprise:</strong> En tus proyectos y clases instala y trabaja siempre exclusivamente con <strong>Antigravity IDE</strong> (superando la app de Desktop inicial) para tener control visual al 100%.<br/>
+        <strong>Flujo diario ágil (Solo Carpetas + Chats Nuevos):</strong> En el IDE <strong>no es necesario crear "Proyectos" en la barra izquierda</strong>: basta con usar <code>File &gt; Open Folder...</code> sobre tu carpeta de trabajo. Además, cuando notes que un chat está bastante lleno de contexto, <strong>abre un chat nuevo (<code>+ New Chat</code>)</strong> para que responda mucho más rápido y sin fatiga, apoyándose en las reglas guardadas en <code>AGENTS.md</code> y <code>ESTADO_GLOBAL_PROYECTOS.md</code>.<br/>
+        <em>Nota corporativa:</em> en cuentas empresariales <strong>Gemini Enterprise</strong>, el IDE independiente no está soportado; las empresas despliegan mediante <strong>Antigravity App</strong>, <strong>CLI (<code>agy</code>)</strong> o <strong>Extensiones de IDE</strong>.
     </div>
 
     <h2>0.3 Inicio de Sesión: El Consejo de Oro de la Cuenta de Google Gemini</h2>
@@ -999,7 +1001,7 @@ def compilar_pdf_reportlab():
         Paragraph("<b>Paso 2:</b> Doble clic sobre el ZIP allí mismo para descomprimirlo. Te quedará tu carpeta lista: <code>Documentos/WORKSPACE-ANTIGRAVITY/</code>.", bullet_style),
         Paragraph("<b>Paso 3:</b> Abre <b>Google Antigravity IDE</b>, pulsa en <b>File &gt; Open Folder...</b> y selecciona esa carpeta descomprimida.", bullet_style),
         Spacer(1, 3),
-        Paragraph("🎉 <b>¡Y ya está todo instalado!</b> No necesitas abrir ninguna consola ni ejecutar comandos para la instalación. Una vez abierta la carpeta en Antigravity IDE, ya puedes empezar a chatear con la IA.", ParagraphStyle('Done', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=7.4, leading=10.5, textColor=colors.HexColor('#166534')))
+        Paragraph("🎉 <b>¡Y ya está todo instalado!</b> No necesitas abrir ninguna consola ni ejecutar comandos para la instalación. Una vez abierta la carpeta en Antigravity IDE, ya puedes empezar a chatear con la IA.<br/><b>Flujo diario recomendado en el IDE:</b> Trabaja siempre con <b>Antigravity IDE</b> (no hace falta usar Desktop) y abre directamente tus carpetas con <code>File &gt; Open Folder...</code> <b>sin crear proyectos en la barra izquierda</b>. Cuando veas que el chat actual está bastante lleno de contexto, pulsa <b><code>+ New Chat</code></b> para abrir un chat nuevo: irá mucho más rápido y mantendrá todo el contexto del proyecto gracias a <code>AGENTS.md</code>.", ParagraphStyle('Done', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=7.4, leading=10.5, textColor=colors.HexColor('#166534')))
     ]
     t_kit = Table([[p_kit_intro]], colWidths=[PAGE_WIDTH])
     t_kit.setStyle(TableStyle([
