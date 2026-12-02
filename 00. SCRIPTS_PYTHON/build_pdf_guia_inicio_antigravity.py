@@ -5,6 +5,9 @@ build_pdf_guia_inicio_antigravity.py
 Genera el documento 01 del Monográfico 6:
 '01. GUIA_INSTALACION_Y_PRIMEROS_PASOS_ANTIGRAVITY.pdf'
 Guía paso a paso autosuficiente para alumnos (Windows y Mac) siguiendo el modelo 01-02-03.
+Incluye: descarga exacta en antigravity.google/download, apertura de carpeta sin proyectos,
+icono de Antigravity abajo a la izquierda para abrir el Chat, ejemplo vivo modificando un fichero
+existente, regla + New Chat y apartado técnico de Consola / Trabajo en Silencio para avanzados.
 """
 
 import os
@@ -55,8 +58,8 @@ def box_card(elements, bg_hex, border_hex, col_w):
     t.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(bg_hex)),
         ('BOX', (0, 0), (-1, -1), 1.2, colors.HexColor(border_hex)),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 7),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 7),
         ('LEFTPADDING', (0, 0), (-1, -1), 10),
         ('RIGHTPADDING', (0, 0), (-1, -1), 10),
     ]))
@@ -73,47 +76,51 @@ def build_pdf():
         pagesize=A4,
         leftMargin=margin,
         rightMargin=margin,
-        topMargin=36,
-        bottomMargin=44,
+        topMargin=32,
+        bottomMargin=42,
     )
 
     styles = getSampleStyleSheet()
     badge_style = ParagraphStyle(
         'Badge', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=8.5,
-        textColor=colors.HexColor('#0369A1'), spaceAfter=4
+        textColor=colors.HexColor('#0369A1'), spaceAfter=3
     )
     title_style = ParagraphStyle(
-        'Title', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=17.5,
-        leading=21, textColor=colors.HexColor('#0F172A'), spaceAfter=4
+        'Title', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=17,
+        leading=20, textColor=colors.HexColor('#0F172A'), spaceAfter=3
     )
     sub_style = ParagraphStyle(
-        'Sub', parent=styles['Normal'], fontName='Helvetica-Oblique', fontSize=10,
-        leading=13.5, textColor=colors.HexColor('#475569'), spaceAfter=10
+        'Sub', parent=styles['Normal'], fontName='Helvetica-Oblique', fontSize=9.6,
+        leading=13, textColor=colors.HexColor('#475569'), spaceAfter=8
     )
     sec_style = ParagraphStyle(
-        'Sec', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=12,
-        leading=15, textColor=colors.HexColor('#FFFFFF'), backColor=colors.HexColor('#0284C7'),
-        borderPadding=(5, 8, 5, 8), spaceBefore=6, spaceAfter=8
+        'Sec', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=11.2,
+        leading=14, textColor=colors.HexColor('#FFFFFF'), backColor=colors.HexColor('#0284C7'),
+        borderPadding=(4, 8, 4, 8), spaceBefore=5, spaceAfter=6
     )
     h2_style = ParagraphStyle(
-        'H2', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=10.5,
-        leading=14, textColor=colors.HexColor('#0F172A'), spaceAfter=4
+        'H2', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=10.2,
+        leading=13.5, textColor=colors.HexColor('#0F172A'), spaceAfter=3
     )
     body_style = ParagraphStyle(
-        'Body', parent=styles['Normal'], fontName='Helvetica', fontSize=9.6,
-        leading=13.8, textColor=colors.HexColor('#1E293B'), spaceAfter=4
+        'Body', parent=styles['Normal'], fontName='Helvetica', fontSize=9.3,
+        leading=13.2, textColor=colors.HexColor('#1E293B'), spaceAfter=3
     )
     bullet_style = ParagraphStyle(
-        'Bullet', parent=styles['Normal'], fontName='Helvetica', fontSize=9.5,
-        leading=13.5, textColor=colors.HexColor('#1E293B'), leftIndent=12, spaceAfter=3
+        'Bullet', parent=styles['Normal'], fontName='Helvetica', fontSize=9.2,
+        leading=13, textColor=colors.HexColor('#1E293B'), leftIndent=10, spaceAfter=2.5
     )
     warn_title = ParagraphStyle(
-        'WarnT', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=9.8,
-        leading=13, textColor=colors.HexColor('#B91C1C'), spaceAfter=3
+        'WarnT', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=9.5,
+        leading=12.5, textColor=colors.HexColor('#B91C1C'), spaceAfter=2
     )
     ok_title = ParagraphStyle(
-        'OkT', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=9.8,
-        leading=13, textColor=colors.HexColor('#15803D'), spaceAfter=3
+        'OkT', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=9.5,
+        leading=12.5, textColor=colors.HexColor('#15803D'), spaceAfter=2
+    )
+    adv_title = ParagraphStyle(
+        'AdvT', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=9.8,
+        leading=13, textColor=colors.HexColor('#6D28D9'), spaceAfter=3
     )
 
     story = []
@@ -122,21 +129,20 @@ def build_pdf():
     story.append(Paragraph("01 · EMPIEZA POR AQUÍ · GUÍA AUTOSUFICIENTE PARA ALUMNOS", badge_style))
     story.append(Paragraph("Instalación y Primeros Pasos con Google Antigravity IDE", title_style))
     story.append(Paragraph(
-        "Cómo descargar Antigravity IDE, preparar tus carpetas con el Kit 02 y trabajar de forma rápida "
-        "y sin complicaciones en tu ordenador (Windows o Mac).",
+        "Cómo descargar Antigravity IDE, abrir tus carpetas con el Kit 02, hablar con la IA para modificar archivos "
+        "y trabajar a dos velocidades (nivel inicial y nivel avanzado con consola).",
         sub_style
     ))
 
     # BLOQUE 1: DESCARGA E INSTALACIÓN
     story.append(Paragraph("1. DESDE QUÉ WEB DESCARGAR E INSTALAR ANTIGRAVITY IDE", sec_style))
     story.append(Paragraph(
-        "Google Antigravity tiene una versión de escritorio sencilla (Desktop) y un entorno completo llamado "
-        "<b>Antigravity IDE</b>. Aunque se puede empezar probando Desktop, <b>en clase y en tu día a día "
-        "trabajaremos siempre directamente con Antigravity IDE</b>, porque te permite ver tus carpetas a la "
-        "izquierda y hablar con la IA a la derecha en la misma pantalla.",
+        "Google Antigravity tiene una versión de escritorio sencilla (<i>Antigravity App</i>) y un entorno completo "
+        "llamado <b>Antigravity IDE</b>. En clase trabajamos directamente con <b>Antigravity IDE</b> porque te deja ver "
+        "tus carpetas a la izquierda y hablar con la IA a la derecha en la misma pantalla.",
         body_style
     ))
-    story.append(Spacer(1, 4))
+    story.append(Spacer(1, 3))
 
     pasos_web = [
         Paragraph("<b>Paso 1 · Entra en la web oficial y pulsa «Descargar»:</b> Haz clic en "
@@ -148,13 +154,13 @@ def build_pdf():
         Paragraph("<b>Paso 2 · Elige la descarga correcta y tu sistema (Windows o Mac):</b> En la página de descarga "
                   "verás cuatro opciones: <b>Antigravity App</b> (escritorio sencillo), <b>Antigravity CLI</b> (solo texto), "
                   "<b>Antigravity para IDEs / Antigravity IDE</b> y <b>Antigravity SDK</b>. "
-                  "Selecciona tu sistema operativo (<b>Windows</b> <code>.exe</code> o <b>Mac</b> <code>.dmg</code>) y descarga "
-                  "<b>Antigravity IDE</b> (en la sección <i>Antigravity para IDEs</i>, el instalador completo del IDE, no extensiones).", bullet_style),
+                  "Selecciona tu sistema (<b>Windows</b> <code>.exe</code> o <b>Mac</b> <code>.dmg</code>) y descarga "
+                  "<b>Antigravity IDE</b> (el instalador completo del IDE en la sección <i>Antigravity para IDEs</i>, no extensiones).", bullet_style),
         Paragraph("<b>Paso 3 · Instala y abre «Antigravity IDE»:</b> Ejecuta el instalador (en Mac arrástralo a <i>Aplicaciones</i>; "
                   "en Windows sigue el asistente). Cuando abras el programa <b>Antigravity IDE</b>, pulsa en "
                   "<b>Continuar con Google</b> e inicia sesión con tu cuenta habitual de Google / Gemini.", bullet_style),
     ]
-    story.append(KeepTogether([box_card(pasos_web, '#F0F9FF', '#0284C7', page_w), Spacer(1, 6)]))
+    story.append(KeepTogether([box_card(pasos_web, '#F0F9FF', '#0284C7', page_w), Spacer(1, 5)]))
 
     aviso_cli = [
         Paragraph("⚠️ ¡CUIDADO! QUÉ NO DEBES DESCARGAR NI USAR", warn_title),
@@ -165,80 +171,90 @@ def build_pdf():
             body_style
         )
     ]
-    story.append(KeepTogether([box_card(aviso_cli, '#FEF2F2', '#DC2626', page_w), Spacer(1, 8)]))
+    story.append(KeepTogether([box_card(aviso_cli, '#FEF2F2', '#DC2626', page_w), Spacer(1, 6)]))
 
-    # BLOQUE 2: KIT DE CARPETAS 02
-    story.append(Paragraph("2. PREPARAR TUS CARPETAS EN 1 CLIC (USANDO EL KIT 02)", sec_style))
-    story.append(Paragraph(
-        "No hace falta crear archivos ni escribir comandos técnicos. Descarga el archivo <b>02. Kit de Carpetas "
-        "(<code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code>)</b> desde el mapa de clase y sigue estos 3 pasos:",
-        body_style
-    ))
-    story.append(Spacer(1, 4))
-
+    # BLOQUE 2: KIT DE CARPETAS 02 + ICONO DE ANTIGRAVITY EN EL IDE
+    story.append(Paragraph("2. PREPARAR TUS CARPETAS (KIT 02) Y ABRIR EL CHAT EN EL IDE", sec_style))
     kit_steps = [
-        Paragraph("<b>1) Copia y descomprime en Documentos:</b> Mueve el archivo <code>.zip</code> a tu carpeta "
-                  "<b>Documentos</b> (o <code>C:\\</code> en Windows). En Windows haz clic derecho ➔ <i>Extraer todo...</i>; "
-                  "en Mac haz doble clic sobre el archivo.", bullet_style),
-        Paragraph("<b>2) Abre la carpeta en Antigravity IDE:</b> Abre el programa <b>Antigravity IDE</b>, ve al menú "
-                  "superior <b>File &gt; Open Folder...</b> (Abrir Carpeta) y elige la carpeta descomprimida.", bullet_style),
-        Paragraph("<b>3) ¡Sin crear proyectos!</b> En la barra izquierda verás tus archivos directamente. "
-                  "<b>No hace falta crear ningún «Proyecto» en el panel izquierdo:</b> trabajamos siempre abriendo "
-                  "directamente la carpeta donde están nuestros documentos.", bullet_style),
+        Paragraph("<b>1) Descarga y descomprime el Kit 02 en Documentos:</b> Baja <code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code> "
+                  "del mapa, muévelo a tu carpeta <b>Documentos</b> (o <code>C:\\</code>) y descomprímelo "
+                  "(Windows: clic derecho ➔ <i>Extraer todo...</i> | Mac: doble clic). Ya trae dentro <code>AGENTS.md</code>, "
+                  "<code>GEMINI.md</code> y los archivos de ejemplo.", bullet_style),
+        Paragraph("<b>2) Abre solo la carpeta (¡olvídate de «Proyectos»!):</b> En <b>Antigravity IDE</b> pulsa "
+                  "<b>File &gt; Open Folder...</b> y elige la carpeta descomprimida. <b>No hace falta crear ningún «Proyecto» "
+                  "en la barra izquierda:</b> trabajamos siempre abriendo directamente la carpeta.", bullet_style),
+        Paragraph("<b>3) Pulsa el icono de Antigravity abajo a la izquierda para abrir el Chat:</b> En la barra vertical de iconos "
+                  "del borde izquierdo del IDE, <b>abajo del todo verás el icono de Antigravity</b>. Púlsalo para desplegar "
+                  "el panel del Chat donde hablarás con la IA.", bullet_style),
     ]
-    story.append(KeepTogether([box_card(kit_steps, '#F0FDF4', '#16A34A', page_w), Spacer(1, 6)]))
+    story.append(KeepTogether([box_card(kit_steps, '#F0FDF4', '#16A34A', page_w), Spacer(1, 4)]))
 
-    # SALTO DE PÁGINA PARA MANTENER LIMPIEZA VISUAL
+    # SALTO DE PÁGINA
     story.append(PageBreak())
 
-    # BLOQUE 3: FLUJO DE TRABAJO DIARIO Y CHATS NUEVOS
-    story.append(Paragraph("3. TU PRIMER DÍA DE USO: CÓMO TRABAJAR RÁPIDO Y SIN ATASCOS", sec_style))
+    # BLOQUE 3: EJEMPLO VIVO MODIFICANDO UN FICHERO + NEW CHAT
+    story.append(Paragraph("3. TU PRIMER DÍA: VER CÓMO ANTIGRAVITY LEE, EDITA Y CUANTIFICA FICHEROS", sec_style))
     story.append(Paragraph(
-        "Una vez abierta tu carpeta en Antigravity IDE, ya tienes todo preconfigurado gracias al archivo "
-        "<code>AGENTS.md</code> que venía dentro del Kit 02. Para empezar, escribe en el chat de la derecha:",
+        "Lo mejor de Antigravity IDE es que <b>toca y modifica tus archivos reales</b> delante de tus ojos. "
+        "Con el panel del Chat abierto, escribe o díctale por voz esta instrucción sobre un archivo que ya viene en tu Kit 02:",
         body_style
     ))
 
     prompt_ejemplo = [
-        Paragraph("💬 <b>PRIMERA PRUEBA RECOMENDADA EN EL CHAT:</b>", ok_title),
+        Paragraph("💬 <b>EJEMPLO PRÁCTICO PARA PROBAR EN CLASE (FICHERO YA EXISTENTE):</b>", ok_title),
         Paragraph(
-            "<i>«Lee el archivo LEEME_INSTRUCCIONES.md de esta carpeta y créame una página web sencilla llamada "
-            "hola.html con un saludo grande y un botón que cambie el color de fondo.»</i>",
+            "<i>«Lee el archivo LEEME_INSTRUCCIONES.md de esta carpeta. Añade al final un apartado nuevo llamado "
+            "\"Mis Pruebas de Hoy\" con la fecha actual y dime cuántas líneas y palabras tiene ahora el archivo.»</i>",
             body_style
         ),
         Paragraph(
-            "Verás que Antigravity crea el archivo en tu carpeta automáticamente y sin pedirte confirmaciones constantes. "
-            "Luego solo tienes que hacer doble clic en <code>hola.html</code> para verlo en tu navegador.",
+            "<b>Qué verás en pantalla:</b> Antigravity leerá <code>LEEME_INSTRUCCIONES.md</code>, escribirá dentro del archivo "
+            "sin pedirte confirmaciones y te dirá el recuento exacto de líneas y palabras. Haz clic en el archivo en tu barra "
+            "izquierda para ver la modificación en directo.",
             body_style
         )
     ]
-    story.append(KeepTogether([box_card(prompt_ejemplo, '#F0FDF4', '#16A34A', page_w), Spacer(1, 8)]))
+    story.append(KeepTogether([box_card(prompt_ejemplo, '#F0FDF4', '#16A34A', page_w), Spacer(1, 6)]))
 
     regla_chat_nuevo = [
-        Paragraph("🚀 TRUCO CLAVE DE VELOCIDAD: USA CHATS NUEVOS (+ NEW CHAT)", h2_style),
+        Paragraph("🚀 CUÁNDO CAMBIAR DE CHAT (+ NEW CHAT) PARA IR SIEMPRE RÁPIDO", h2_style),
         Paragraph(
-            "A medida que hablas mucho rato en un mismo chat, la conversación se llena de texto y el programa puede "
-            "volverse más lento o empezar a despistarse. <b>Cuando notes que un chat ya está bastante lleno:</b>",
+            "Cuando llevas muchas preguntas seguidas en un mismo chat, la conversación se llena de contexto y puede ir más lenta. "
+            "<b>Cuando notes que el chat está bastante lleno, pulsa el botón <code>+ New Chat</code></b> arriba del panel del chat. "
+            "No pierdes nada porque tus archivos están en la carpeta y las reglas siguen activas en <code>AGENTS.md</code> y <code>GEMINI.md</code>.",
             body_style
         ),
-        Paragraph("• Pulsa el botón <b>+ New Chat</b> (Nuevo Chat) en la parte superior del panel derecho.", bullet_style),
-        Paragraph("• <b>No pierdes nada:</b> todos tus archivos están guardados en tu carpeta y las reglas siguen intactas "
-                  "en <code>AGENTS.md</code>.", bullet_style),
-        Paragraph("• El chat nuevo arrancará limpio, ligero y responderá mucho más rápido.", bullet_style),
     ]
-    story.append(KeepTogether([box_card(regla_chat_nuevo, '#EFF6FF', '#2563EB', page_w), Spacer(1, 10)]))
+    story.append(KeepTogether([box_card(regla_chat_nuevo, '#EFF6FF', '#2563EB', page_w), Spacer(1, 7)]))
 
-    # BLOQUE 4: RESUMEN 01 - 02 - 03 Y CHECKLIST
-    story.append(Paragraph("4. RESUMEN DE LOS 3 DOCUMENTOS Y CHECKLIST DE VERIFICACIÓN", sec_style))
+    # BLOQUE 4: ALUMNOS AVANZADOS (CONSOLA Y TRABAJO EN SILENCIO)
+    story.append(Paragraph("4. PARA ALUMNOS AVANZADOS: LA CONSOLA Y EL TRABAJO EN SILENCIO", sec_style))
+    avanzados_box = [
+        Paragraph("⚡ NIVEL TÉCNICO (OPCIONAL PARA QUIENES YA DOMINAN TERMINAL / CONSOLA)", adv_title),
+        Paragraph(
+            "Si ya tienes soltura informática o vienes del mundo técnico, puedes aprovechar el modo <b>Trabajo en Silencio</b> "
+            "que ya viene activado en <code>AGENTS.md</code> y <code>.agents/settings.json</code> del Kit 02:<br/>"
+            "• <b>Ejecución dentro del Sandbox:</b> Antigravity puede lanzar comandos en tu ordenador (scripts de Python, "
+            "compilación de PDFs, verificación de archivos) sin detenerse a pedirte permiso manual en cada paso.<br/>"
+            "• <b>Terminal integrada del IDE:</b> Pulsa en el menú superior <b>Terminal &gt; New Terminal</b> para abrir la consola "
+            "debajo de tus archivos. Cuando la IA te entregue un bloque <code>[COMANDO XX]</code>, puedes pegarlo ahí para "
+            "ejecutar compilaciones o subir cambios a GitHub (<code>git push origin main</code>) de forma desatendida.",
+            body_style
+        )
+    ]
+    story.append(KeepTogether([box_card(avanzados_box, '#F5F3FF', '#7C3AED', page_w), Spacer(1, 7)]))
+
+    # BLOQUE 5: RESUMEN 01 - 02 - 03 (ACLARANDO QUE 03 ES SOLO INFORMATIVO)
+    story.append(Paragraph("5. QUÉ ES CADA DOCUMENTO DEL MAPA (01 · 02 · 03)", sec_style))
     tabla_resumen = Table(
         [
-            [Paragraph("<b>Recurso</b>", body_style), Paragraph("<b>Para qué sirve</b>", body_style)],
+            [Paragraph("<b>Documento</b>", body_style), Paragraph("<b>Para qué sirve</b>", body_style)],
             [Paragraph("<b>01. Esta Guía (PDF)</b>", body_style),
-             Paragraph("Instalar Antigravity IDE desde cero, abrir tu carpeta sin crear proyectos y usar chats nuevos.", body_style)],
+             Paragraph("Instalar Antigravity IDE, abrir tu carpeta, pulsar el icono del Chat, probar tu primer ejemplo y usar + New Chat.", body_style)],
             [Paragraph("<b>02. Kit de Carpetas (ZIP)</b>", body_style),
-             Paragraph("Descomprimir en Documentos y tener la carpeta de ejemplo lista en 1 clic.", body_style)],
-            [Paragraph("<b>03. Arquitectura Maestra (PDF/Web)</b>", body_style),
-             Paragraph("Manual completo de referencia con todas las reglas avanzadas de gobernanza y seguridad.", body_style)],
+             Paragraph("Descomprimir en Documentos: ya trae <code>AGENTS.md</code>, <code>GEMINI.md</code>, ajustes y ficheros de prueba listos.", body_style)],
+            [Paragraph("<b>03. Manual Completo (PDF/Web)</b>", body_style),
+             Paragraph("<b>Solo a título informativo (no hay que aprenderlo ni configurarlo):</b> todo lo explicado ahí ya está implementado en <code>AGENTS.md</code> y <code>GEMINI.md</code> del Kit 02.", body_style)],
         ],
         colWidths=[page_w * 0.34, page_w * 0.66]
     )
@@ -246,20 +262,20 @@ def build_pdf():
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#F1F5F9')),
         ('GRID', (0, 0), (-1, -1), 0.6, colors.HexColor('#CBD5E1')),
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 5),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+        ('LEFTPADDING', (0, 0), (-1, -1), 7),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 7),
     ]))
     story.append(tabla_resumen)
-    story.append(Spacer(1, 10))
+    story.append(Spacer(1, 6))
 
     checklist = [
-        Paragraph("✅ <b>CHECKLIST DE AUTOSUFICIENCIA EN CASA:</b>", ok_title),
-        Paragraph("[  ] He instalado <b>Antigravity IDE</b> desde <code>https://antigravity.google/</code> (no CLI ni Desktop).", bullet_style),
-        Paragraph("[  ] He descargado y descomprimido el <b>Kit 02 (.zip)</b> en mi carpeta <i>Documentos</i>.", bullet_style),
-        Paragraph("[  ] He abierto la carpeta con <b>File &gt; Open Folder...</b> (sin crear proyectos a la izquierda).", bullet_style),
-        Paragraph("[  ] Sé pulsar <b>+ New Chat</b> cuando un chat se llena para que vuelva a ir rápido.", bullet_style),
+        Paragraph("✅ <b>CHECKLIST RÁPIDO DE AUTOSUFICIENCIA:</b>", ok_title),
+        Paragraph("[  ] Descargué <b>Antigravity IDE</b> desde <code>antigravity.google/download</code> (no aplicación web ni CLI).", bullet_style),
+        Paragraph("[  ] Descomprimí el <b>Kit 02</b> en <i>Documentos</i> y abrí la carpeta con <b>File &gt; Open Folder...</b> (sin crear proyectos).", bullet_style),
+        Paragraph("[  ] Pulsé el <b>icono de Antigravity abajo a la izquierda</b> para abrir el Chat y probé a editar <code>LEEME_INSTRUCCIONES.md</code>.", bullet_style),
+        Paragraph("[  ] Sé pulsar <b>+ New Chat</b> cuando el chat actual se llena para que vuelva a ir rápido.", bullet_style),
     ]
     story.append(KeepTogether([box_card(checklist, '#F8FAFC', '#64748B', page_w)]))
 
