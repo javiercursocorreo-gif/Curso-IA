@@ -65,7 +65,7 @@ class NumberedCanvas(canvas.Canvas):
         self.setStrokeColor(colors.HexColor("#CBD5E1"))
         self.setLineWidth(0.5)
         self.line(36, 32, A4[0] - 36, 32)
-        left_text = "Ecosistema Tecnológico • Guía Maestra de Arquitectura, Instalación y Gobernanza en Antigravity"
+        left_text = "Ecosistema Tecnológico • Guía Maestra de Arquitectura y Gobernanza en Antigravity"
         page_text = f"Página {self._pageNumber} de {page_count}"
         self.drawString(36, 22, left_text)
         self.drawRightString(A4[0] - 36, 22, page_text)
@@ -76,7 +76,7 @@ def compilar_html():
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Guía de Arquitectura, Instalación y Gobernanza en Google Antigravity</title>
+    <title>Guía de Arquitectura y Gobernanza en Google Antigravity</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; color: #1e293b; max-width: 980px; margin: 40px auto; padding: 0 24px; }
         h1 { color: #0f172a; border-bottom: 2px solid #0284c7; padding-bottom: 12px; font-size: 2.1rem; }
@@ -114,9 +114,9 @@ def compilar_html():
     </style>
 </head>
 <body>
-    <h1>Guía de Arquitectura, Instalación y Gobernanza en Google Antigravity</h1>
-    <p><strong>Manual Maestro y Fuente Única de la Verdad (Ecosistema Completo y Kit de Inicio para Alumnos)</strong><br>
-    <em>Desde la descarga del IDE y configuración del motor hasta la gobernanza agéntica y el trabajo desatendido en silencio en Mac o PC.</em></p>
+    <h1>Guía de Arquitectura y Gobernanza en Google Antigravity</h1>
+    <p><strong>Manual Maestro de Referencia (Solo a Título Informativo)</strong><br>
+    <em>Todo lo descrito en esta guía ya viene implementado y activado en <code>AGENTS.md</code>, <code>GEMINI.md</code> y <code>.agents/settings.json</code> del Kit 02. Para descargar e instalar Antigravity IDE desde cero, consulta la Guía 01.</em></p>
 
     <div class="quote-box">
         «El verdadero peligro no es que la inteligencia artificial escriba código, sino que el humano pierda el gobierno sobre la arquitectura. El código se delega; el rigor, la jerarquía de ficheros, la memoria y la verificación jamás.»<br>
@@ -127,14 +127,6 @@ def compilar_html():
     <div class="toc-box">
         <div class="toc-title">📑 ÍNDICE GENERAL DEL DOCUMENTO</div>
         <ul class="toc-list">
-            <li><strong><a class="toc-link" href="#fase0">FASE 0: DESCARGA E INSTALACIÓN (PARTIR DE CERO EN WINDOWS Y MAC)</a></strong>
-                <ul>
-                    <li>0.1 La Web Oficial y Selección Correcta del Instalador (Evitar la trampa del CLI)</li>
-                    <li>0.2 Antigravity Desktop vs. Antigravity IDE (Por qué elegir el IDE)</li>
-                    <li>0.3 Inicio de Sesión: El Consejo de Oro de la Cuenta de Google Gemini</li>
-                    <li>0.4 Tabla Comparativa de Instalación Paso a Paso (Windows y macOS)</li>
-                </ul>
-            </li>
             <li><strong><a class="toc-link" href="#fase1">FASE 1: FUNDAMENTOS Y ARQUITECTURA DEL ESPACIO DE TRABAJO</a></strong>
                 <ul>
                     <li>1.1 De la Ilusión del 'Vibe Coding' a la Gobernanza Real</li>
@@ -160,70 +152,11 @@ def compilar_html():
                     <li>3.8 Pipeline de Despliegue Continuo: GitHub como BKP Blindado y Servidor Web Global (GitHub Pages)</li>
                     <li>3.9 Arquitectura Modular de Skills (SKILL.md): Automatización sin Prompts Largos</li>
                     <li>3.10 Automatización Autónoma: Agentes Remotos, Workspace (Solo Borradores) y Modo Voz</li>
-                </ul>
-            </li>
-            <li><strong><a class="toc-link" href="#fase4">FASE 4: PUESTA EN MARCHA DEL ESPACIO DE TRABAJO (PLANTILLA EN 1 CLIC)</a></strong>
-                <ul>
-                    <li>4.1 La Solución Definitiva: Plantilla Universal en 1 Clic (WORKSPACE-ANTIGRAVITY-PLANTILLA.zip)</li>
-                    <li>4.2 Instalación Paso a Paso en tu Ordenador (Windows y macOS)</li>
-                    <li>4.3 Catálogo Evolutivo de Mejoras del Ecosistema</li>
+                    <li>3.11 Catálogo Evolutivo de Mejoras del Ecosistema</li>
                 </ul>
             </li>
         </ul>
     </div>
-
-    <!-- FASE 0 -->
-    <div id="fase0" class="phase-header">FASE 0: DESCARGA E INSTALACIÓN (PARTIR DE CERO EN WINDOWS Y MAC)</div>
-
-    <h2>0.1 La Web Oficial y Selección Correcta del Instalador (Evitar la trampa del CLI)</h2>
-    <p>Para empezar desde cero con Google Antigravity en tu ordenador (Mac o PC), acudimos a la web oficial: <strong><code>antigravity.google</code></strong>. Al pulsar el botón de descarga principal, la plataforma muestra distintas opciones y pestañas que pueden confundir al usuario novato:</p>
-    <ul>
-        <li><strong>Cuidado con "Apple Antigravity CLI":</strong> Por defecto, si el sistema detecta macOS o si se pulsa sin mirar, puede ofrecer la versión de consola pura (CLI). <em>Esta no es la versión que queremos</em>; la CLI no tiene interfaz visual y está pensada solo para scripts de servidor.</li>
-        <li><strong>Cambio de Pestaña según tu Sistema Operativo:</strong> Si estás en un ordenador con <strong>Windows</strong> o con <strong>Linux</strong>, es obligatorio fijarse en las pestañas superiores de la página de descarga y hacer clic en la pestaña <strong>"Windows"</strong> (o "Linux") para que se descargue el instalador ejecutable <code>.exe</code> adecuado.</li>
-    </ul>
-
-    <h2>0.2 Ecosistema Antigravity 2.0 (5 Componentes) y Por qué Elegir el IDE</h2>
-    <p>Google Antigravity 2.0 ofrece cinco componentes oficiales según el entorno de uso (Mac, PC o Linux):</p>
-    <ul>
-        <li><strong>1. Antigravity App (Escritorio):</strong> Centro de comando independiente para orquestar agentes en paralelo y tareas programadas, pero <em>oculta</em> el árbol de archivos y la terminal integrada.</li>
-        <li><strong>2. Antigravity IDE (Entorno Integrado basado en VS Code - NUESTRA ELECCIÓN EN CLASE):</strong> Integra explorador de archivos, editor, diffs visuales, terminal y copiloto de IA en una sola pantalla.</li>
-        <li><strong>3. Antigravity CLI (<code>agy</code>), 4. SDK Python (<code>google-antigravity</code>) y 5. Extensiones para IDEs</strong> (VS Code, JetBrains, Zed, Xcode y Eclipse): Reemplazan oficialmente a los antiguos <em>Gemini CLI</em> y <em>Gemini Code Assist</em> (retirados en junio de 2026).</li>
-    </ul>
-
-    <div class="solution-box">
-        <strong>💡 Recomendación Oficial y Aviso Enterprise:</strong> En tus proyectos y clases instala y trabaja siempre exclusivamente con <strong>Antigravity IDE</strong> (superando la app de Desktop inicial) para tener control visual al 100%.<br/>
-        <strong>Flujo diario ágil (Solo Carpetas + Chats Nuevos):</strong> En el IDE <strong>no es necesario crear "Proyectos" en la barra izquierda</strong>: basta con usar <code>File &gt; Open Folder...</code> sobre tu carpeta de trabajo. Además, cuando notes que un chat está bastante lleno de contexto, <strong>abre un chat nuevo (<code>+ New Chat</code>)</strong> para que responda mucho más rápido y sin fatiga, apoyándose en las reglas guardadas en <code>AGENTS.md</code> y <code>ESTADO_GLOBAL_PROYECTOS.md</code>.<br/>
-        <em>Nota corporativa:</em> en cuentas empresariales <strong>Gemini Enterprise</strong>, el IDE independiente no está soportado; las empresas despliegan mediante <strong>Antigravity App</strong>, <strong>CLI (<code>agy</code>)</strong> o <strong>Extensiones de IDE</strong>.
-    </div>
-
-    <h2>0.3 Inicio de Sesión: El Consejo de Oro de la Cuenta de Google Gemini</h2>
-    <p>Una vez descargada e instalada la aplicación en tu ordenador (sea ejecutando el <code>.exe</code> en Windows o arrastrando el <code>.dmg</code> a Aplicaciones en Mac), al abrir Antigravity por primera vez te pedirá iniciar sesión:</p>
-    <div class="solution-box">
-        <strong>💡 Consejo Crucial de Rendimiento:</strong> Al pulsar en <em>"Continuar con Google"</em>, <strong>inicia sesión con la cuenta de Google con la que ya pagues una suscripción de Gemini (Google One AI Premium o Gemini Advanced)</strong> si dispones de ella. Al vincular una cuenta de pago, Antigravity te otorgará una cuota de uso, velocidad de respuesta y límites de tokens drásticamente superiores para trabajar con modelos avanzados (Gemini Pro) sin interrupciones.
-    </div>
-
-    <h2>0.4 Tabla Comparativa de Instalación Paso a Paso</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>Sistema Operativo</th>
-                <th>Enlace / Instalador</th>
-                <th>Pasos de Instalación</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><strong>Windows 10 / 11</strong></td>
-                <td>Descargar el instalador <code>.exe</code> (versión Windows x64)</td>
-                <td>1. Ejecuta el archivo descargado.<br>2. Sigue el asistente ("Siguiente", "Instalar").<br>3. Al terminar, abre <strong>Google Antigravity</strong> e inicia sesión con tu cuenta de Google.</td>
-            </tr>
-            <tr>
-                <td><strong>macOS (Apple Silicon / Intel)</strong></td>
-                <td>Descargar el instalador <code>.dmg</code> (versión Mac Universal o Apple Silicon)</td>
-                <td>1. Abre el archivo <code>.dmg</code>.<br>2. Arrastra el icono de Antigravity a la carpeta <strong>Aplicaciones</strong>.<br>3. Abre la app desde Spotlight o Launchpad e inicia sesión con tu cuenta de Google.</td>
-            </tr>
-        </tbody>
-    </table>
 
     <!-- FASE 1 -->
     <div id="fase1" class="phase-header">FASE 1: FUNDAMENTOS Y ARQUITECTURA DEL ESPACIO DE TRABAJO</div>
@@ -296,7 +229,10 @@ def compilar_html():
     <p>Al situar la raíz de Antigravity en este directorio padre en tu ordenador (Mac o PC), <strong>el agente opera permanentemente dentro del mismo espacio de trabajo reconocido</strong>, lo que permite el acceso universal a todos los submódulos sin necesidad de solicitar permisos especiales de <em>Non-Workspace File Access</em> ni disparar ventanas de confirmación.</p>
 
     <!-- FASE 2 -->
-    <div id="fase2" class="phase-header">FASE 2: CONFIGURACIÓN BASE DEL MOTOR (SETTINGS DE ANTIGRAVITY)</div>
+    <div id="fase2" class="phase-header">FASE 2: CONFIGURACIÓN BASE DEL MOTOR (SETTINGS YA INCLUIDOS EN EL KIT 02)</div>
+    <div class="solution-box">
+        <strong>🟢 El alumno NO tiene que tocar ni configurar nada:</strong> Todo lo explicado en esta Fase 2 (<code>.agents/settings.json</code>) <strong>ya viene preconfigurado y activado dentro del Kit 02 (<code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code>)</strong>. Se documenta aquí únicamente a título informativo.
+    </div>
 
     <h2>2.1 Análisis Exhaustivo de Configuración y Parámetros del Motor Antigravity</h2>
     <p>A diferencia de interfaces conversacionales estándar, Google Antigravity es un entorno de desarrollo agéntico gobernado por parámetros técnicos explícitos. A continuación se desglosan en detalle los parámetros analizados en el vídeo, su funcionamiento interno y la calibración aplicada en nuestro ecosistema:</p>
@@ -480,45 +416,7 @@ echo "========================================================"
         </ul>
     </div>
 
-    <!-- FASE 4 -->
-    <div id="fase4" class="phase-header">FASE 4: PUESTA EN MARCHA DEL ESPACIO DE TRABAJO (PLANTILLA EN 1 CLIC)</div>
-
-    <div class="box-alumno">
-        <span class="badge badge-alumno">🟢 MÉTODO OFICIAL Y UNIVERSAL (PROFESOR Y ALUMNOS)</span>
-        <h2>4.1 La Solución Definitiva: Plantilla Universal en 1 Clic</h2>
-        <p>Tanto para el profesor como para los alumnos, la forma más limpia, rápida y 100% libre de errores para empezar en cualquier ordenador (Windows o Mac) es utilizar el archivo <strong><code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code></strong>.</p>
-        <p>Nos olvidamos de comandos técnicos y consolas de instalación: este paquete comprimido <strong>ya incluye todo configurado por dentro</strong> (la estructura de carpetas, las reglas maestras de <code>AGENTS.md</code> y el archivo invisible <code>.agents/settings.json</code> con el Sandbox protegido preactivado). Solo hay que descomprimirlo y abrir la carpeta.</p>
-
-        <h2>4.2 Instalación Paso a Paso en tu Ordenador (Windows y Mac)</h2>
-
-        <h3>Si usas Windows:</h3>
-        <div class="step-item">
-            <span class="step-num">Paso 1:</span> Ve a tu explorador de archivos y <strong>copia</strong> el archivo <code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code> en tu carpeta <strong>Documentos</strong> (o en <code>C:\</code>).
-        </div>
-        <div class="step-item">
-            <span class="step-num">Paso 2:</span> Haz clic derecho sobre el archivo ZIP allí mismo y pulsa <strong>"Extraer todo..."</strong>. Al descomprimirlo en ese destino, te quedará tu carpeta lista: <code>Documentos\WORKSPACE-ANTIGRAVITY\</code>.
-        </div>
-        <div class="step-item">
-            <span class="step-num">Paso 3:</span> Abre <strong>Google Antigravity IDE</strong>, pulsa en el menú superior <strong>File &gt; Open Folder...</strong> (Abrir Carpeta...) y selecciona la carpeta descomprimida.
-        </div>
-
-        <h3>Si usas Mac:</h3>
-        <div class="step-item">
-            <span class="step-num">Paso 1:</span> Abre el Finder y <strong>copia</strong> el archivo <code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code> en tu carpeta <strong>Documentos</strong> (o en tu carpeta de usuario).
-        </div>
-        <div class="step-item">
-            <span class="step-num">Paso 2:</span> Haz doble clic sobre el archivo ZIP allí mismo para descomprimirlo. Te quedará tu carpeta lista: <code>Documentos/WORKSPACE-ANTIGRAVITY/</code>.
-        </div>
-        <div class="step-item">
-            <span class="step-num">Paso 3:</span> Abre <strong>Google Antigravity IDE</strong>, pulsa en el menú superior <strong>File &gt; Open Folder...</strong> (Abrir Carpeta...) y selecciona la carpeta descomprimida.
-        </div>
-
-        <div class="solution-box" style="margin-top: 15px;">
-            <strong>🎉 ¡Y ya está todo instalado!</strong> No necesitas abrir ninguna consola ni ejecutar comandos para la instalación. Una vez abierta la carpeta en Antigravity IDE, la IA ya conoce las reglas de trabajo y puedes empezar a chatear directamente con ella.
-        </div>
-    </div>
-
-    <h2>4.3 Catálogo Evolutivo de Mejoras del Ecosistema</h2>
+    <h2>3.11 Catálogo Evolutivo de Mejoras del Ecosistema</h2>
     <table>
         <thead>
             <tr>
@@ -657,7 +555,7 @@ def compilar_pdf_reportlab():
     story = []
 
     # PORTADA Y CABECERA
-    story.append(Paragraph("Guía de Arquitectura, Instalación y Gobernanza en Google Antigravity", title_style))
+    story.append(Paragraph("Guía de Arquitectura y Gobernanza en Google Antigravity", title_style))
     story.append(Paragraph("<b>Manual Maestro y Fuente Única de la Verdad (Ecosistema Completo y Kit de Inicio para Alumnos)</b><br/>Desde la descarga del IDE y configuración del motor hasta la gobernanza agéntica y el trabajo desatendido en silencio en Mac o PC.", subtitle_style))
     story.append(HRFlowable(width="100%", thickness=1.5, color=c_blue, spaceBefore=0, spaceAfter=6))
 
@@ -680,18 +578,12 @@ def compilar_pdf_reportlab():
     # ÍNDICE GENERAL DETALLADO (TOC)
     p_toc = [
         Paragraph("📑 ÍNDICE GENERAL DEL DOCUMENTO", toc_title),
-        Paragraph("<b>FASE 0: DESCARGA E INSTALACIÓN (PARTIR DE CERO EN WINDOWS Y MAC)</b>", toc_phase),
-        Paragraph("0.1 La Web Oficial y Selección Correcta del Instalador (Evitar la trampa del CLI)", toc_sub),
-        Paragraph("0.2 Antigravity Desktop vs. Antigravity IDE (Por qué elegir el IDE)", toc_sub),
-        Paragraph("0.3 Inicio de Sesión: El Consejo de Oro de la Cuenta de Google Gemini", toc_sub),
-        Paragraph("0.4 Tabla Comparativa de Instalación Paso a Paso (Windows y macOS)", toc_sub),
-        Spacer(1, 2),
         Paragraph("<b>FASE 1: FUNDAMENTOS Y ARQUITECTURA DEL ESPACIO DE TRABAJO</b>", toc_phase),
         Paragraph("1.1 De la Ilusión del 'Vibe Coding' a la Gobernanza Real", toc_sub),
         Paragraph("1.2 Las 4 D del Peligro de la IA y Nuestras Soluciones (Duplicación, Drift, Deluge, Deception)", toc_sub),
         Paragraph("1.3 Arquitectura Monorepo de Raíz Única: Cero Bloqueos de Permisos", toc_sub),
         Spacer(1, 2),
-        Paragraph("<b>FASE 2: CONFIGURACIÓN BASE DEL MOTOR (SETTINGS DE ANTIGRAVITY)</b>", toc_phase),
+        Paragraph("<b>FASE 2: CONFIGURACIÓN BASE DEL MOTOR (SETTINGS YA INCLUIDOS EN EL KIT 02)</b>", toc_phase),
         Paragraph("2.1 Análisis Exhaustivo de Parámetros del Motor (Execution Policy, Sandbox, Layout, Sleep)", toc_sub),
         Paragraph("2.2 Primacía Jerárquica de AGENTS.md sobre la Interfaz Visual", toc_sub),
         Spacer(1, 2),
@@ -706,11 +598,7 @@ def compilar_pdf_reportlab():
         Paragraph("3.8 Pipeline de Despliegue Continuo: GitHub como BKP Blindado y Servidor Web Global (GitHub Pages)", toc_sub),
         Paragraph("3.9 Arquitectura Modular de Skills (SKILL.md): Automatización sin Prompts Largos", toc_sub),
         Paragraph("3.10 Automatización Autónoma: Agentes Remotos, Workspace (Solo Borradores) y Modo Voz", toc_sub),
-        Spacer(1, 2),
-        Paragraph("<b>FASE 4: PUESTA EN MARCHA DEL ESPACIO DE TRABAJO (PLANTILLA EN 1 CLIC)</b>", toc_phase),
-        Paragraph("4.1 La Solución Definitiva: Plantilla Universal en 1 Clic (WORKSPACE-ANTIGRAVITY-PLANTILLA.zip)", toc_sub),
-        Paragraph("4.2 Instalación Paso a Paso en tu Ordenador (Windows y macOS)", toc_sub),
-        Paragraph("4.3 Catálogo Evolutivo de Mejoras del Ecosistema", toc_sub)
+        Paragraph("3.11 Catálogo Evolutivo de Mejoras del Ecosistema", toc_sub)
     ]
     t_toc = Table([[p_toc]], colWidths=[PAGE_WIDTH])
     t_toc.setStyle(TableStyle([
@@ -722,72 +610,6 @@ def compilar_pdf_reportlab():
         ('RIGHTPADDING', (0,0), (-1,-1), 8),
     ]))
     story.append(t_toc)
-    story.append(Spacer(1, 8))
-
-    # FASE 0: DESCARGA E INSTALACIÓN
-    story.append(Paragraph("FASE 0: DESCARGA E INSTALACIÓN (PARTIR DE CERO EN WINDOWS Y MAC)", phase_style))
-    story.append(Paragraph("0.1 La Web Oficial y Selección Correcta del Instalador (Evitar la trampa del CLI)", h1_style))
-    story.append(Paragraph("Para empezar desde cero con Google Antigravity en tu ordenador (Mac o PC), acudimos a la web oficial: <b><code>antigravity.google</code></b>. Al pulsar el botón de descarga principal, la plataforma muestra distintas opciones y pestañas que pueden confundir al usuario novato:", body_style))
-    story.append(Paragraph("• <b>Cuidado con 'Apple Antigravity CLI':</b> Por defecto, si el sistema detecta macOS o si se pulsa sin mirar, puede ofrecer la versión de consola pura (CLI). <i>Esta no es la versión que queremos</i>; la CLI no tiene interfaz visual y está pensada solo para scripts de servidor.", bullet_style))
-    story.append(Paragraph("• <b>Cambio de Pestaña según tu Sistema Operativo:</b> Si estás en un ordenador con <b>Windows</b> o con <b>Linux</b>, es obligatorio fijarse en las pestañas superiores de la página de descarga y hacer clic en la pestaña <b>'Windows'</b> (o 'Linux') para que se descargue el instalador ejecutable <code>.exe</code> adecuado.", bullet_style))
-    story.append(Spacer(1, 3))
-
-    story.append(Paragraph("0.2 Ecosistema Antigravity 2.0 (5 Componentes) y Por qué Elegir el IDE", h1_style))
-    story.append(Paragraph("Google Antigravity 2.0 ofrece cinco componentes oficiales según el entorno de uso (Mac, PC o Linux):", body_style))
-    story.append(Paragraph("• <b>1. Antigravity App (Escritorio):</b> Centro de comando independiente para orquestar agentes en paralelo y tareas programadas, pero <i>oculta</i> el árbol de archivos y la terminal integrada.", bullet_style))
-    story.append(Paragraph("• <b>2. Antigravity IDE (Entorno Integrado basado en VS Code - NUESTRA ELECCIÓN EN CLASE):</b> Integra explorador de archivos, editor, diffs visuales, terminal y copiloto de IA en una sola pantalla.", bullet_style))
-    story.append(Paragraph("• <b>3. Antigravity CLI (<code>agy</code>), 4. SDK Python y 5. Extensiones para IDEs</b> (VS Code, JetBrains, Zed, Xcode): Reemplazan oficialmente a los antiguos <i>Gemini CLI</i> y <i>Gemini Code Assist</i> (retirados en junio de 2026).", bullet_style))
-    
-    p_rec = [
-        Paragraph("💡 <b>Recomendación Oficial y Aviso Enterprise:</b> En tus proyectos y clases instala siempre <b>Antigravity IDE</b> para tener control visual al 100%. <i>Nota corporativa:</i> en cuentas empresariales <b>Gemini Enterprise</b>, el IDE independiente no está soportado; las empresas despliegan mediante <b>Antigravity App</b>, <b>CLI (<code>agy</code>)</b> o <b>Extensiones de IDE</b>.", sol_body)
-    ]
-    t_rec = Table([[p_rec]], colWidths=[PAGE_WIDTH])
-    t_rec.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#F0FDF4')),
-        ('BOX', (0,0), (-1,-1), 0.8, colors.HexColor('#4ADE80')),
-        ('TOPPADDING', (0,0), (-1,-1), 3),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 3),
-        ('LEFTPADDING', (0,0), (-1,-1), 6),
-        ('RIGHTPADDING', (0,0), (-1,-1), 6),
-    ]))
-    story.append(t_rec)
-    story.append(Spacer(1, 4))
-
-    story.append(Paragraph("0.3 Inicio de Sesión: El Consejo de Oro de la Cuenta de Google Gemini", h1_style))
-    story.append(Paragraph("Una vez descargada e instalada la aplicación en tu ordenador (sea ejecutando el <code>.exe</code> en Windows o arrastrando el <code>.dmg</code> a Aplicaciones en Mac), al abrir Antigravity por primera vez te pedirá iniciar sesión:", body_style))
-    
-    p_gemini = [
-        Paragraph("💡 <b>Consejo Crucial de Rendimiento:</b> Al pulsar en <i>'Continuar con Google'</i>, <b>inicia sesión con la cuenta de Google con la que ya pagues una suscripción de Gemini (Google One AI Premium o Gemini Advanced)</b> si dispones de ella. Al vincular una cuenta de pago, Antigravity te otorgará una cuota de uso, velocidad de respuesta y límites de tokens drásticamente superiores para trabajar con modelos avanzados (Gemini Pro) sin interrupciones.", sol_body)
-    ]
-    t_gemini = Table([[p_gemini]], colWidths=[PAGE_WIDTH])
-    t_gemini.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#F0FDF4')),
-        ('BOX', (0,0), (-1,-1), 0.8, colors.HexColor('#4ADE80')),
-        ('TOPPADDING', (0,0), (-1,-1), 3),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 3),
-        ('LEFTPADDING', (0,0), (-1,-1), 6),
-        ('RIGHTPADDING', (0,0), (-1,-1), 6),
-    ]))
-    story.append(t_gemini)
-    story.append(Spacer(1, 4))
-
-    story.append(Paragraph("0.4 Tabla Comparativa de Instalación Paso a Paso", h1_style))
-    table_inst_data = [
-        [Paragraph("Sistema Operativo", table_header), Paragraph("Instalador", table_header), Paragraph("Pasos de Instalación", table_header)],
-        [Paragraph("<b>Windows 10 / 11</b>", table_cell_bold), Paragraph("<code>.exe</code> (x64)", table_cell), Paragraph("1. Ejecuta el archivo descargado.<br/>2. Sigue el asistente ('Siguiente', 'Instalar').<br/>3. Abre <b>Google Antigravity</b> e inicia sesión con tu cuenta de Google.", table_cell)],
-        [Paragraph("<b>macOS (Apple Silicon / Intel)</b>", table_cell_bold), Paragraph("<code>.dmg</code> (Universal)", table_cell), Paragraph("1. Abre el archivo <code>.dmg</code> descargado.<br/>2. Arrastra el icono de Antigravity a <b>Aplicaciones</b>.<br/>3. Abre la app desde Spotlight o Launchpad e inicia sesión.", table_cell)]
-    ]
-    t_inst = Table(table_inst_data, colWidths=[110, 85, 328.27])
-    t_inst.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#F1F5F9')),
-        ('BOX', (0,0), (-1,-1), 0.8, colors.HexColor('#94A3B8')),
-        ('INNERGRID', (0,0), (-1,-1), 0.5, colors.HexColor('#CBD5E1')),
-        ('TOPPADDING', (0,0), (-1,-1), 2.5),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 2.5),
-        ('LEFTPADDING', (0,0), (-1,-1), 4),
-        ('RIGHTPADDING', (0,0), (-1,-1), 4),
-    ]))
-    story.append(t_inst)
     story.append(Spacer(1, 8))
 
     # FASE 1: FUNDAMENTOS Y ARQUITECTURA
@@ -873,7 +695,8 @@ def compilar_pdf_reportlab():
     story.append(Spacer(1, 8))
 
     # FASE 2: CONFIGURACIÓN BASE DEL MOTOR
-    story.append(Paragraph("FASE 2: CONFIGURACIÓN BASE DEL MOTOR (SETTINGS DE ANTIGRAVITY)", phase_style))
+    story.append(Paragraph("FASE 2: CONFIGURACIÓN BASE DEL MOTOR (SETTINGS YA INCLUIDOS EN EL KIT 02)", phase_style))
+    story.append(Paragraph("<i>Nota para alumnos: NO tienes que configurar nada de esto manualmente; el archivo <code>.agents/settings.json</code> ya viene preconfigurado dentro del Kit 02 (<code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code>).</i>", body_style))
     story.append(Paragraph("2.1 Análisis Exhaustivo de Parámetros del Motor", h1_style))
     story.append(Paragraph("A diferencia de interfaces conversacionales estándar, Google Antigravity es un entorno de desarrollo agéntico gobernado por parámetros técnicos explícitos:", body_style))
 
@@ -981,41 +804,8 @@ def compilar_pdf_reportlab():
     story.append(Paragraph("Diferenciación clave entre <b><code>Automations</code> locales</b> (ven el monorepo y usan <b>Zero-Idle Dispatcher</b> en código puro, 0 tokens en espera) y <b>Agentes Remotos</b> (VMs en la nube con portátil cerrado, solo para repos públicos). El patrón <b>Orchestrator</b> separa planificación de ejecución; <code>/swarm</code> se reserva a tareas grandes por cuota y <code>/grill-me</code> al diseño inicial (manteniendo el <b>IDE</b> como estándar frente al modo <i>Knowledge Work</i>). En <b>Google Workspace</b> rige la regla <b>«Solo Borradores» (<i>Draft-only</i>)</b>, el <b>Modo Voz</b> permite dictar en paralelo y el <b>Buzón del Atajo de YouTube</b> (<code>BUZON_IDEAS_RECIBIDAS.txt</code>) clasifica automáticamente vídeos de arquitectura (con veredicto obligatorio de gobernanza y sincronización en guías) frente a resúmenes personales.", body_style))
     story.append(Spacer(1, 6))
 
-    # FASE 4: PUESTA EN MARCHA DEL ESPACIO DE TRABAJO (PLANTILLA EN 1 CLIC)
-    story.append(Paragraph("FASE 4: PUESTA EN MARCHA DEL ESPACIO DE TRABAJO (PLANTILLA EN 1 CLIC)", phase_style))
-
-    p_kit_intro = [
-        Paragraph("🟢 <b>MÉTODO OFICIAL Y UNIVERSAL (PROFESOR Y ALUMNOS)</b>", ParagraphStyle('UKIT', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=8.5, leading=11.5, textColor=colors.HexColor('#16A34A'))),
-        Paragraph("<b>4.1 La Solución Definitiva: Plantilla Universal en 1 Clic</b>", h2_style),
-        Paragraph("Tanto para el profesor como para los alumnos, la forma más limpia, rápida y 100% libre de errores para empezar en cualquier ordenador (Windows o Mac) es utilizar el archivo <b><code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code></b>.<br/>Nos olvidamos de comandos técnicos y consolas de instalación: este paquete comprimido <b>ya incluye todo configurado por dentro</b> (la estructura de carpetas, las reglas maestras de <code>AGENTS.md</code> y el archivo invisible <code>.agents/settings.json</code> con el Sandbox protegido preactivado). Solo hay que descomprimirlo y abrir la carpeta.", feat_body),
-        Spacer(1, 2),
-        Paragraph("<b>4.2 Instalación Paso a Paso en tu Ordenador (Windows y Mac)</b>", h2_style),
-        Spacer(1, 1),
-        Paragraph("<b>• SI USAS WINDOWS:</b>", ParagraphStyle('W1', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=7.6, leading=10.5, textColor=colors.HexColor('#15803D'))),
-        Paragraph("<b>Paso 1:</b> Ve a tu explorador de archivos y copia el ZIP descargado en tu carpeta <b>Documentos</b> (o en <code>C:\\</code>).", bullet_style),
-        Paragraph("<b>Paso 2:</b> Clic derecho sobre el ZIP allí mismo y pulsa 'Extraer todo...'. Te quedará tu carpeta lista: <code>Documentos\\WORKSPACE-ANTIGRAVITY\\</code>.", bullet_style),
-        Paragraph("<b>Paso 3:</b> Abre <b>Google Antigravity IDE</b>, pulsa en <b>File &gt; Open Folder...</b> y selecciona esa carpeta descomprimida.", bullet_style),
-        Spacer(1, 2),
-        Paragraph("<b>• SI USAS MAC:</b>", ParagraphStyle('M1', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=7.6, leading=10.5, textColor=colors.HexColor('#15803D'))),
-        Paragraph("<b>Paso 1:</b> Abre el Finder y copia el ZIP descargado en tu carpeta <b>Documentos</b> (o tu carpeta de usuario).", bullet_style),
-        Paragraph("<b>Paso 2:</b> Doble clic sobre el ZIP allí mismo para descomprimirlo. Te quedará tu carpeta lista: <code>Documentos/WORKSPACE-ANTIGRAVITY/</code>.", bullet_style),
-        Paragraph("<b>Paso 3:</b> Abre <b>Google Antigravity IDE</b>, pulsa en <b>File &gt; Open Folder...</b> y selecciona esa carpeta descomprimida.", bullet_style),
-        Spacer(1, 3),
-        Paragraph("🎉 <b>¡Y ya está todo instalado!</b> No necesitas abrir ninguna consola ni ejecutar comandos para la instalación. Una vez abierta la carpeta en Antigravity IDE, ya puedes empezar a chatear con la IA.<br/><b>Flujo diario recomendado en el IDE:</b> Trabaja siempre con <b>Antigravity IDE</b> (no hace falta usar Desktop) y abre directamente tus carpetas con <code>File &gt; Open Folder...</code> <b>sin crear proyectos en la barra izquierda</b>. Cuando veas que el chat actual está bastante lleno de contexto, pulsa <b><code>+ New Chat</code></b> para abrir un chat nuevo: irá mucho más rápido y mantendrá todo el contexto del proyecto gracias a <code>AGENTS.md</code>.", ParagraphStyle('Done', parent=styles['Normal'], fontName='Helvetica-Bold', fontSize=7.4, leading=10.5, textColor=colors.HexColor('#166534')))
-    ]
-    t_kit = Table([[p_kit_intro]], colWidths=[PAGE_WIDTH])
-    t_kit.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#F0FDF4')),
-        ('BOX', (0,0), (-1,-1), 1.2, colors.HexColor('#16A34A')),
-        ('TOPPADDING', (0,0), (-1,-1), 4),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
-        ('LEFTPADDING', (0,0), (-1,-1), 6),
-        ('RIGHTPADDING', (0,0), (-1,-1), 6),
-    ]))
-    story.append(KeepTogether([t_kit, Spacer(1, 5)]))
-
     # CATÁLOGO EVOLUTIVO
-    story.append(Paragraph("4.3 Catálogo Evolutivo de Mejoras del Ecosistema", h1_style))
+    story.append(Paragraph("3.11 Catálogo Evolutivo de Mejoras del Ecosistema", h1_style))
     table_cat_data = [
         [Paragraph("Hito / Versión", table_header), Paragraph("Ámbito", table_header), Paragraph("Impacto y Beneficio Operativo", table_header)],
         [Paragraph("<b>Índice General Estructurado</b>", table_cell_bold), Paragraph("Navegación / Doc", table_cell), Paragraph("Mantenimiento obligatorio de índice jerárquico al inicio del documento.", table_cell)],
