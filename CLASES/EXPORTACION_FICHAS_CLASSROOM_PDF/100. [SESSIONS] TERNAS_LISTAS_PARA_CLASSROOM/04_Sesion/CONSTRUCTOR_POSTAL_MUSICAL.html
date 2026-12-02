@@ -222,7 +222,7 @@
         <textarea id="inp-dedic">Creada con cariño usando Gemini y Google Flow Music.</textarea>
       </div>
 
-      <button id="btn-video" class="btn-download" style="background:linear-gradient(135deg, #2563eb, #1d4ed8);box-shadow:0 6px 20px rgba(37,99,235,0.35);">🎬 Descargar Vídeo para WhatsApp (.mp4)</button>
+      <button id="btn-video" class="btn-download" style="background:linear-gradient(135deg, #2563eb, #1d4ed8);box-shadow:0 6px 20px rgba(37,99,235,0.35);">🎬 Descargar Vídeo para WhatsApp (30 s · .mp4)</button>
       <button id="btn-download" class="btn-download">💾 Descargar Postal Interactiva (.html)</button>
       <div id="msg-box" class="msg"></div>
     </section>
@@ -462,7 +462,7 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const audioCtx = new AudioCtx();
         const audioBuf = await audioCtx.decodeAudioData(audArrayBuffer.slice(0));
-        const durationSec = Math.min(audioBuf.duration, 30);
+        const durationSec = 30;
 
         const canvas = document.createElement("canvas");
         canvas.width = 1280;
@@ -472,6 +472,7 @@
         const dest = audioCtx.createMediaStreamDestination();
         const srcNode = audioCtx.createBufferSource();
         srcNode.buffer = audioBuf;
+        srcNode.loop = true;
         srcNode.connect(dest);
         srcNode.connect(audioCtx.destination);
 
@@ -489,18 +490,20 @@
           "video/webm"
         ];
         const chosenMime = mimeList.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
-        const recorder = chosenMime ? new MediaRecorder(combinedStream, { mimeType: chosenMime }) : new MediaRecorder(combinedStream);
+        const recOpts = chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: 1200000 } : { videoBitsPerSecond: 1200000 };
+        const recorder = new MediaRecorder(combinedStream, recOpts);
         const chunks = [];
         recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
 
         const titleTxt = (inpTitle.value.trim() || "Mi Postal Musical");
         const dedicTxt = inpDedic.value.trim();
+        const oneLineTxt = dedicTxt || titleTxt;
         const tStart = performance.now();
 
         function drawFrame(now) {
           const elapsed = Math.min((now - tStart) / 1000, durationSec);
           const prog = elapsed / durationSec;
-          const scale = 1.0 + 0.12 * prog;
+          const scale = 1.0 + 0.14 * prog;
 
           ctx.fillStyle = "#020617";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -519,24 +522,18 @@
           const dy = (canvas.height - dh) / 2;
           ctx.drawImage(img, dx, dy, dw, dh);
 
-          // Banda inferior elegante con título y dedicatoria
-          const grad = ctx.createLinearGradient(0, canvas.height - 190, 0, canvas.height);
+          // Banda inferior compacta de 1 sola línea para aprovechar toda la imagen en móvil
+          const grad = ctx.createLinearGradient(0, canvas.height - 96, 0, canvas.height);
           grad.addColorStop(0, "rgba(2, 6, 23, 0)");
-          grad.addColorStop(0.35, "rgba(2, 6, 23, 0.78)");
-          grad.addColorStop(1, "rgba(2, 6, 23, 0.94)");
+          grad.addColorStop(0.4, "rgba(2, 6, 23, 0.72)");
+          grad.addColorStop(1, "rgba(2, 6, 23, 0.90)");
           ctx.fillStyle = grad;
-          ctx.fillRect(0, canvas.height - 190, canvas.width, 190);
+          ctx.fillRect(0, canvas.height - 96, canvas.width, 96);
 
           ctx.textAlign = "center";
           ctx.fillStyle = "#f8fafc";
-          ctx.font = "bold 40px -apple-system, BlinkMacSystemFont, sans-serif";
-          ctx.fillText(titleTxt, canvas.width / 2, canvas.height - 92, canvas.width - 100);
-
-          if (dedicTxt) {
-            ctx.fillStyle = "#cbd5e1";
-            ctx.font = "italic 26px -apple-system, BlinkMacSystemFont, sans-serif";
-            ctx.fillText(dedicTxt, canvas.width / 2, canvas.height - 44, canvas.width - 120);
-          }
+          ctx.font = "bold 32px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(oneLineTxt, canvas.width / 2, canvas.height - 30, canvas.width - 80);
 
           showMsg(`🎬 Grabando vídeo para WhatsApp: ${Math.ceil(elapsed)} s / ${Math.ceil(durationSec)} s...`, "ok");
           if (elapsed < durationSec && isRecording) {
