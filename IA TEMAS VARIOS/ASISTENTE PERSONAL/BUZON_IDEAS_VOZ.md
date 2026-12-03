@@ -26,6 +26,7 @@
 
 ## ✅ TAREAS COMPLETADAS Y ARCHIVADAS
 *Las ideas que indiques que ya se han resuelto o que pidas borrar se mueven aquí como histórico.*
+- [x] **[03/12/2026]**: **Revisión de Vídeos `d3YpFSJ9rm8` e `iw5Y8olGwt4`**: `d3YpFSJ9rm8` (*Stanford exposed Claude's problem*, integrado en `roast-room` como Modo B: Consejo Universal de 5 Arquetipos + Presidente); `iw5Y8olGwt4` (*Claude ve vídeos de YouTube y aprende cualquier habilidad* — `Anton - IA para todos`: convertir vídeos de YouTube en Skills reutilizables, equivalente a nuestro flujo Atajo YouTube ➔ Buzón ➔ `.agents/skills/`).
 - [x] **[02/12/2026]**: **Revisión de 5 Vídeos de YouTube (`utxZm7NAk_c`, `fV1gBvPzwOA`, `uc-2DVcYxzY`, `KR1EvMLXS7o`, `vW7x-rWsuzE`)**: `utxZm7NAk_c` (mejoras en equipos/enjambres de agentes en Antigravity, ya cubierto en `3.6`); `fV1gBvPzwOA` (modelo *Elephant & Goldfish*, ya cubierto en `3.3` y `+ New Chat`); `uc-2DVcYxzY` (*Prompt Injection* y caso *EchoLeak* en Copilot, refuerza Sandbox + *Solo Borradores* + no ejecutar instrucciones ocultas en documentos externos); `KR1EvMLXS7o` (22.580 drones con GPS RTK desde 1 PC, útil para Robótica `3.4 Dron`); `vW7x-rWsuzE` (Paco Vida: comparativa 4 planes de Gemini en España — Gratis, Plus 4,99 €, Pro 21,99 €, Ultra 99,99 € — incluyendo límites de Flow y Antigravity).
 - [x] **[30/11/2026]**: **Revisión de 5 Vídeos de YouTube (`DWakx-QgX0U`, `D6I-SE7BXNw`, `cx1hHeb-OMk`, `atozbL3QsJg`, `83qdP85YvhI`)**: `D6I-SE7BXNw` (hábitos de felicidad, resumen personal); `DWakx-QgX0U` (técnica ASD-STE100 de Karpathy para explicaciones claras); `cx1hHeb-OMk` (agentes autónomos y rol supervisor); `atozbL3QsJg` (Skill *Roast Room* de debate multi-experto, equivalente a nuestro *Multi-Perspective Review*); `83qdP85YvhI` (Gemini + Google AI Studio: PDF a animaciones 2D/3D con voz gratis, complemento directo de `INFO-009`).
 - [x] **[28/11/2026]**: **Revisión de Vídeo `yNU-nhrMNgA` (Google AI Studio Generate Speech)**: Generador gratuito de voz realista y diálogos a dos voces (`aistudio.google.com/generate-speech`) con control de estilo y expresión; ideal para narrar cuentos/memorias en `CURSO-IA`, sin cambios en gobernanza.
@@ -60,3 +61,10 @@
 - [ ] **[02/12/2026 17:12 - iPhone]**: https://youtube.com/watch?v=vW7x-rWsuzE&is=GwSf2Qon-ysQs-G8
 - [ ] **[03/12/2026 11:34 - iPhone]**: https://youtube.com/shorts/d3YpFSJ9rm8?is=q13iPEgPY87WSI0n
 - [ ] **[03/12/2026 11:49 - iPhone]**: https://youtube.com/shorts/iw5Y8olGwt4?is=Hu1rd85EClU-xOf1
+- [ ] **[03/12/2026 16:11 - iPhone]**: https://youtube.com/watch?v=Jjw3o-qZkcw&is=REQk24flwrIk5E7y
+- [ ] **[03/12/2026 16:13 - iPhone]**: https://youtube.com/watch?v=4bPTckLyCZw&is=saIc_I4tFsyFb3TB
+- [ ] **[03/12/2026 16:14 - iPhone]**: https://youtube.com/watch?v=DzzGSPrnXCg&is=i42tpDw7Oh7UAmCb
+- [ ] **[03/12/2026 16:34 - iPhone]**: https://youtube.com/watch?v=irq-elQEHuY&is=Pn4MbkFOPAYoAsW0
+- [ ] **[03/12/2026 16:50 - iPhone]**: https://youtube.com/watch?v=fNx77UK1G80&is=T8ChAuuahIFNrncS
+- [ ] **[03/12/2026 16:53 - iPhone]**: https://youtube.com/watch?v=PXd2KzUhDUc&is=9fSufv_rD9_wWa1g
+- [ ] **[03/12/2026 17:09 - iPhone]**: https://youtube.com/watch?v=IWJuRRzOphk&is=s9S7-x-4JihP9MOi
