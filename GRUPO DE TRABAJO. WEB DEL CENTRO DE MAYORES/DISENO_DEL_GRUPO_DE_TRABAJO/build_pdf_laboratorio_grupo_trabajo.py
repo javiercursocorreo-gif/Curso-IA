@@ -216,12 +216,42 @@ def build_pdf():
 
     story.append(Spacer(1, 8))
 
-    # 6. CHECKLIST DE RETOMA EN ENERO
+    # 6. MECANISMO DE ACTUALIZACIÓN VIVA DEL CORE (3 CAPAS)
+    story.append(Paragraph("6. Actualización Viva del Core del Alumno (Sistema en 3 Capas)", h1_style))
+    story.append(Paragraph(
+        "Dado que el Core (<code>AGENTS.md</code>, <code>GEMINI.md</code> y <code>.agents/skills/</code>) seguirá creciendo cada semana con "
+        "nuevas mejoras, los alumnos no pueden quedarse congelados en la versión del primer día ni depender de reinstalar el Kit 02 entero "
+        "(lo que pondría en riesgo sus propios proyectos). Se establece un sistema en <b>3 capas complementarias</b> apuntando siempre "
+        "a una <b>URL fija de GitHub Pages</b> que publica solo los archivos del Core y un marcador <code>VERSION_CORE.txt</code>:",
+        body_style
+    ))
+    story.append(Paragraph(
+        "• <b>Capa 1 — Automática cada mañana / al arrancar (0 tokens):</b> Un mini-script ligero en código puro (siguiendo el patrón "
+        "<i>Zero-Idle Dispatcher</i>, ejecutado al iniciar sesión o programado diariamente a primera hora para quienes no apagan el ordenador) "
+        "compara <code>VERSION_CORE.txt</code> remoto frente al local. Si hay versión nueva, actualiza silenciosamente solo <code>AGENTS.md</code>, "
+        "<code>GEMINI.md</code> y <code>.agents/skills/</code> sin tocar jamás las carpetas de trabajo del alumno.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>Capa 2 — Bajo demanda en el chat («Actualiza mi Core»):</b> El propio <code>AGENTS.md</code> del alumno incluye la orden natural "
+        "<i>«Actualiza mi Core»</i> para que su agente compruebe y aplique la última versión en cualquier momento que el profesor avise de una mejora.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>Capa 3 — Enlace manual de respaldo en el Mapa:</b> En la tarjeta <code>02</code> de <code>MAPA_CLASE_7_GESTION.html</code> se mantiene "
+        "un botón fijo de descarga del parche del Core (separado del Kit 02 completo) con la fecha y versión vigente visible.",
+        bullet_style
+    ))
+
+    story.append(Spacer(1, 8))
+
+    # 7. CHECKLIST DE RETOMA EN ENERO
     story.append(make_callout(
-        "🚀 CHECKLIST PARA RETOMAR EN ENERO (QUÉ PEDIRLE A ANTIGRAVITY)",
+        "🚀 7. CHECKLIST PARA RETOMAR EN ENERO (QUÉ PEDIRLE A ANTIGRAVITY)",
         "1. Confirmar que el backend y la web de referencia en <code>DISENO_DEL_PROFESOR/</code> han quedado depurados en Navidad.<br/>"
         "2. Pedir a Antigravity: <i>«Crea el repositorio de pruebas del laboratorio con estructura por carpetas en <code>modulos/</code> y una Skill <code>integrar-laboratorio</code> que haga git pull, audite cada carpeta, genere <code>FEEDBACK_ENTREGAS.md</code> por alumno e integre los módulos válidos»</i>.<br/>"
-        "3. Convocar la Sesión 1 con los 3–4 alumnos interesados dejando claro el formato piloto de 3 sesiones.",
+        "3. Activar el generador del <b>Core Vivo</b> (<code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code> + parche de actualización + script de Capa 1) antes de la Sesión 1.<br/>"
+        "4. Convocar la Sesión 1 con los 3–4 alumnos interesados dejando claro el formato piloto de 3 sesiones.",
         bg_hex='#EFF6FF', border_hex='#1D4ED8'
     ))
 
