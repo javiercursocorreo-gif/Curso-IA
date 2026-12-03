@@ -26,6 +26,7 @@
 
 ## ✅ TAREAS COMPLETADAS Y ARCHIVADAS
 *Las ideas que indiques que ya se han resuelto o que pidas borrar se mueven aquí como histórico.*
+- [x] **[02/12/2026]**: **Revisión de 5 Vídeos de YouTube (`utxZm7NAk_c`, `fV1gBvPzwOA`, `uc-2DVcYxzY`, `KR1EvMLXS7o`, `vW7x-rWsuzE`)**: `utxZm7NAk_c` (mejoras en equipos/enjambres de agentes en Antigravity, ya cubierto en `3.6`); `fV1gBvPzwOA` (modelo *Elephant & Goldfish*, ya cubierto en `3.3` y `+ New Chat`); `uc-2DVcYxzY` (*Prompt Injection* y caso *EchoLeak* en Copilot, refuerza Sandbox + *Solo Borradores* + no ejecutar instrucciones ocultas en documentos externos); `KR1EvMLXS7o` (22.580 drones con GPS RTK desde 1 PC, útil para Robótica `3.4 Dron`); `vW7x-rWsuzE` (Paco Vida: comparativa 4 planes de Gemini en España — Gratis, Plus 4,99 €, Pro 21,99 €, Ultra 99,99 € — incluyendo límites de Flow y Antigravity).
 - [x] **[30/11/2026]**: **Revisión de 5 Vídeos de YouTube (`DWakx-QgX0U`, `D6I-SE7BXNw`, `cx1hHeb-OMk`, `atozbL3QsJg`, `83qdP85YvhI`)**: `D6I-SE7BXNw` (hábitos de felicidad, resumen personal); `DWakx-QgX0U` (técnica ASD-STE100 de Karpathy para explicaciones claras); `cx1hHeb-OMk` (agentes autónomos y rol supervisor); `atozbL3QsJg` (Skill *Roast Room* de debate multi-experto, equivalente a nuestro *Multi-Perspective Review*); `83qdP85YvhI` (Gemini + Google AI Studio: PDF a animaciones 2D/3D con voz gratis, complemento directo de `INFO-009`).
 - [x] **[28/11/2026]**: **Revisión de Vídeo `yNU-nhrMNgA` (Google AI Studio Generate Speech)**: Generador gratuito de voz realista y diálogos a dos voces (`aistudio.google.com/generate-speech`) con control de estilo y expresión; ideal para narrar cuentos/memorias en `CURSO-IA`, sin cambios en gobernanza.
 - [x] **[28/11/2026]**: **Revisión de 6 Vídeos de YouTube (`0lw0_3WM5XY`, `qhx2kV-r7sk`, `Mh72PK2BBoQ`, `uhUfqT7sL-U`, `_zdmHaYPlvE`, `Gb2338YH_d8`)**: `0lw0_3WM5XY` (Pompeya, integrado en NLM-003), `qhx2kV-r7sk` (Copilot Notebook, integrado en `adaptacion-copilot`), `Mh72PK2BBoQ` (3 frases de prompting), `uhUfqT7sL-U` (7 usos de Gemini Canvas + NotebookLM), `_zdmHaYPlvE` (Gemini Skills en `.zip` con respaldos CSV/PDF/MD) y `Gb2338YH_d8` (Tutorial Gemini Skills + retirada de Gems el 17/12/2026 + limitación con Canvas/Flow/Deep Research).
@@ -57,3 +58,5 @@
 - [ ] **[02/12/2026 13:01 - iPhone]**: https://youtube.com/watch?v=utxZm7NAk_c&is=ueVNf6-L1QhXSyX1
 - [ ] **[02/12/2026 15:11 - iPhone]**: https://youtube.com/watch?v=fV1gBvPzwOA&is=KqK62_yWqCT89NnO
 - [ ] **[02/12/2026 17:12 - iPhone]**: https://youtube.com/watch?v=vW7x-rWsuzE&is=GwSf2Qon-ysQs-G8
+- [ ] **[03/12/2026 11:34 - iPhone]**: https://youtube.com/shorts/d3YpFSJ9rm8?is=q13iPEgPY87WSI0n
+- [ ] **[03/12/2026 11:49 - iPhone]**: https://youtube.com/shorts/iw5Y8olGwt4?is=Hu1rd85EClU-xOf1
