@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro de Mayores • Portal Colaborativo del Laboratorio</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --sub: #475569;
+      --primary: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.9rem; }
+    header p { margin: 0 auto 14px; max-width: 700px; color: #dbeafe; font-size: 1.05rem; }
+    .top-links { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    main { max-width: 1120px; margin: 28px auto; padding: 0 18px 48px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .tab-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .stage {
+      background: var(--card);
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    .stage-head {
+      padding: 14px 20px;
+      background: #eff6ff;
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    iframe { width: 100%; height: 640px; border: 0; background: #fff; }
+    .empty { padding: 48px 20px; text-align: center; color: var(--sub); font-size: 1.05rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏡 Centro de Mayores • Portal del Laboratorio</h1>
+    <p>Cada sección de esta web está diseñada y mantenida por un miembro del grupo de trabajo desde su propia carpeta.</p>
+    <div class="top-links">
+      <a class="pill" href="FEEDBACK_ENTREGAS.html">📋 Ver Estado y Feedback de Entregas</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <section class="stage" id="stage">
+      <div class="empty">Cargando módulos aprobados...</div>
+    </section>
+  </main>
+
+  <script>
+    async function cargarModulos() {
+      const tabs = document.getElementById('tabs');
+      const stage = document.getElementById('stage');
+      try {
+        const res = await fetch('modulos_aprobados.json?v=' + Date.now());
+        const data = await res.json();
+        const modulos = data.modulos || [];
+        if (!modulos.length) {
+          stage.innerHTML = '<div class="empty">Todavía no hay módulos aprobados. Revisa el <a href="FEEDBACK_ENTREGAS.html">tablero de entregas</a>.</div>';
+          return;
+        }
+        tabs.innerHTML = '';
+        modulos.forEach((m, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'tab-btn' + (idx === 0 ? ' active' : '');
+          btn.textContent = `${m.icono || '🧩'} ${m.titulo}`;
+          btn.onclick = () => seleccionar(m, btn);
+          tabs.appendChild(btn);
+        });
+        seleccionar(modulos[0], tabs.firstChild);
+      } catch (e) {
+        stage.innerHTML = '<div class="empty">Error al cargar <code>modulos_aprobados.json</code>.</div>';
+      }
+    }
+
+    function seleccionar(m, activeBtn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (activeBtn) activeBtn.classList.add('active');
+      document.getElementById('stage').innerHTML = `
+        <div class="stage-head">
+          <strong>${m.icono || '🧩'} ${m.titulo}</strong>
+          <span>👤 Autor: ${m.autor}</span>
+        </div>
+        <iframe src="${m.ruta}?v=${Date.now()}" title="${m.titulo}"></iframe>
+      `;
+    }
+
+    cargarModulos();
+  </script>
+</body>
+</html>
