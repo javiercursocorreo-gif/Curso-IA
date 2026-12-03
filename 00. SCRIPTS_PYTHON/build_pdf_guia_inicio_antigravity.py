@@ -134,6 +134,20 @@ def build_pdf():
         sub_style
     ))
 
+    # INTRODUCCIÓN AMABLE ANTES DEL PASO 1
+    intro_box = [
+        Paragraph("💡 <b>¿QUÉ ES GOOGLE ANTIGRAVITY Y POR QUÉ LO USAMOS?</b>", h2_style),
+        Paragraph(
+            "Cuando usas <b>Gemini en el navegador web</b>, la IA solo puede conversar contigo en una ventana: si quieres "
+            "guardar un texto o una página web, tienes que copiarlo y pegarlo a mano. <b>Google Antigravity</b> da un paso más: "
+            "es un programa que instalas en tu ordenador y que <b>trabaja directamente dentro de una carpeta tuya</b>. "
+            "Tú le pides lo que necesitas en lenguaje normal y Antigravity lee tus documentos, crea archivos nuevos y modifica "
+            "los existentes delante de tus ojos, respetando siempre las reglas que hay dentro de esa carpeta.",
+            body_style
+        )
+    ]
+    story.append(KeepTogether([box_card(intro_box, '#F8FAFC', '#94A3B8', page_w), Spacer(1, 6)]))
+
     # BLOQUE 1: DESCARGA E INSTALACIÓN
     story.append(Paragraph("1. DESDE QUÉ WEB DESCARGAR E INSTALAR ANTIGRAVITY IDE", sec_style))
     story.append(Paragraph(
@@ -151,14 +165,18 @@ def build_pdf():
                   "<b>NO uses «Abrir aplicación web»</b> (no puede leer ni guardar archivos en tu ordenador); "
                   "pulsa <b>«Descargar»</b> (o entra directo en "
                   "<link href='https://antigravity.google/download' color='#0284C7'><u>https://antigravity.google/download</u></link>).", body_style),
-        Paragraph("<b>Paso 2 · Elige la descarga correcta y tu sistema (Windows o Mac):</b> En la página de descarga "
-                  "verás cuatro opciones: <b>Antigravity App</b> (escritorio sencillo), <b>Antigravity CLI</b> (solo texto), "
-                  "<b>Antigravity para IDEs / Antigravity IDE</b> y <b>Antigravity SDK</b>. "
-                  "Selecciona tu sistema (<b>Windows</b> <code>.exe</code> o <b>Mac</b> <code>.dmg</code>) y descarga "
-                  "<b>Antigravity IDE</b> (el instalador completo del IDE en la sección <i>Antigravity para IDEs</i>, no extensiones).", bullet_style),
-        Paragraph("<b>Paso 3 · Instala y abre «Antigravity IDE»:</b> Ejecuta el instalador (en Mac arrástralo a <i>Aplicaciones</i>; "
-                  "en Windows sigue el asistente). Cuando abras el programa <b>Antigravity IDE</b>, pulsa en "
-                  "<b>Continuar con Google</b> e inicia sesión con tu cuenta habitual de Google / Gemini.", bullet_style),
+        Paragraph("<b>Paso 2 · Elige la descarga correcta y tu sistema (Windows o Mac):</b> En la página de descarga verás cuatro opciones:", body_style),
+        Paragraph("• <b>Antigravity App</b> (escritorio sencillo).", bullet_style),
+        Paragraph("• <b>Antigravity CLI</b> (solo texto).", bullet_style),
+        Paragraph("• <b>Antigravity para IDEs / Antigravity IDE</b>.", bullet_style),
+        Paragraph("• <b>Antigravity SDK</b>.", bullet_style),
+        Paragraph("Selecciona tu sistema (<b>Windows</b> <code>.exe</code> o <b>Mac</b> <code>.dmg</code>) y descarga <b>Antigravity IDE</b> "
+                  "(el instalador completo del IDE en la sección <i>Antigravity para IDEs</i>, no extensiones).", body_style),
+        Spacer(1, 3),
+        Paragraph("<b>Paso 3 · Instala y abre «Antigravity IDE»:</b>", body_style),
+        Paragraph("• Ejecuta el instalador (en <b>Mac</b> arrástralo a <i>Aplicaciones</i>).", bullet_style),
+        Paragraph("• En <b>Windows</b> sigue el asistente.", bullet_style),
+        Paragraph("• Cuando abras el programa <b>Antigravity IDE</b>, pulsa en <b>Continuar con Google</b> e inicia sesión con tu cuenta habitual de Google / Gemini.", bullet_style),
     ]
     story.append(KeepTogether([box_card(pasos_web, '#F0F9FF', '#0284C7', page_w), Spacer(1, 5)]))
 
