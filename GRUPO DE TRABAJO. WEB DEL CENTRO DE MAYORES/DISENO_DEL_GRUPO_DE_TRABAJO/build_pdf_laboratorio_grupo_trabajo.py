@@ -245,13 +245,31 @@ def build_pdf():
 
     story.append(Spacer(1, 8))
 
-    # 7. CHECKLIST DE RETOMA EN ENERO
+    # 7. COMUNICACIÓN DEL GRUPO (CERO WHATSAPP)
+    story.append(Paragraph("7. Comunicación del Grupo: Cero WhatsApp (Notificaciones Reales por Correo y Chat)", h1_style))
+    story.append(Paragraph(
+        "Se descarta usar WhatsApp personal (para no exponer el teléfono privado del profesor tras finalizar el proyecto) y también el tablón "
+        "ordinario de Google Classroom (porque no garantiza notificaciones fiables por correo entre profesor y alumnos). En su lugar, se usan dos canales limpios y reversibles:",
+        body_style
+    ))
+    story.append(Paragraph(
+        "• <b>Google Chat (Espacio privado por correo Gmail):</b> Se crea un Espacio en <code>chat.google.com</code> (integrado dentro del propio Gmail) invitando a los 3–4 miembros por su correo del curso. Ofrece chat instantáneo y avisos reales en móvil/PC sin exponer ningún teléfono, y se cierra/elimina al terminar el piloto.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>GitHub Discussions / Issues (con <code>Watch ➔ All Activity</code>):</b> Cada participante activa una sola vez <i>Watch ➔ All Activity</i> en el repositorio del laboratorio para recibir correo automático ante cualquier hilo, entrega o actualización en <code>FEEDBACK_ENTREGAS.html</code>.",
+        bullet_style
+    ))
+
+    story.append(Spacer(1, 8))
+
+    # 8. CHECKLIST DE RETOMA EN ENERO
     story.append(make_callout(
-        "🚀 7. CHECKLIST PARA RETOMAR EN ENERO (QUÉ PEDIRLE A ANTIGRAVITY)",
+        "🚀 8. CHECKLIST PARA RETOMAR EN ENERO (QUÉ PEDIRLE A ANTIGRAVITY)",
         "1. Confirmar que el backend y la web de referencia en <code>DISENO_DEL_PROFESOR/</code> han quedado depurados en Navidad.<br/>"
-        "2. Pedir a Antigravity: <i>«Crea el repositorio de pruebas del laboratorio con estructura por carpetas en <code>modulos/</code> y una Skill <code>integrar-laboratorio</code> que haga git pull, audite cada carpeta, genere <code>FEEDBACK_ENTREGAS.md</code> por alumno e integre los módulos válidos»</i>.<br/>"
-        "3. Activar el generador del <b>Core Vivo</b> (<code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code> + parche de actualización + script de Capa 1) antes de la Sesión 1.<br/>"
-        "4. Convocar la Sesión 1 con los 3–4 alumnos interesados dejando claro el formato piloto de 3 sesiones.",
+        "2. Subir la carpeta <code>infraestructura_repo_github/</code> a un nuevo repositorio público en GitHub (<code>laboratorio-web-centro-mayores</code>) y activar GitHub Pages + Discussions (<i>Watch ➔ All Activity</i>).<br/>"
+        "3. Verificar que el <b>Core Vivo</b> (<code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code> + <code>core_vivo/</code>) está al día antes de la Sesión 1.<br/>"
+        "4. Crear el Espacio de <b>Google Chat</b> por correo (cero WhatsApp) y convocar la Sesión 1 con el formato piloto de 3 sesiones.",
         bg_hex='#EFF6FF', border_hex='#1D4ED8'
     ))
 
