@@ -212,7 +212,7 @@ def build_pdf():
     ))
     story.append(Paragraph("• <b>Su propio «Core» Personal:</b> Cada alumno monta en su PC su propio asistente con <code>AGENTS.md</code> y 2–3 Skills a medida para un proyecto personal (genealogía, viajes, biblioteca, música, gestión doméstica).", bullet_style))
     story.append(Paragraph("• <b>Co-creadores de Micro-Apps (<code>[NIV]</code>) y Simuladores:</b> Diseñar, probar y auditar nuevas herramientas prácticas o simuladores visuales para que luego los disfrute toda la clase general.", bullet_style))
-    story.append(Paragraph("• <b>Radar de Mejora Continua y Archivo Verificado:</b> Aplicar la metodología de la Parte 3 del Monográfico 6 (<i>Deep Research</i> + <i>NotebookLM</i> + <i>Roast Room</i> + Skill <code>Verifica</code>) sobre temas de historia local, ciencia o cultura.", bullet_style))
+    story.append(Paragraph("• <b>Radar de Mejora Continua, Vídeos de YouTube y Archivo Verificado:</b> Los propios alumnos pueden aportar vídeos de YouTube interesantes que hayan encontrado; el profesor y su asistente los auditan (<i>Modo Gobernanza</i> + <i>Video-to-Skill</i> + <i>Roast Room</i>) y, si aportan valor real, se incorporan al <b>Core Vivo</b> desplegándose automáticamente a todos los PCs. También se aplica <i>Deep Research</i> + <i>NotebookLM</i> + Skill <code>Verifica</code> sobre historia local, ciencia o cultura.", bullet_style))
 
     story.append(Spacer(1, 8))
 
@@ -253,7 +253,7 @@ def build_pdf():
         body_style
     ))
     story.append(Paragraph(
-        "• <b>Google Chat (Espacio privado por correo Gmail):</b> Se crea un Espacio en <code>chat.google.com</code> (integrado dentro del propio Gmail) invitando a los 3–4 miembros por su correo del curso. Ofrece chat instantáneo y avisos reales en móvil/PC sin exponer ningún teléfono, y se cierra/elimina al terminar el piloto.",
+        "• <b>Google Chat (Espacio privado con correo docente aislado):</b> El profesor opera exclusivamente desde la cuenta docente <b><code>javie.curso.correo@gmail.com</code></b> (aislando por completo su correo personal y su teléfono privado). Se crea un Espacio en <code>chat.google.com</code> (integrado dentro del propio Gmail) invitando a los 3–4 miembros por su correo. Ofrece chat instantáneo y avisos reales en móvil/PC, y se cierra/elimina al terminar el piloto.",
         bullet_style
     ))
     story.append(Paragraph(
