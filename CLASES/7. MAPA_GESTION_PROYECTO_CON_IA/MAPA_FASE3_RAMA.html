@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submapa de Protocolos • Antigravity (Nivel 2)</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(15, 23, 42, 0.94);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #06b6d4;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 25%, #131d3b 0%, #080c18 65%, #030509 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .nav-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .back-btn {
+      background: rgba(56,189,248,0.16);
+      border: 1px solid rgba(56,189,248,0.45);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .rama-pill {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .rama-pill.active, .rama-pill:hover { color: #fff; border-color: var(--blue); background: rgba(56,189,248,0.18); }
+    .pill {
+      display: inline-block;
+      background: rgba(56,189,248,0.15);
+      color: var(--blue);
+      border: 1px solid rgba(56,189,248,0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    h1 { font-size: 1.5rem; font-weight: 800; color: #fff; }
+    .layout {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    .mindmap-box {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 22px;
+      padding: 24px;
+      position: relative;
+      min-height: 580px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .core-hub {
+      position: relative;
+      z-index: 3;
+      width: 185px;
+      height: 185px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1e293b 0%, #0f172a 85%);
+      border: 2.5px solid var(--cyan);
+      box-shadow: 0 0 36px rgba(6,182,212,0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+    }
+    .core-hub h2 { font-size: 0.95rem; font-weight: 800; color: #fff; line-height: 1.25; }
+    .core-hub span { font-size: 0.74rem; color: var(--cyan); font-weight: 700; margin-top: 6px; }
+    .node-btn {
+      position: absolute;
+      z-index: 4;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      color: #f1f5f9;
+      border-radius: 14px;
+      padding: 12px 15px;
+      width: 205px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .node-btn:hover, .node-btn.active {
+      border-color: var(--node-color, var(--blue));
+      background: rgba(30, 41, 59, 0.98);
+      transform: translate(-50%, -50%) scale(1.05);
+      box-shadow: 0 0 22px rgba(56,189,248,0.35);
+    }
+    .node-id { display: inline-block; font-family: ui-monospace, monospace; font-size: 0.72rem; font-weight: 800; color: var(--node-color, var(--blue)); margin-bottom: 3px; }
+    .node-name { display: block; font-size: 0.88rem; font-weight: 700; line-height: 1.25; }
+
+    .detail-panel {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 20px;
+    }
+    .detail-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.15);
+      border: 1px solid rgba(56,189,248,0.4);
+    }
+    .detail-title { font-size: 1.3rem; font-weight: 800; color: #fff; line-height: 1.3; }
+    .detail-block { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 16px; }
+    .detail-block h3 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--cyan); margin-bottom: 6px; }
+    .detail-block p { font-size: 0.94rem; color: #e2e8f0; line-height: 1.55; }
+
+    @media (max-width: 760px) {
+      .mindmap-box { min-height: auto; flex-direction: column; gap: 12px; }
+      svg.lines { display: none; }
+      .node-btn { position: static; transform: none; width: 100%; }
+      .node-btn:hover, .node-btn.active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="pill" id="ramaBadge">NIVEL 2 · SUBMAPA DE RAMA</span>
+      <h1 id="ramaTitle">Cargando rama...</h1>
+    </div>
+    <div class="nav-group">
+      <a class="rama-pill" id="r1" href="MAPA_FASE3_RAMA.html?rama=1&v=20261204">1. Control</a>
+      <a class="rama-pill" id="r2" href="MAPA_FASE3_RAMA.html?rama=2&v=20261204">2. Flujo</a>
+      <a class="rama-pill" id="r3" href="MAPA_FASE3_RAMA.html?rama=3&v=20261204">3. Skills</a>
+      <a class="rama-pill" id="r4" href="MAPA_FASE3_RAMA.html?rama=4&v=20261204">4. Despliegue</a>
+      <a class="back-btn" href="MAPA_MENTAL_PROTOCOLOS_FASE3.html?v=20261204">◀ Volver al Mapa Maestro</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="mindmap-box" id="mindmapBox">
+      <svg class="lines" id="linesSvg"></svg>
+      <div class="core-hub" id="hubBox">
+        <h2 id="hubTitle">Rama</h2>
+        <span id="hubCount">Protocolos</span>
+      </div>
+    </section>
+
+    <aside class="detail-panel">
+      <span class="detail-badge" id="dBadge">PROTOCOLO</span>
+      <h2 class="detail-title" id="dTitle"></h2>
+      <div class="detail-block">
+        <h3>🎯 Qué problema resuelve</h3>
+        <p id="dProblem"></p>
+      </div>
+      <div class="detail-block">
+        <h3>⚙️ Cómo funciona</h3>
+        <p id="dHow"></p>
+      </div>
+      <div class="detail-block">
+        <h3>📁 Dónde está definido</h3>
+        <p id="dWhere"></p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const DATA = {
+      "1": {
+        name: "🛡️ Control Cognitivo y Calidad",
+        color: "#38bdf8",
+        protocols: [
+          { id: "1.1", short: "Cero Submits y Silencio", title: "1.1 Cero Submits y Mente Silenciosa", color: "#38bdf8", problem: "Elimina ventanas de aprobación que bloquean el flujo y quita explicaciones de relleno.", how: "Ejecuta dentro del Sandbox con comandos auto-aprobables y entregas desatendidas en un único bloque final.", where: "AGENTS.md + GEMINI.md." },
+          { id: "1.2", short: "Elephant-Goldfish", title: "1.2 Protocolo Cognitivo Elephant-Goldfish", color: "#818cf8", problem: "Evita la ceguera de contexto en sesiones largas.", how: "El Elefante coordina con memoria global y delega auditorías puntuales a subagentes efímeros (Goldfish) destruidos al terminar.", where: "AGENTS.md + invoke_subagent / kill." },
+          { id: "1.3", short: "Blueprint + Scout/Maker/Checker", title: "1.3 Blueprint Previo y Scout ➔ Maker ➔ Checker", color: "#2dd4bf", problem: "Evita programar a ciegas en cambios grandes.", how: "Fija contrato JSON/CSV previo, inspecciona (Scout), edita (Maker) y verifica al final (Checker).", where: "AGENTS.md + Guía Fase 3 (3.9)." },
+          { id: "1.4", short: "Agent Evals Ligeros", title: "1.4 Agent Evals Ligeros (Post-Edición)", color: "#34d399", problem: "Evita fallos silenciosos tras editar HTML, JS o PDFs.", how: "Auto-verificación determinista de enlaces, sintaxis y límites de páginas antes de entregar.", where: "AGENTS.md + integrar_y_auditar.py." },
+          { id: "1.5", short: "Carpeta Limpia (Zero-Noise)", title: "1.5 Carpeta Limpia y Código Heredado", color: "#fbbf24", problem: "Evita residuos temporales y romper entornos antiguos (Dependency Rabbit Hole).", how: "Prohíbe instalar dependencias en carpetas heredadas de solo lectura y limpia archivos temporales.", where: "AGENTS.md + .agents/skills/." }
+        ]
+      },
+      "2": {
+        name: "⚡ Ejecución, Modelos y Flujo",
+        color: "#2dd4bf",
+        protocols: [
+          { id: "2.1", short: "Orchestrator + Gemini 4 Neon", title: "2.1 Orchestrator (Carbon + Neon + Hydrogen)", color: "#2dd4bf", problem: "Equilibra precisión arquitectónica y ahorro de cuota Pro.", how: "Carbon planifica casos complejos, Gemini 4 Neon acelera prototipado 3D/visual, y Hydrogen ejecuta tareas diarias (−24 % cuota).", where: "AGENTS.md + Guía Fase 2." },
+          { id: "2.2", short: "Subagentes y /swarm", title: "2.2 Subagentes Paralelos y Enjambre (/swarm)", color: "#38bdf8", problem: "Acelera tareas multiarchivo sin saturar el chat principal.", how: "Lanza especialistas en paralelo con workspaces aislados (share/branch) bajo demanda.", where: "Orquestación nativa de Antigravity IDE." },
+          { id: "2.3", short: "IDE Diario, + New Chat y /btw", title: "2.3 Flujo IDE Diario, + New Chat y /btw", color: "#c084fc", problem: "Mantiene la velocidad del chat sin arrastrar contexto saturado ni ruido.", how: "Trabaja en IDE abriendo carpeta raíz (sin Desktop ni proyectos paralelos), rota a + New Chat al llenarse y usa /btw para consultas laterales.", where: "AGENTS.md + Guía 01." },
+          { id: "2.4", short: "Trazabilidad [COMANDO XX]", title: "2.4 Control Correlativo [COMANDO XX]", color: "#fbbf24", problem: "Impide perder el hilo al retomar sesiones en días distintos.", how: "Asigna identificador secuencial único y registra el avance en la bitácora viva.", where: "ESTADO_GLOBAL_PROYECTOS.md." }
+        ]
+      },
+      "3": {
+        name: "🧩 Skills, Mejora y Gobernanza",
+        color: "#c084fc",
+        protocols: [
+          { id: "3.1", short: "Skills + Poda Nivel 6", title: "3.1 Skills Modulares (.agents/skills/) y Poda (Nivel 6)", color: "#fbbf24", problem: "Evita repetir prompts largos y el exceso de contexto por reglas redundantes.", how: "Encapsula procedimientos por dominio con activación automática y poda periódicamente las Skills que ya no aportan.", where: ".agents/skills/." },
+          { id: "3.2", short: "Buzón YouTube + Video-to-Skill", title: "3.2 Buzón YouTube y Video-to-Skill", color: "#c084fc", problem: "Evita que vídeos útiles se pierdan en resúmenes pasivos.", how: "Distingue vídeos personales de mejoras de gobernanza; si un vídeo enseña una metodología completa, se convierte en Skill modular.", where: "BUZON_IDEAS_RECIBIDAS.txt + .agents/skills/." },
+          { id: "3.3", short: "Skill Verifica (Fact-Check)", title: "3.3 Verifica: Auditoría Factual con Fuentes Primarias", color: "#38bdf8", problem: "Evita publicar fechas, precios, límites o compatibilidades obsoletas.", how: "Contrasta afirmaciones contra fuentes oficiales primarias y entrega solo los párrafos exactos a sustituir.", where: ".agents/skills/verifica/SKILL.md." },
+          { id: "3.4", short: "Skill Relevo (Traspaso)", title: "3.4 Relevo: Paquete Autónomo entre IAs / Chats", color: "#34d399", problem: "Evita perder decisiones al cambiar de IA o abrir un chat limpio.", how: "Genera un paquete autocontenido; incluye modo Comparación Independiente sin sesgar a la otra IA.", where: ".agents/skills/relevo/SKILL.md." },
+          { id: "3.5", short: "Roast Room (Modo A y B)", title: "3.5 Roast Room: Consejo Crítico en 3 Rondas", color: "#f43f5e", problem: "Rompe la complacencia de la IA ante decisiones difíciles.", how: "Modo A: 12 perfiles reales (Buffett, Bezos...) para negocio. Modo B: 5 arquetipos universales + Presidente para cualquier tema.", where: ".agents/skills/roast-room/SKILL.md." }
+        ]
+      },
+      "4": {
+        name: "🚀 Entregables, Core Vivo y GitHub",
+        color: "#34d399",
+        protocols: [
+          { id: "4.1", short: "Generative UI + Cero Código", title: "4.1 Generative UI y Cero Código Intermedio (+65)", color: "#2dd4bf", problem: "Elimina la ansiedad tecnológica de los alumnos sénior ante código fuente.", how: "Visualización directa en Canvas/HTML con paneles embebidos y respaldo BKP probado en cada mapa.", where: "AGENTS.md + Guía Fase 3 (3.5, 3.7)." },
+          { id: "4.2", short: "GitHub BKP + Pages (?v=)", title: "4.2 GitHub como BKP Blindado y Servidor Web", color: "#34d399", problem: "Evita pérdidas locales y caché vieja en navegadores de alumnos.", how: "Cada cambio se sube a GitHub Pages con parámetro anti-caché ?v=... automático.", where: "Skill despliegue-seguro." },
+          { id: "4.3", short: "Solo Borradores (Workspace)", title: "4.3 Regla «Solo Borradores» y Zero-Idle", color: "#c084fc", problem: "Evita envíos accidentales de correos y gasto de tokens en espera.", how: "En Workspace solo crea borradores para revisión humana; automatizaciones locales sin polling IA.", where: "AGENTS.md + Guía Fase 3 (3.10)." },
+          { id: "4.4", short: "Core Vivo en 3 Capas", title: "4.4 Actualización Viva del Core del Alumno (3 Capas)", color: "#38bdf8", problem: "Mantiene actualizado el Kit 02 del alumno sin sobrescribir sus proyectos.", how: "Capa 1 automática diaria (0 tokens), Capa 2 en chat («Actualiza mi Core») y Capa 3 manual en el Mapa.", where: "Guía Fase 3 (3.8) + Plan Laboratorio." },
+          { id: "4.5", short: "Laboratorio por Carpetas", title: "4.5 Laboratorio Colaborativo (modulos/ + Feedback)", color: "#fbbf24", problem: "Permite a 3–4 alumnos trabajar juntos en GitHub sin conflictos de merge.", how: "Propiedad exclusiva por carpeta en modulos/ y motor integrar_y_auditar.py con feedback automático.", where: "DISENO_DEL_GRUPO_DE_TRABAJO/." }
+        ]
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const ramaId = DATA[params.get('rama')] ? params.get('rama') : "1";
+    const rama = DATA[ramaId];
+    const PROTOCOLS = rama.protocols;
+
+    document.getElementById(`r${ramaId}`).classList.add('active');
+    document.getElementById('ramaTitle').textContent = rama.name;
+    document.getElementById('hubTitle').textContent = rama.name;
+    document.getElementById('hubCount').textContent = `${PROTOCOLS.length} Protocolos`;
+    document.getElementById('hubBox').style.borderColor = rama.color;
+
+    const box = document.getElementById('mindmapBox');
+    const svg = document.getElementById('linesSvg');
+    let activeIdx = 0;
+
+    function getPos(i, total) {
+      const angle = (-Math.PI / 2) + (2 * Math.PI * i) / total;
+      return [50 + 36 * Math.cos(angle), 50 + 37 * Math.sin(angle)];
+    }
+
+    function renderNodes() {
+      PROTOCOLS.forEach((p, i) => {
+        const [x, y] = getPos(i, PROTOCOLS.length);
+        const btn = document.createElement('button');
+        btn.className = 'node-btn';
+        btn.style.left = x + '%';
+        btn.style.top = y + '%';
+        btn.style.setProperty('--node-color', p.color);
+        btn.innerHTML = `<span class="node-id">PROTOCOLO ${p.id}</span><span class="node-name">${p.short}</span>`;
+        btn.onclick = () => selectProtocol(i);
+        box.appendChild(btn);
+      });
+      selectProtocol(0);
+    }
+
+    function drawLines() {
+      svg.innerHTML = '';
+      PROTOCOLS.forEach((p, i) => {
+        const [x, y] = getPos(i, PROTOCOLS.length);
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', '50%');
+        line.setAttribute('y1', '50%');
+        line.setAttribute('x2', x + '%');
+        line.setAttribute('y2', y + '%');
+        line.setAttribute('stroke', i === activeIdx ? p.color : 'rgba(148,163,184,0.22)');
+        line.setAttribute('stroke-width', i === activeIdx ? '2.5' : '1.2');
+        if (i === activeIdx) line.setAttribute('stroke-dasharray', '5 4');
+        svg.appendChild(line);
+      });
+    }
+
+    function selectProtocol(idx) {
+      activeIdx = idx;
+      const p = PROTOCOLS[idx];
+      document.getElementById('dBadge').textContent = `PROTOCOLO ${p.id}`;
+      document.getElementById('dBadge').style.color = p.color;
+      document.getElementById('dBadge').style.borderColor = p.color;
+      document.getElementById('dTitle').textContent = p.title;
+      document.getElementById('dProblem').textContent = p.problem;
+      document.getElementById('dHow').textContent = p.how;
+      document.getElementById('dWhere').textContent = p.where;
+      document.querySelectorAll('.node-btn').forEach((el, i) => el.classList.toggle('active', i === idx));
+      drawLines();
+    }
+
+    renderNodes();
+  </script>
+</body>
+</html>
