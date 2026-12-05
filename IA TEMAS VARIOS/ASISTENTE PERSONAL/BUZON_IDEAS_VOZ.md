@@ -108,3 +108,5 @@
 
 - [ ] **[05/12/2026 10:13 - iPhone]**: Ver por qué Siri comete menos errores al dictar que el iMac
 - [ ] **[05/12/2026 10:32 - iPhone]**: Esto es una prueba
+- [ ] **[05/12/2026 11:19 - iPhone]**: https://youtube.com/shorts/BElHmjaarK8?is=QbumIh1VXKMLCKLV
+- [ ] **[05/12/2026 11:31 - iPhone]**: https://youtube.com/watch?v=1stM4GBFeqQ&is=QLkgOaGtIrSAgmee
