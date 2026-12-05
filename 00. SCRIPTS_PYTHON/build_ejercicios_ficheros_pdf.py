@@ -79,7 +79,11 @@ EXERCISES = [
     ),
     (
         "7. DEMO: QUE PASA SI SALES DE TU CARPETA (BOTON SUBMIT)",
-        'Crea un archivo llamado prueba_fuera.txt en mi Escritorio (Desktop).  [Veras que aqui la IA se frena y te pide permiso/Submit por seguridad; pulsa Rechazar si no quieres crearlo].',
+        'Crea un archivo llamado prueba_fuera.txt en mi Escritorio (Desktop).  [Veras que la IA se frena y pide permiso/Submit por seguridad; pulsa Rechazar si no quieres crearlo].',
+    ),
+    (
+        "8. DEMO: CUANDO LA IA TE DA UN COMANDO DE TERMINAL",
+        'Quiero ver mis recetas en el navegador del ordenador: preparame un comando para abrir un servidor web local en mi carpeta.  [Veras que te da un bloque para copiar en Terminal > New Terminal].',
     ),
 ]
 
@@ -97,53 +101,57 @@ def build_pdf():
     cmds.append(f"{M + 16} {H - 54} Td ({esc('TALLER PRACTICO: MANEJO DE FICHEROS CON PROMPTS')}) Tj ET")
     cmds.append("0.75 0.88 1.0 rg")
     cmds.append("BT /F1 9.5 Tf")
-    cmds.append(f"{M + 16} {H - 72} Td ({esc('7 ejercicios practicos paso a paso dentro de mis_proyectos/ + demo de Sandbox (Antigravity IDE)')}) Tj ET")
+    cmds.append(f"{M + 16} {H - 72} Td ({esc('8 ejercicios practicos paso a paso: modo silencioso, demo de Submit y demo de Terminal')}) Tj ET")
 
     # Nota inicial
-    y = H - 104
+    y = H - 100
     cmds.append("0.93 0.97 1.0 rg")
-    cmds.append(f"{M} {y - 46} {W - 2*M} 46 re f")
+    cmds.append(f"{M} {y - 44} {W - 2*M} 44 re f")
     cmds.append("0.15 0.45 0.80 RG 1 w")
-    cmds.append(f"{M} {y - 46} {W - 2*M} 46 re S")
-    cmds.append("0.08 0.16 0.28 rg BT /F1 8.6 Tf")
-    cmds.append(f"{M + 10} {y - 13} Td ({esc('1) En Antigravity (File > Open Folder) abre la carpeta WORKSPACE-ANTIGRAVITY-PLANTILLA (no solo mis_proyectos).')}) Tj ET")
-    cmds.append("BT /F1 8.6 Tf")
-    cmds.append(f"{M + 10} {y - 25} Td ({esc('2) Modo silencioso: en los pasos 1 al 6 la IA trabaja sin pedirte permisos ni sacar comandos de Terminal.')}) Tj ET")
-    cmds.append("BT /F1 8.6 Tf")
-    cmds.append(f"{M + 10} {y - 38} Td ({esc('3) El paso 7 te ensena a proposito cuando SI salta una ventana de permiso (Submit) al intentar salir de tu carpeta.')}) Tj ET")
+    cmds.append(f"{M} {y - 44} {W - 2*M} 44 re S")
+    cmds.append("0.08 0.16 0.28 rg BT /F1 8.5 Tf")
+    cmds.append(f"{M + 10} {y - 12} Td ({esc('1) En Antigravity (File > Open Folder) abre la carpeta MI_ESPACIO_ANTIGRAVITY (no solo mis_proyectos).')}) Tj ET")
+    cmds.append("BT /F1 8.5 Tf")
+    cmds.append(f"{M + 10} {y - 24} Td ({esc('2) Modo silencioso: en los pasos 1 al 6 la IA trabaja sin pedirte permisos ni sacar comandos de Terminal.')}) Tj ET")
+    cmds.append("BT /F1 8.5 Tf")
+    cmds.append(f"{M + 10} {y - 36} Td ({esc('3) El paso 7 ensena cuando salta un Submit (salir de tu carpeta) y el paso 8 cuando da un comando de Terminal.')}) Tj ET")
 
-    y -= 58
+    y -= 54
     for title, prompt in EXERCISES:
-        lines = wrap_lines("Prompt: " + prompt, 86)
-        box_h = 22 + len(lines) * 12.2 + 7
+        lines = wrap_lines("Prompt: " + prompt, 88)
+        box_h = 20 + len(lines) * 11.4 + 6
         cmds.append("0.98 0.99 1.0 rg")
         cmds.append(f"{M} {y - box_h} {W - 2*M} {box_h} re f")
         cmds.append("0.78 0.84 0.92 RG 0.8 w")
         cmds.append(f"{M} {y - box_h} {W - 2*M} {box_h} re S")
 
-        # Barra lateral azul (ambar en la demo 7)
+        # Barra lateral azul (ambar en la demo 7, verde en la demo 8)
         if title.startswith("7."):
             cmds.append("0.85 0.50 0.08 rg")
+        elif title.startswith("8."):
+            cmds.append("0.08 0.62 0.42 rg")
         else:
             cmds.append("0.12 0.45 0.82 rg")
         cmds.append(f"{M} {y - box_h} 5 {box_h} re f")
 
         # Titulo del ejercicio
         if title.startswith("7."):
-            cmds.append("0.60 0.32 0.02 rg BT /F2 10 Tf")
+            cmds.append("0.60 0.32 0.02 rg BT /F2 9.6 Tf")
+        elif title.startswith("8."):
+            cmds.append("0.04 0.42 0.28 rg BT /F2 9.6 Tf")
         else:
-            cmds.append("0.06 0.20 0.44 rg BT /F2 10 Tf")
-        cmds.append(f"{M + 14} {y - 16} Td ({esc(title)}) Tj ET")
+            cmds.append("0.06 0.20 0.44 rg BT /F2 9.6 Tf")
+        cmds.append(f"{M + 14} {y - 14} Td ({esc(title)}) Tj ET")
 
         # Texto del prompt
-        py = y - 30
+        py = y - 27
         cmds.append("0.12 0.16 0.22 rg")
         for line in lines:
-            cmds.append("BT /F1 9.2 Tf")
+            cmds.append("BT /F1 8.9 Tf")
             cmds.append(f"{M + 14} {py} Td ({esc(line)}) Tj ET")
-            py -= 12.2
+            py -= 11.4
 
-        y -= (box_h + 7)
+        y -= (box_h + 6)
 
     # Pie
     cmds.append("0.42 0.48 0.56 rg BT /F1 8.5 Tf")

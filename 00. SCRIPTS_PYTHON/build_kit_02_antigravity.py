@@ -14,7 +14,7 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 CURSO_IA_DIR = os.path.dirname(SCRIPTS_DIR)
 ROOT_DIR = os.path.dirname(CURSO_IA_DIR)
 DEST_DIR = os.path.join(CURSO_IA_DIR, "CLASES", "7. MAPA_GESTION_PROYECTO_CON_IA")
-ZIP_FILE = os.path.join(DEST_DIR, "WORKSPACE-ANTIGRAVITY-PLANTILLA.zip")
+ZIP_FILE = os.path.join(DEST_DIR, "MI_ESPACIO_ANTIGRAVITY.zip")
 CORE_VIVO_DIR = os.path.join(DEST_DIR, "core_vivo")
 
 VERSION_LINE = "1.4|04/12/2026|Core Vivo 3 Capas + Skills roast-room, verifica y relevo + Gemini 4 Neon/Poda"
@@ -180,14 +180,6 @@ def build_kit():
 
         with open(os.path.join(temp_dir, "actualizar_core_antigravity.py"), "w", encoding="utf-8") as f:
             f.write(UPDATER_PY)
-
-        with open(os.path.join(temp_dir, "activar_actualizacion_diaria.bat"), "w", encoding="utf-8") as f:
-            f.write(BAT_AUTO)
-
-        mac_cmd = os.path.join(temp_dir, "activar_actualizacion_diaria_mac.command")
-        with open(mac_cmd, "w", encoding="utf-8") as f:
-            f.write(CMD_MAC)
-        os.chmod(mac_cmd, 0o755)
 
         for skill in ("roast-room", "verifica", "relevo"):
             src_skill = os.path.join(ROOT_DIR, ".agents", "skills", skill, "SKILL.md")
