@@ -201,9 +201,13 @@ def build_pdf():
         Paragraph("<b>2) Abre la carpeta completa (¡olvídate de «Proyectos»!):</b> En <b>Antigravity IDE</b> pulsa "
                   "<b>File &gt; Open Folder...</b> y elige la carpeta <b><code>MI_ESPACIO_ANTIGRAVITY</code></b> (<b>NO</b> abras "
                   "solo <code>MIS_PROYECTOS</code>, porque entonces no leerá las reglas). Trabajamos siempre abriendo esa carpeta.", bullet_style),
-        Paragraph("<b>3) Pulsa el icono de Antigravity abajo a la izquierda para abrir el Chat:</b> En la barra vertical de iconos "
-                  "del borde izquierdo del IDE, <b>abajo del todo verás el icono de Antigravity</b>. Púlsalo para desplegar "
-                  "el panel del Chat donde hablarás con la IA.", bullet_style),
+        Paragraph("<b>3) ¡MUY IMPORTANTE! Confía en la carpeta (Restricted Mode):</b> La primera vez que abras la carpeta nueva "
+                  "saldrá arriba una barra azul que dice <i>«Restricted Mode... Trust this folder to enable all features»</i> "
+                  "(y no verás el icono del Chat). Haz clic en <b>Manage</b> (a la derecha de esa barra azul) y pulsa "
+                  "<b>Trust</b> (Confiar) para activar Antigravity.", bullet_style),
+        Paragraph("<b>4) Abre el panel del Chat:</b> Una vez confiada la carpeta, pulsa el <b>icono de Antigravity</b> en la barra "
+                  "izquierda (o arriba a la derecha, o pulsa <code>Cmd + L</code> en Mac / <code>Ctrl + L</code> en Windows) "
+                  "para abrir el Chat donde hablarás con la IA.", bullet_style),
     ]
     story.append(KeepTogether([box_card(kit_steps, '#F0FDF4', '#16A34A', page_w), Spacer(1, 4)]))
 
