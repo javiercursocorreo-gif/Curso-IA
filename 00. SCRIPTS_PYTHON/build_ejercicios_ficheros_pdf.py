@@ -54,28 +54,32 @@ def wrap_lines(text, max_chars):
 
 EXERCISES = [
     (
-        "1. CREAR UN DOCUMENTO PDF CON UN TEXTO CONCRETO",
-        'Dentro de mis_proyectos/, creame un documento PDF llamado receta_tortilla.pdf con este contenido exacto: Ingredientes: 4 huevos, 3 patatas, 1 cebolla, aceite de oliva y sal.',
+        "1. CREAR UN DOCUMENTO PDF CON UNA RECETA COMPLETA",
+        'Dentro de mi carpeta de proyectos, creame un documento PDF llamado receta_tortilla.pdf con la receta de la tortilla de patatas (titulo, ingredientes y pasos).',
     ),
     (
         "2. MODIFICAR EL PDF SIN BORRAR LO ANTERIOR",
-        'Abre mis_proyectos/receta_tortilla.pdf y anade al final una linea nueva que ponga: Truco: dejar reposar la patata con el huevo 10 minutos antes de cuajar.',
+        'En el documento receta_tortilla.pdf anade al final una linea nueva que ponga: Truco: dejar reposar la patata con el huevo 10 minutos antes de cuajar.',
     ),
     (
         "3. CREAR OTRO PDF PARECIDO BASADO EN EL PRIMERO",
-        'Basandote en el formato de mis_proyectos/receta_tortilla.pdf, creame otro documento PDF llamado receta_gazpacho.pdf con los ingredientes y el truco para hacer gazpacho andaluz.',
+        'Basandote en el formato de receta_tortilla.pdf, creame otro documento PDF llamado receta_gazpacho.pdf con la receta del gazpacho andaluz.',
     ),
     (
         "4. BORRAR UNO DE LOS DOS PDFs",
-        'Borra el archivo mis_proyectos/receta_gazpacho.pdf porque al final no lo voy a preparar hoy.',
+        'Borra el documento receta_gazpacho.pdf porque al final no lo voy a preparar hoy.',
     ),
     (
         "5. CREAR OTRO PDF Y RENOMBRARLOS NUMERANDOLOS",
-        'Crea otro PDF llamado lista_compra.pdf dentro de mis_proyectos/ con 4 productos de supermercado, y despues renombra los dos PDFs que quedan numerandolos por delante: 01_ y 02_.',
+        'Crea otro PDF llamado lista_compra.pdf con 4 productos de supermercado, y despues renombra los dos PDFs que quedan numerandolos por delante: 01_ y 02_.',
     ),
     (
-        "6. COMPROBACION FINAL DE LA CARPETA",
-        'Dime exactamente que documentos PDF hay ahora dentro de mis_proyectos/ y que contiene cada uno.',
+        "6. COMPROBACION FINAL DE TUS DOCUMENTOS",
+        'Dime exactamente que documentos PDF tengo ahora en mi carpeta de proyectos y resumeme que contiene cada uno.',
+    ),
+    (
+        "7. DEMO: QUE PASA SI SALES DE TU CARPETA (BOTON SUBMIT)",
+        'Crea un archivo llamado prueba_fuera.txt en mi Escritorio (Desktop).  [Veras que aqui la IA se frena y te pide permiso/Submit por seguridad; pulsa Rechazar si no quieres crearlo].',
     ),
 ]
 
@@ -93,47 +97,53 @@ def build_pdf():
     cmds.append(f"{M + 16} {H - 54} Td ({esc('TALLER PRACTICO: MANEJO DE FICHEROS CON PROMPTS')}) Tj ET")
     cmds.append("0.75 0.88 1.0 rg")
     cmds.append("BT /F1 9.5 Tf")
-    cmds.append(f"{M + 16} {H - 72} Td ({esc('6 ejercicios encadenados paso a paso dentro de la carpeta mis_proyectos/ (Antigravity IDE)')}) Tj ET")
+    cmds.append(f"{M + 16} {H - 72} Td ({esc('7 ejercicios practicos paso a paso dentro de mis_proyectos/ + demo de Sandbox (Antigravity IDE)')}) Tj ET")
 
     # Nota inicial
     y = H - 104
     cmds.append("0.93 0.97 1.0 rg")
-    cmds.append(f"{M} {y - 44} {W - 2*M} 44 re f")
+    cmds.append(f"{M} {y - 46} {W - 2*M} 46 re f")
     cmds.append("0.15 0.45 0.80 RG 1 w")
-    cmds.append(f"{M} {y - 44} {W - 2*M} 44 re S")
-    cmds.append("0.08 0.16 0.28 rg BT /F1 8.8 Tf")
-    cmds.append(f"{M + 10} {y - 13} Td ({esc('1) Abre tu carpeta raiz en Antigravity (File > Open Folder) y copia estos 6 prompts en orden.')}) Tj ET")
-    cmds.append("BT /F1 8.8 Tf")
-    cmds.append(f"{M + 10} {y - 25} Td ({esc('2) Modo silencioso: la IA crea, cambia y renombra tus PDFs directamente sin pedir confirmaciones.')}) Tj ET")
-    cmds.append("BT /F1 8.8 Tf")
-    cmds.append(f"{M + 10} {y - 37} Td ({esc('3) Aqui NO hace falta abrir la Terminal (solo te dara un comando si algun dia subes a GitHub o abres un servidor).')}) Tj ET")
+    cmds.append(f"{M} {y - 46} {W - 2*M} 46 re S")
+    cmds.append("0.08 0.16 0.28 rg BT /F1 8.6 Tf")
+    cmds.append(f"{M + 10} {y - 13} Td ({esc('1) En Antigravity (File > Open Folder) abre la carpeta WORKSPACE-ANTIGRAVITY-PLANTILLA (no solo mis_proyectos).')}) Tj ET")
+    cmds.append("BT /F1 8.6 Tf")
+    cmds.append(f"{M + 10} {y - 25} Td ({esc('2) Modo silencioso: en los pasos 1 al 6 la IA trabaja sin pedirte permisos ni sacar comandos de Terminal.')}) Tj ET")
+    cmds.append("BT /F1 8.6 Tf")
+    cmds.append(f"{M + 10} {y - 38} Td ({esc('3) El paso 7 te ensena a proposito cuando SI salta una ventana de permiso (Submit) al intentar salir de tu carpeta.')}) Tj ET")
 
     y -= 58
     for title, prompt in EXERCISES:
         lines = wrap_lines("Prompt: " + prompt, 86)
-        box_h = 24 + len(lines) * 13 + 8
+        box_h = 22 + len(lines) * 12.2 + 7
         cmds.append("0.98 0.99 1.0 rg")
         cmds.append(f"{M} {y - box_h} {W - 2*M} {box_h} re f")
         cmds.append("0.78 0.84 0.92 RG 0.8 w")
         cmds.append(f"{M} {y - box_h} {W - 2*M} {box_h} re S")
 
-        # Barra lateral azul
-        cmds.append("0.12 0.45 0.82 rg")
+        # Barra lateral azul (ambar en la demo 7)
+        if title.startswith("7."):
+            cmds.append("0.85 0.50 0.08 rg")
+        else:
+            cmds.append("0.12 0.45 0.82 rg")
         cmds.append(f"{M} {y - box_h} 5 {box_h} re f")
 
         # Titulo del ejercicio
-        cmds.append("0.06 0.20 0.44 rg BT /F2 10.5 Tf")
-        cmds.append(f"{M + 14} {y - 17} Td ({esc(title)}) Tj ET")
+        if title.startswith("7."):
+            cmds.append("0.60 0.32 0.02 rg BT /F2 10 Tf")
+        else:
+            cmds.append("0.06 0.20 0.44 rg BT /F2 10 Tf")
+        cmds.append(f"{M + 14} {y - 16} Td ({esc(title)}) Tj ET")
 
         # Texto del prompt
-        py = y - 33
+        py = y - 30
         cmds.append("0.12 0.16 0.22 rg")
         for line in lines:
-            cmds.append("BT /F1 9.5 Tf")
+            cmds.append("BT /F1 9.2 Tf")
             cmds.append(f"{M + 14} {py} Td ({esc(line)}) Tj ET")
-            py -= 13
+            py -= 12.2
 
-        y -= (box_h + 9)
+        y -= (box_h + 7)
 
     # Pie
     cmds.append("0.42 0.48 0.56 rg BT /F1 8.5 Tf")
