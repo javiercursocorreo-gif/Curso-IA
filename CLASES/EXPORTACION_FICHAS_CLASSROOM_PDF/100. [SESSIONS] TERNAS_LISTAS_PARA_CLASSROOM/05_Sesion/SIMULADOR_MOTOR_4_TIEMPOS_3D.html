@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador 3D · Motor de 4 Tiempos (Three.js)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #070b14;
+      color: #f8fafc;
+      overflow: hidden;
+      height: 100vh;
+    }
+    #canvasWrap { position: fixed; inset: 0; }
+    .hud {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 380px;
+      z-index: 100;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 18px;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    h1 { font-size: 1.2rem; font-weight: 800; }
+    .phase-box {
+      background: rgba(30, 41, 59, 0.85);
+      border-left: 4px solid #38bdf8;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .phase-name { font-size: 1.08rem; font-weight: 800; margin-bottom: 4px; }
+    .phase-desc { font-size: 0.92rem; color: #cbd5e1; line-height: 1.45; }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    button {
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.8);
+      color: #f8fafc;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button:hover, button.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.22);
+    }
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    input[type="range"] { flex: 1; accent-color: #38bdf8; }
+    .hint { font-size: 0.8rem; color: #94a3b8; }
+    @media (max-width: 760px) {
+      .hud { width: calc(100% - 24px); left: 12px; right: 12px; top: auto; bottom: 12px; max-height: 46vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvasWrap"></div>
+
+  <aside class="hud">
+    <span class="badge">COD-010B · MECÁNICA 3D (THREE.JS)</span>
+    <h1>⚙️ Motor de 4 Tiempos</h1>
+    <div class="phase-box" id="phaseBox">
+      <div class="phase-name" id="phaseTitle">1. Admisión</div>
+      <div class="phase-desc" id="phaseDesc">El pistón baja y la válvula azul se abre para dejar entrar aire y combustible.</div>
+    </div>
+
+    <div class="btn-grid">
+      <button type="button" onclick="jumpPhase(0)" id="p0">1. Admisión</button>
+      <button type="button" onclick="jumpPhase(1)" id="p1">2. Compresión</button>
+      <button type="button" onclick="jumpPhase(2)" id="p2">3. Explosión</button>
+      <button type="button" onclick="jumpPhase(3)" id="p3">4. Escape</button>
+    </div>
+
+    <div class="ctrl-row">
+      <span>Velocidad</span>
+      <input type="range" id="speedRange" min="0.2" max="2.5" step="0.1" value="1.0" />
+      <button type="button" id="pauseBtn" style="padding:7px 12px;">⏸ Pausa</button>
+    </div>
+    <p class="hint">🖱️ Arrastra con el ratón o el dedo para girar el motor · Rueda para acercar.</p>
+  </aside>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const PHASES = [
+      { name: "1. Admisión", color: "#38bdf8", desc: "El pistón baja y la válvula izquierda (azul) se abre: entra aire y combustible al cilindro." },
+      { name: "2. Compresión", color: "#fbbf24", desc: "Ambas válvulas están cerradas. El pistón sube y comprime la mezcla con fuerza." },
+      { name: "3. Explosión (Fuerza)", color: "#f97316", desc: "La bujía lanza la chispa, la mezcla estalla y empuja el pistón hacia abajo generando potencia." },
+      { name: "4. Escape", color: "#94a3b8", desc: "El pistón vuelve a subir y la válvula derecha (roja) se abre para expulsar los gases." }
+    ];
+
+    const wrap = document.getElementById("canvasWrap");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 1.4, 9.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    wrap.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(5, 8, 6);
+    scene.add(dirLight);
+
+    const motor = new THREE.Group();
+    scene.add(motor);
+
+    // Cilindro transparente
+    const cylGeo = new THREE.CylinderGeometry(1.45, 1.45, 3.6, 36, 1, true);
+    const cylMat = new THREE.MeshPhongMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
+    const cylinder = new THREE.Mesh(cylGeo, cylMat);
+    cylinder.position.y = 1.1;
+    motor.add(cylinder);
+
+    // Cámara de combustión (cambia de color según fase)
+    const gasGeo = new THREE.CylinderGeometry(1.36, 1.36, 1.2, 32);
+    const gasMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 });
+    const gas = new THREE.Mesh(gasGeo, gasMat);
+    motor.add(gas);
+
+    // Pistón
+    const pistonGeo = new THREE.CylinderGeometry(1.35, 1.35, 1.0, 32);
+    const pistonMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.75, roughness: 0.25 });
+    const piston = new THREE.Mesh(pistonGeo, pistonMat);
+    motor.add(piston);
+
+    // Biela
+    const rodGeo = new THREE.BoxGeometry(0.24, 2.3, 0.24);
+    const rodMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 });
+    const rod = new THREE.Mesh(rodGeo, rodMat);
+    motor.add(rod);
+
+    // Cigüeñal
+    const crankGroup = new THREE.Group();
+    crankGroup.position.y = -2.1;
+    const crankDisk = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.1, 1.1, 0.35, 28),
+      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.2 })
+    );
+    crankDisk.rotation.x = Math.PI / 2;
+    crankGroup.add(crankDisk);
+    const pin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.18, 0.6, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6, roughness: 0.3 })
+    );
+    pin.rotation.x = Math.PI / 2;
+    pin.position.set(0, 0.75, 0);
+    crankGroup.add(pin);
+    motor.add(crankGroup);
+
+    // Válvulas (admisión azul / escape roja)
+    const valveIn = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.1, 0.42, 0.9, 20),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.3 })
+    );
+    valveIn.position.set(-0.65, 3.0, 0);
+    motor.add(valveIn);
+
+    const valveOut = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.1, 0.42, 0.9, 20),
+      new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.5, roughness: 0.3 })
+    );
+    valveOut.position.set(0.65, 3.0, 0);
+    motor.add(valveOut);
+
+    // Bujía + chispa
+    const sparkPlug = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.12, 0.7, 16),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })
+    );
+    sparkPlug.position.set(0, 3.15, 0);
+    motor.add(sparkPlug);
+
+    const spark = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    spark.position.set(0, 2.7, 0);
+    spark.visible = false;
+    motor.add(spark);
+
+    // Controles de giro y zoom
+    let dragging = false, prevX = 0, prevY = 0;
+    wrap.addEventListener("pointerdown", e => { dragging = true; prevX = e.clientX; prevY = e.clientY; });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      motor.rotation.y += (e.clientX - prevX) * 0.01;
+      motor.rotation.x = Math.max(-0.6, Math.min(0.6, motor.rotation.x + (e.clientY - prevY) * 0.008));
+      prevX = e.clientX; prevY = e.clientY;
+    });
+    wrap.addEventListener("wheel", e => {
+      camera.position.z = Math.max(5.5, Math.min(15, camera.position.z + e.deltaY * 0.01));
+    }, { passive: true });
+
+    let angle = 0; // 0 .. 4*PI = ciclo completo 4 tiempos
+    let paused = false;
+    const speedRange = document.getElementById("speedRange");
+    const pauseBtn = document.getElementById("pauseBtn");
+    pauseBtn.onclick = () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? "▶ Seguir" : "⏸ Pausa";
+    };
+
+    window.jumpPhase = (idx) => {
+      angle = idx * Math.PI + 0.35;
+      updateEngine(0);
+    };
+
+    function updateEngine(dt) {
+      if (!paused) {
+        angle = (angle + dt * 2.2 * parseFloat(speedRange.value)) % (4 * Math.PI);
+      }
+      const phaseIdx = Math.floor(angle / Math.PI) % 4;
+      const r = 0.75;
+      const rodLen = 2.3;
+      const crankX = r * Math.sin(angle);
+      const crankY = -2.1 + r * Math.cos(angle);
+      const pistonY = crankY + Math.sqrt(Math.max(0.1, rodLen * rodLen - crankX * crankX));
+
+      piston.position.y = pistonY;
+      crankGroup.rotation.z = -angle;
+
+      // Posición y ángulo de la biela
+      rod.position.set(crankX / 2, (crankY + pistonY) / 2, 0);
+      rod.rotation.z = Math.atan2(crankX, pistonY - crankY);
+
+      // Cámara de gas entre pistón (top) y culata (2.85)
+      const topHead = 2.85;
+      const pistonTop = pistonY + 0.5;
+      const gasH = Math.max(0.15, topHead - pistonTop);
+      gas.scale.y = gasH / 1.2;
+      gas.position.y = pistonTop + gasH / 2;
+
+      // Válvulas y chispa
+      const localA = angle % Math.PI;
+      valveIn.position.y = phaseIdx === 0 ? 3.0 - 0.32 * Math.sin(localA) : 3.0;
+      valveOut.position.y = phaseIdx === 3 ? 3.0 - 0.32 * Math.sin(localA) : 3.0;
+      spark.visible = (phaseIdx === 2 && localA < 0.55);
+
+      const colors = [0x38bdf8, 0xfbbf24, 0xf97316, 0x94a3b8];
+      gasMat.color.setHex(colors[phaseIdx]);
+      gasMat.opacity = phaseIdx === 2 ? 0.65 : 0.32;
+
+      const ph = PHASES[phaseIdx];
+      document.getElementById("phaseTitle").textContent = ph.name;
+      document.getElementById("phaseDesc").textContent = ph.desc;
+      document.getElementById("phaseBox").style.borderLeftColor = ph.color;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById("p" + i).classList.toggle("active", i === phaseIdx);
+      }
+    }
+
+    let last = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      updateEngine(dt);
+      renderer.render(scene, camera);
+    }
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    animate(performance.now());
+  </script>
+</body>
+</html>
