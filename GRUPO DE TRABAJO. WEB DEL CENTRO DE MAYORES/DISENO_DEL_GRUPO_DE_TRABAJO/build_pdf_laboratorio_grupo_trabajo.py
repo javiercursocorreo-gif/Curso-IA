@@ -263,12 +263,44 @@ def build_pdf():
 
     story.append(Spacer(1, 8))
 
-    # 8. CHECKLIST DE RETOMA EN ENERO
+    # 8. BANCO DE IDEAS PARA EL SEGUNDO CICLO: APLICACIONES PARA MAYORES (+65)
+    story.append(Paragraph("8. Banco de Ideas (Segundo Ciclo): Aplicaciones Útiles para Mayores (+65)", h1_style))
+    story.append(Paragraph(
+        "Una vez completado el piloto de la Web del Centro de Mayores, el grupo avanzado puede elegir nuevos retos en un segundo ciclo "
+        "creando mini-aplicaciones reales pensadas por y para personas mayores:",
+        body_style
+    ))
+    story.append(Paragraph(
+        "• <b>Entrenamiento de Memoria y Agilidad Mental:</b> juegos de parejas con refranes o fotos históricas, listas de recados para recordar y cálculo suave con letra grande y voz.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>Bienestar y Día a Día:</b> recordatorio visual de citas/medicación, tabla guiada de estiramientos suaves o registro sencillo de paseos y tensión.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>Vida Social y Cultura del Centro:</b> recomendador de cine/libros entre socios, álbum de recuerdos musicales o mapa de excursiones accesibles.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>Seguridad Digital Práctica:</b> asistente visual para detectar mensajes/SMS sospechosos y guía paso a paso para trámites cotidianos.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "<i>Nota de viabilidad real: al ser aplicaciones web (HTML), <b>no necesitan Play Store ni App Store</b> (se abren con un enlace en el móvil o tablet). "
+        "Las que no guardan datos personales (juegos de memoria, cálculo o guías) pueden usarse directamente en clase; las que manejen datos de socios o salud "
+        "se plantean como <b>prototipos de demostración</b> para presentar a la Dirección del Centro.</i>",
+        body_style
+    ))
+
+    story.append(Spacer(1, 8))
+
+    # 9. CHECKLIST DE RETOMA EN ENERO
     story.append(make_callout(
-        "🚀 8. CHECKLIST PARA RETOMAR EN ENERO (QUÉ PEDIRLE A ANTIGRAVITY)",
+        "🚀 9. CHECKLIST PARA RETOMAR EN ENERO (QUÉ PEDIRLE A ANTIGRAVITY)",
         "1. Confirmar que el backend y la web de referencia en <code>DISENO_DEL_PROFESOR/</code> han quedado depurados en Navidad.<br/>"
         "2. Subir la carpeta <code>infraestructura_repo_github/</code> a un nuevo repositorio público en GitHub (<code>laboratorio-web-centro-mayores</code>) y activar GitHub Pages + Discussions (<i>Watch ➔ All Activity</i>).<br/>"
-        "3. Verificar que el <b>Core Vivo</b> (<code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code> + <code>core_vivo/</code>) está al día antes de la Sesión 1.<br/>"
+        "3. Verificar que el <b>Core Vivo</b> (<code>MI_ESPACIO_ANTIGRAVITY.zip</code> + <code>core_vivo/</code>) está al día antes de la Sesión 1.<br/>"
         "4. Crear el Espacio de <b>Google Chat</b> por correo (cero WhatsApp) y convocar la Sesión 1 con el formato piloto de 3 sesiones.",
         bg_hex='#EFF6FF', border_hex='#1D4ED8'
     ))
