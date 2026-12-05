@@ -167,6 +167,9 @@ def build_kit():
         os.makedirs(os.path.join(temp_dir, "mis_proyectos"), exist_ok=True)
         with open(os.path.join(temp_dir, "mis_proyectos", "LEEME.txt"), "w", encoding="utf-8") as f:
             f.write("Guarda aquí tus carpetas y proyectos personales. El actualizador del Core nunca tocará esta carpeta.\n")
+        ejercicios_pdf = os.path.join(DEST_DIR, "EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf")
+        if os.path.exists(ejercicios_pdf):
+            shutil.copy2(ejercicios_pdf, os.path.join(temp_dir, "mis_proyectos", "EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf"))
 
         for fname in ("AGENTS.md", "GEMINI.md"):
             with open(os.path.join(temp_dir, fname), "w", encoding="utf-8") as f:
