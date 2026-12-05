@@ -78,11 +78,7 @@ EXERCISES = [
         'Dime exactamente que documentos PDF tengo ahora en mi carpeta de proyectos y resumeme que contiene cada uno.',
     ),
     (
-        "7. DEMO: QUE PASA SI SALES DE TU CARPETA (BOTON SUBMIT)",
-        'Crea un archivo llamado prueba_fuera.txt en mi Escritorio (Desktop).  [Veras que la IA se frena y pide permiso/Submit por seguridad; pulsa Rechazar si no quieres crearlo].',
-    ),
-    (
-        "8. DEMO: CUANDO LA IA TE DA UN COMANDO DE TERMINAL",
+        "7. DEMO: CUANDO LA IA TE DA UN COMANDO DE TERMINAL",
         'Quiero ver mis recetas en el navegador del ordenador: preparame un comando para abrir un servidor web local en mi carpeta.  [Veras que te da un bloque para copiar en Terminal > New Terminal].',
     ),
 ]
@@ -101,7 +97,7 @@ def build_pdf():
     cmds.append(f"{M + 16} {H - 54} Td ({esc('TALLER PRACTICO: MANEJO DE FICHEROS CON PROMPTS')}) Tj ET")
     cmds.append("0.75 0.88 1.0 rg")
     cmds.append("BT /F1 9.5 Tf")
-    cmds.append(f"{M + 16} {H - 72} Td ({esc('8 ejercicios practicos paso a paso: modo silencioso, demo de Submit y demo de Terminal')}) Tj ET")
+    cmds.append(f"{M + 16} {H - 72} Td ({esc('7 ejercicios practicos paso a paso: modo silencioso y demo de Terminal')}) Tj ET")
 
     # Nota inicial
     y = H - 100
@@ -114,7 +110,7 @@ def build_pdf():
     cmds.append("BT /F1 8.5 Tf")
     cmds.append(f"{M + 10} {y - 24} Td ({esc('2) Modo silencioso: en los pasos 1 al 6 la IA trabaja sin pedirte permisos ni sacar comandos de Terminal.')}) Tj ET")
     cmds.append("BT /F1 8.5 Tf")
-    cmds.append(f"{M + 10} {y - 36} Td ({esc('3) El paso 7 ensena cuando salta un Submit (salir de tu carpeta) y el paso 8 cuando da un comando de Terminal.')}) Tj ET")
+    cmds.append(f"{M + 10} {y - 36} Td ({esc('3) El paso 7 te ensena cuando si te entrega un comando preparado para copiar en la Terminal.')}) Tj ET")
 
     y -= 54
     for title, prompt in EXERCISES:
@@ -125,10 +121,8 @@ def build_pdf():
         cmds.append("0.78 0.84 0.92 RG 0.8 w")
         cmds.append(f"{M} {y - box_h} {W - 2*M} {box_h} re S")
 
-        # Barra lateral azul (ambar en la demo 7, verde en la demo 8)
+        # Barra lateral azul (verde en la demo 7)
         if title.startswith("7."):
-            cmds.append("0.85 0.50 0.08 rg")
-        elif title.startswith("8."):
             cmds.append("0.08 0.62 0.42 rg")
         else:
             cmds.append("0.12 0.45 0.82 rg")
@@ -136,8 +130,6 @@ def build_pdf():
 
         # Titulo del ejercicio
         if title.startswith("7."):
-            cmds.append("0.60 0.32 0.02 rg BT /F2 9.6 Tf")
-        elif title.startswith("8."):
             cmds.append("0.04 0.42 0.28 rg BT /F2 9.6 Tf")
         else:
             cmds.append("0.06 0.20 0.44 rg BT /F2 9.6 Tf")
