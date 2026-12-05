@@ -110,3 +110,6 @@
 - [ ] **[05/12/2026 10:32 - iPhone]**: Esto es una prueba
 - [ ] **[05/12/2026 11:19 - iPhone]**: https://youtube.com/shorts/BElHmjaarK8?is=QbumIh1VXKMLCKLV
 - [ ] **[05/12/2026 11:31 - iPhone]**: https://youtube.com/watch?v=1stM4GBFeqQ&is=QLkgOaGtIrSAgmee
+- [ ] **[05/12/2026 11:43 - iPhone]**: https://youtube.com/watch?v=heX5unTuTeQ&is=iB1rW76RM5VoYDku
+- [ ] **[05/12/2026 11:44 - iPhone]**: https://youtube.com/watch?v=f1CU4fb6eo0&is=_blDjVO2L0jL7HUn
+- [ ] **[05/12/2026 11:46 - iPhone]**: https://youtube.com/watch?v=5lAsOYlp3uQ&is=e6_A7L-tA8674LAS
