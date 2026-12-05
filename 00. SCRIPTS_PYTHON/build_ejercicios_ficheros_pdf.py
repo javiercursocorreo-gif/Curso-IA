@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Genera EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf (1 página Letter, formato senior +65)
-con 6 ejercicios encadenados de manejo de ficheros mediante prompts en Antigravity.
-Sin dependencias externas (Python estándar puro).
+Genera EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf (2 páginas Letter, letra cómoda +65)
+con 8 ejercicios encadenados de manejo de ficheros y carpetas mediante prompts en Antigravity.
+Sin dependencias externas (Python estándar puro) y con escritura atómica segura.
 """
 import os
+import shutil
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 CURSO_IA_DIR = os.path.dirname(SCRIPTS_DIR)
@@ -21,7 +22,7 @@ def esc(text):
         "Á": "\xc1", "É": "\xc9", "Í": "\xcd", "Ó": "\xd3", "Ú": "\xda",
         "ñ": "\xf1", "Ñ": "\xd1", "ü": "\xfc", "Ü": "\xdc",
         "«": "<<", "»": ">>", "•": "-", "—": "-", "–": "-",
-        "º": "o", "ª": "a", "¿": "\xbf", "¡": "\xa1",
+        "º": "\xb0", "ª": "\xaa", "¿": "\xbf", "¡": "\xa1",
         "➔": "->", "→": "->", "’": "'", "‘": "'", "“": '"', "”": '"',
     }
     for k, v in repl.items():
@@ -55,108 +56,126 @@ def wrap_lines(text, max_chars):
 EXERCISES = [
     (
         "1. CREAR UN DOCUMENTO PDF CON UNA RECETA COMPLETA",
-        'Dentro de mi carpeta de proyectos, creame un documento PDF llamado receta_tortilla.pdf con la receta de la tortilla de patatas (titulo, ingredientes y pasos).',
+        "Dentro de mi carpeta de proyectos, créame un documento PDF llamado receta_tortilla.pdf con la receta de la tortilla de patatas (título, ingredientes y pasos).",
     ),
     (
         "2. MODIFICAR EL PDF SIN BORRAR LO ANTERIOR",
-        'En el documento receta_tortilla.pdf anade al final una linea nueva que ponga: Truco: dejar reposar la patata con el huevo 10 minutos antes de cuajar.',
+        "En el documento receta_tortilla.pdf añade al final una línea nueva que ponga: Truco: dejar reposar la patata con el huevo 10 minutos antes de cuajar.",
     ),
     (
         "3. CREAR OTRO PDF PARECIDO BASADO EN EL PRIMERO",
-        'Basandote en el formato de receta_tortilla.pdf, creame otro documento PDF llamado receta_gazpacho.pdf con la receta del gazpacho andaluz.',
+        "Basándote en el formato de receta_tortilla.pdf, créame otro documento PDF llamado receta_gazpacho.pdf con la receta del gazpacho andaluz.",
     ),
     (
         "4. BORRAR UNO DE LOS DOS PDFs",
-        'Borra el documento receta_gazpacho.pdf porque al final no lo voy a preparar hoy.',
+        "Borra el documento receta_gazpacho.pdf porque al final no lo voy a preparar hoy.",
     ),
     (
-        "5. CREAR OTRO PDF Y RENOMBRARLOS NUMERANDOLOS",
-        'Crea otro PDF llamado lista_compra.pdf con 4 productos de supermercado, y despues renombra los dos PDFs que quedan numerandolos por delante: 01_ y 02_.',
+        "5. CREAR OTRO PDF Y RENOMBRARLOS NUMERÁNDOLOS",
+        "Crea otro PDF llamado lista_compra.pdf con 4 productos de supermercado, y después renombra los dos PDFs que quedan numerándolos por delante: 01_ y 02_.",
     ),
     (
-        "6. COMPROBACION FINAL DE TUS DOCUMENTOS",
-        'Dime exactamente que documentos PDF tengo ahora en mi carpeta de proyectos y resumeme que contiene cada uno.',
+        "6. CREAR UNA CARPETA Y ORDENAR TUS ARCHIVOS DENTRO",
+        "Crea una carpeta llamada COCINA dentro de MIS_PROYECTOS y mueve allí dentro los dos PDFs (01_receta_tortilla.pdf y 02_lista_compra.pdf).",
     ),
     (
-        "7. DEMO: CUANDO LA IA TE DA UN COMANDO DE TERMINAL",
-        'Quiero ver mis recetas en el navegador del ordenador: preparame un comando para abrir un servidor web local en mi carpeta.  [Veras que te da un bloque para copiar en Terminal > New Terminal].',
+        "7. COMPROBACIÓN FINAL DE TUS DOCUMENTOS",
+        "Dime exactamente qué carpetas y documentos PDF tengo ahora en mi carpeta de proyectos y resúmeme qué contiene cada uno.",
+    ),
+    (
+        "8. DEMO: CREAR UNA PORTADA WEB BONITA Y VERLA EN EL NAVEGADOR",
+        "Créame una página web bonita (index.html) con tarjetas grandes para abrir mis PDFs y prepárame el comando para verla en el navegador. [Te dará un bloque para copiar en Terminal > New Terminal].",
     ),
 ]
 
 
+def draw_exercise_card(cmds, y, title, prompt, W, M):
+    lines = wrap_lines("Prompt: " + prompt, 78)
+    box_h = 28 + len(lines) * 14.5 + 10
+    cmds.append("0.98 0.99 1.0 rg")
+    cmds.append(f"{M} {y - box_h} {W - 2*M} {box_h} re f")
+    cmds.append("0.78 0.84 0.92 RG 0.8 w")
+    cmds.append(f"{M} {y - box_h} {W - 2*M} {box_h} re S")
+
+    if title.startswith("8."):
+        cmds.append("0.08 0.62 0.42 rg")
+    else:
+        cmds.append("0.12 0.45 0.82 rg")
+    cmds.append(f"{M} {y - box_h} 6 {box_h} re f")
+
+    if title.startswith("8."):
+        cmds.append("0.04 0.42 0.28 rg BT /F2 11 Tf")
+    else:
+        cmds.append("0.06 0.20 0.44 rg BT /F2 11 Tf")
+    cmds.append(f"{M + 16} {y - 20} Td ({esc(title)}) Tj ET")
+
+    py = y - 38
+    cmds.append("0.12 0.16 0.22 rg")
+    for line in lines:
+        cmds.append("BT /F1 10.2 Tf")
+        cmds.append(f"{M + 16} {py} Td ({esc(line)}) Tj ET")
+        py -= 14.5
+
+    return y - (box_h + 14)
+
+
 def build_pdf():
-    W, H = 612, 792
-    M = 40
-    cmds = []
+    W, H, M = 612, 792, 40
 
-    # Cabecera
-    cmds.append("0.06 0.14 0.30 rg")
-    cmds.append(f"{M} {H - 86} {W - 2*M} 54 re f")
-    cmds.append("1 1 1 rg")
-    cmds.append("BT /F2 15 Tf")
-    cmds.append(f"{M + 16} {H - 54} Td ({esc('TALLER PRACTICO: MANEJO DE FICHEROS CON PROMPTS')}) Tj ET")
-    cmds.append("0.75 0.88 1.0 rg")
-    cmds.append("BT /F1 9.5 Tf")
-    cmds.append(f"{M + 16} {H - 72} Td ({esc('7 ejercicios practicos paso a paso: modo silencioso y demo de Terminal')}) Tj ET")
+    # Página 1 (Cabecera + Nota + Ejercicios 1..4)
+    c1 = []
+    c1.append("0.06 0.14 0.30 rg")
+    c1.append(f"{M} {H - 90} {W - 2*M} 58 re f")
+    c1.append("1 1 1 rg BT /F2 15.5 Tf")
+    c1.append(f"{M + 16} {H - 56} Td ({esc('TALLER PRÁCTICO: MANEJO DE FICHEROS CON PROMPTS')}) Tj ET")
+    c1.append("0.75 0.88 1.0 rg BT /F1 9.8 Tf")
+    c1.append(f"{M + 16} {H - 76} Td ({esc('8 ejercicios paso a paso: crear, editar, borrar, renombrar, ordenar en carpetas y web local')}) Tj ET")
 
-    # Nota inicial
-    y = H - 100
-    cmds.append("0.93 0.97 1.0 rg")
-    cmds.append(f"{M} {y - 44} {W - 2*M} 44 re f")
-    cmds.append("0.15 0.45 0.80 RG 1 w")
-    cmds.append(f"{M} {y - 44} {W - 2*M} 44 re S")
-    cmds.append("0.08 0.16 0.28 rg BT /F1 8.5 Tf")
-    cmds.append(f"{M + 10} {y - 12} Td ({esc('1) En Antigravity (File > Open Folder) abre la carpeta MI_ESPACIO_ANTIGRAVITY (no solo MIS_PROYECTOS).')}) Tj ET")
-    cmds.append("BT /F1 8.5 Tf")
-    cmds.append(f"{M + 10} {y - 24} Td ({esc('2) Modo silencioso: en los pasos 1 al 6 la IA trabaja sin pedirte permisos ni sacar comandos de Terminal.')}) Tj ET")
-    cmds.append("BT /F1 8.5 Tf")
-    cmds.append(f"{M + 10} {y - 36} Td ({esc('3) El paso 7 te ensena cuando si te entrega un comando preparado para copiar en la Terminal.')}) Tj ET")
+    y = H - 106
+    c1.append("0.93 0.97 1.0 rg")
+    c1.append(f"{M} {y - 54} {W - 2*M} 54 re f")
+    c1.append("0.15 0.45 0.80 RG 1 w")
+    c1.append(f"{M} {y - 54} {W - 2*M} 54 re S")
+    c1.append("0.08 0.16 0.28 rg BT /F1 9.2 Tf")
+    c1.append(f"{M + 12} {y - 15} Td ({esc('1) En Antigravity (File > Open Folder) abre la carpeta MI_ESPACIO_ANTIGRAVITY (no solo MIS_PROYECTOS).')}) Tj ET")
+    c1.append("BT /F1 9.2 Tf")
+    c1.append(f"{M + 12} {y - 30} Td ({esc('2) Modo silencioso: en los pasos 1 al 7 la IA trabaja sin pedirte permisos ni sacar comandos de Terminal.')}) Tj ET")
+    c1.append("BT /F1 9.2 Tf")
+    c1.append(f"{M + 12} {y - 45} Td ({esc('3) El paso 8 te enseña cuándo sí te entrega un comando preparado para copiar en la Terminal.')}) Tj ET")
 
-    y -= 54
-    for title, prompt in EXERCISES:
-        lines = wrap_lines("Prompt: " + prompt, 88)
-        box_h = 20 + len(lines) * 11.4 + 6
-        cmds.append("0.98 0.99 1.0 rg")
-        cmds.append(f"{M} {y - box_h} {W - 2*M} {box_h} re f")
-        cmds.append("0.78 0.84 0.92 RG 0.8 w")
-        cmds.append(f"{M} {y - box_h} {W - 2*M} {box_h} re S")
+    y -= 70
+    for title, prompt in EXERCISES[:4]:
+        y = draw_exercise_card(c1, y, title, prompt, W, M)
 
-        # Barra lateral azul (verde en la demo 7)
-        if title.startswith("7."):
-            cmds.append("0.08 0.62 0.42 rg")
-        else:
-            cmds.append("0.12 0.45 0.82 rg")
-        cmds.append(f"{M} {y - box_h} 5 {box_h} re f")
+    c1.append("0.42 0.48 0.56 rg BT /F1 8.8 Tf")
+    c1.append(f"{M} 26 Td ({esc('CURSO DE INTELIGENCIA ARTIFICIAL (+65) - Página 1 de 2 (Continúa en la página siguiente)')}) Tj ET")
 
-        # Titulo del ejercicio
-        if title.startswith("7."):
-            cmds.append("0.04 0.42 0.28 rg BT /F2 9.6 Tf")
-        else:
-            cmds.append("0.06 0.20 0.44 rg BT /F2 9.6 Tf")
-        cmds.append(f"{M + 14} {y - 14} Td ({esc(title)}) Tj ET")
+    # Página 2 (Ejercicios 5..8)
+    c2 = []
+    c2.append("0.06 0.14 0.30 rg")
+    c2.append(f"{M} {H - 68} {W - 2*M} 36 re f")
+    c2.append("1 1 1 rg BT /F2 13 Tf")
+    c2.append(f"{M + 16} {H - 54} Td ({esc('TALLER PRÁCTICO (CONT.) - ORDENAR CARPETAS, RESUMEN Y WEB LOCAL')}) Tj ET")
 
-        # Texto del prompt
-        py = y - 27
-        cmds.append("0.12 0.16 0.22 rg")
-        for line in lines:
-            cmds.append("BT /F1 8.9 Tf")
-            cmds.append(f"{M + 14} {py} Td ({esc(line)}) Tj ET")
-            py -= 11.4
+    y2 = H - 88
+    for title, prompt in EXERCISES[4:]:
+        y2 = draw_exercise_card(c2, y2, title, prompt, W, M)
 
-        y -= (box_h + 6)
+    c2.append("0.42 0.48 0.56 rg BT /F1 8.8 Tf")
+    c2.append(f"{M} 26 Td ({esc('CURSO DE INTELIGENCIA ARTIFICIAL (+65) - Página 2 de 2 - Práctica segura en MIS_PROYECTOS/')}) Tj ET")
 
-    # Pie
-    cmds.append("0.42 0.48 0.56 rg BT /F1 8.5 Tf")
-    cmds.append(f"{M} 24 Td ({esc('CURSO DE INTELIGENCIA ARTIFICIAL (+65) - Practica guiada en mis_proyectos/ (segura para el Core)')}) Tj ET")
+    s1 = "\n".join(c1).encode("latin-1", "replace")
+    s2 = "\n".join(c2).encode("latin-1", "replace")
 
-    stream = "\n".join(cmds).encode("latin-1", "replace")
     objs = [
         b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
-        b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
-        f"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W} {H}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n".encode("latin-1"),
-        b"4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
-        b"5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
-        f"6 0 obj\n<< /Length {len(stream)} >>\nstream\n".encode("latin-1") + stream + b"\nendstream\nendobj\n",
+        b"2 0 obj\n<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>\nendobj\n",
+        f"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W} {H}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 7 0 R >>\nendobj\n".encode("latin-1"),
+        f"4 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W} {H}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 8 0 R >>\nendobj\n".encode("latin-1"),
+        b"5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
+        b"6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
+        f"7 0 obj\n<< /Length {len(s1)} >>\nstream\n".encode("latin-1") + s1 + b"\nendstream\nendobj\n",
+        f"8 0 obj\n<< /Length {len(s2)} >>\nstream\n".encode("latin-1") + s2 + b"\nendstream\nendobj\n",
     ]
 
     out = bytearray(b"%PDF-1.4\n")
@@ -170,9 +189,13 @@ def build_pdf():
         out.extend(f"{off:010d} 00000 n \n".encode("latin-1"))
     out.extend(f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("latin-1"))
 
-    with open(PDF_PATH, "wb") as f:
+    tmp_path = PDF_PATH + ".tmp"
+    with open(tmp_path, "wb") as f:
         f.write(out)
-    print(f"✅ PDF generado: {PDF_PATH}")
+    if os.path.getsize(tmp_path) <= 0:
+        raise RuntimeError("PDF generado vacío")
+    shutil.move(tmp_path, PDF_PATH)
+    print(f"✅ PDF generado ({os.path.getsize(PDF_PATH)} bytes, 2 págs): {PDF_PATH}")
 
 
 if __name__ == "__main__":

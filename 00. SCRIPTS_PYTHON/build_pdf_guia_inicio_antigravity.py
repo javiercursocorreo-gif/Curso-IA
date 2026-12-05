@@ -219,7 +219,7 @@ def build_pdf():
     story.append(Paragraph(
         "Lo mejor de Antigravity IDE es que <b>crea, modifica y ordena tus archivos reales</b> delante de tus ojos. "
         "Dentro de la carpeta <code>MIS_PROYECTOS/</code> tienes el PDF <b><code>EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf</code></b> "
-        "con 7 prácticas guiadas paso a paso. Puedes empezar probando la primera en el Chat:",
+        "con 8 prácticas guiadas paso a paso. Puedes empezar probando la primera en el Chat:",
         body_style
     ))
 
@@ -233,7 +233,7 @@ def build_pdf():
         Paragraph(
             "<b>Qué verás en pantalla:</b> Antigravity creará <code>receta_tortilla.pdf</code> dentro de <code>MIS_PROYECTOS/</code> "
             "sin pedirte confirmaciones ni sacar comandos de terminal. Haz clic en el PDF en tu barra izquierda o ábrelo con doble clic. "
-            "Después sigue con los ejercicios 2 al 7 de tu PDF (modificar, copiar formato, borrar, renombrar y demo de Terminal).",
+            "Después sigue con los ejercicios 2 al 8 de tu PDF (modificar, copiar formato, borrar, renombrar, ordenar en carpetas y portada web).",
             body_style
         )
     ]
