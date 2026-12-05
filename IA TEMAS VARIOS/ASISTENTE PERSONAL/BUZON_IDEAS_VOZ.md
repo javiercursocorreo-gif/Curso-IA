@@ -73,3 +73,38 @@
 - [ ] **[04/12/2026 11:06 - iPhone]**: https://youtube.com/watch?v=3SETjspLWHY&is=FKOgDsBiN3pKsm0Q
 - [ ] **[04/12/2026 11:07 - iPhone]**: https://youtube.com/watch?v=2wRiRl1mkJE&is=32ZRj-0yRIPt_YZr
 - [ ] **[04/12/2026 11:15 - iPhone]**: https://youtube.com/watch?v=ZFzkZnJbxGI&is=SmQV6_EJ6-LjjRzY
+- [ ] **[04/12/2026 21:44 - iPhone]**: Prueba número tres
+
+- [ ] **[04/12/2026 21:44 - iPhone]**: Esta es la prueba cuatro
+
+- [ ] **[04/12/2026 21:44 - iPhone]**: Contar que la lambada
+- [ ] **[04/12/2026 21:44 - iPhone]**: Tocar lambada
+- [ ] **[04/12/2026 22:59 - iPhone]**: https://amzn.eu/d/07UyjBhp
+- [ ] **[05/12/2026 10:13 - iPhone]**: Desplegar en forma de árbol
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Y los orígenes de las fuentes
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Cómo saber alumno en qué versión de antigraffiti está
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Saber la versión de antes de la que estoy para poder actualizarlo
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Hacer una una prueba de despliegue
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Aparte de settings de la guía actúa sobre la configuración anti Gravity
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Hacer prueba plebe yo en una carpeta
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Cómo hacer este atajo de Android
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Despliegue en forma de árbol mental
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Locución del mapa mental y se puede hacer con Yemin Book
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Pensar los alumnos en aplicaciones para mayores como por ejemplo para memoria
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Ver si hip hop es público y si me pueden colar
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Ver problemas de seguridad con la IA
+
+- [ ] **[05/12/2026 10:13 - iPhone]**: Ver por qué Siri comete menos errores al dictar que el iMac
+- [ ] **[05/12/2026 10:32 - iPhone]**: Esto es una prueba
