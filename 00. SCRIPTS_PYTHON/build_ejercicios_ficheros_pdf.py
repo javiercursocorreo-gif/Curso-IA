@@ -110,7 +110,7 @@ def build_pdf():
     cmds.append("0.15 0.45 0.80 RG 1 w")
     cmds.append(f"{M} {y - 44} {W - 2*M} 44 re S")
     cmds.append("0.08 0.16 0.28 rg BT /F1 8.5 Tf")
-    cmds.append(f"{M + 10} {y - 12} Td ({esc('1) En Antigravity (File > Open Folder) abre la carpeta MI_ESPACIO_ANTIGRAVITY (no solo mis_proyectos).')}) Tj ET")
+    cmds.append(f"{M + 10} {y - 12} Td ({esc('1) En Antigravity (File > Open Folder) abre la carpeta MI_ESPACIO_ANTIGRAVITY (no solo MIS_PROYECTOS).')}) Tj ET")
     cmds.append("BT /F1 8.5 Tf")
     cmds.append(f"{M + 10} {y - 24} Td ({esc('2) Modo silencioso: en los pasos 1 al 6 la IA trabaja sin pedirte permisos ni sacar comandos de Terminal.')}) Tj ET")
     cmds.append("BT /F1 8.5 Tf")

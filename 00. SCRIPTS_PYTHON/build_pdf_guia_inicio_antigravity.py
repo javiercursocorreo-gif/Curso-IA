@@ -197,10 +197,10 @@ def build_pdf():
         Paragraph("<b>1) Descarga y descomprime tu espacio en Documentos:</b> Baja <code>MI_ESPACIO_ANTIGRAVITY.zip</code> "
                   "del mapa, muévelo a tu carpeta <b>Documentos</b> (o <code>C:\\</code>) y descomprímelo "
                   "(Windows: clic derecho ➔ <i>Extraer todo...</i> | Mac: doble clic). Ya trae dentro <code>AGENTS.md</code>, "
-                  "<code>GEMINI.md</code> y la carpeta <code>mis_proyectos/</code>.", bullet_style),
+                  "<code>GEMINI.md</code> y la carpeta <code>MIS_PROYECTOS/</code>.", bullet_style),
         Paragraph("<b>2) Abre la carpeta completa (¡olvídate de «Proyectos»!):</b> En <b>Antigravity IDE</b> pulsa "
                   "<b>File &gt; Open Folder...</b> y elige la carpeta <b><code>MI_ESPACIO_ANTIGRAVITY</code></b> (<b>NO</b> abras "
-                  "solo <code>mis_proyectos</code>, porque entonces no leerá las reglas). Trabajamos siempre abriendo esa carpeta.", bullet_style),
+                  "solo <code>MIS_PROYECTOS</code>, porque entonces no leerá las reglas). Trabajamos siempre abriendo esa carpeta.", bullet_style),
         Paragraph("<b>3) Pulsa el icono de Antigravity abajo a la izquierda para abrir el Chat:</b> En la barra vertical de iconos "
                   "del borde izquierdo del IDE, <b>abajo del todo verás el icono de Antigravity</b>. Púlsalo para desplegar "
                   "el panel del Chat donde hablarás con la IA.", bullet_style),
@@ -214,7 +214,7 @@ def build_pdf():
     story.append(Paragraph("3. TU PRIMER DÍA: PRACTICA CON LOS 8 EJERCICIOS DE FICHEROS EN PDF", sec_style))
     story.append(Paragraph(
         "Lo mejor de Antigravity IDE es que <b>crea, modifica y ordena tus archivos reales</b> delante de tus ojos. "
-        "Dentro de la carpeta <code>mis_proyectos/</code> tienes el PDF <b><code>EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf</code></b> "
+        "Dentro de la carpeta <code>MIS_PROYECTOS/</code> tienes el PDF <b><code>EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf</code></b> "
         "con 8 prácticas guiadas paso a paso. Puedes empezar probando la primera en el Chat:",
         body_style
     ))
@@ -227,7 +227,7 @@ def build_pdf():
             body_style
         ),
         Paragraph(
-            "<b>Qué verás en pantalla:</b> Antigravity creará <code>receta_tortilla.pdf</code> dentro de <code>mis_proyectos/</code> "
+            "<b>Qué verás en pantalla:</b> Antigravity creará <code>receta_tortilla.pdf</code> dentro de <code>MIS_PROYECTOS/</code> "
             "sin pedirte confirmaciones ni sacar comandos de terminal. Haz clic en el PDF en tu barra izquierda o ábrelo con doble clic. "
             "Después sigue con los ejercicios 2 al 8 de tu PDF (modificar, copiar formato, borrar, renombrar, demo de <i>Submit</i> y demo de Terminal).",
             body_style

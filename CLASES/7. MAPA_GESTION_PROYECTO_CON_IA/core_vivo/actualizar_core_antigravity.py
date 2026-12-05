@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Actualizador del Core Vivo para Antigravity IDE (3 Capas: Automática, Chat y Manual).
+Actualizador del Core Vivo para Antigravity IDE.
 Actualiza únicamente AGENTS.md, GEMINI.md y .agents/skills/ desde GitHub Pages,
-sin tocar jamás mis_proyectos/ ni archivos personales del alumno.
-Uso: python3 actualizar_core_antigravity.py [--forzar]
+sin tocar jamás MIS_PROYECTOS/ ni archivos personales del alumno.
+Uso: python3 CORE/actualizar_core_antigravity.py [--forzar]
 """
 import argparse
 import os
@@ -14,7 +14,8 @@ BASE_URL = (
     "https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/"
     "7.%20MAPA_GESTION_PROYECTO_CON_IA/core_vivo"
 )
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CORE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(CORE_DIR) if os.path.basename(CORE_DIR) == "CORE" else CORE_DIR
 
 ARCHIVOS_CORE = [
     "AGENTS.md",
@@ -32,7 +33,9 @@ def descargar_texto(url):
 
 
 def leer_version_local():
-    p = os.path.join(BASE_DIR, "VERSION_CORE.txt")
+    p = os.path.join(CORE_DIR, "VERSION_CORE.txt")
+    if not os.path.exists(p):
+        p = os.path.join(BASE_DIR, "VERSION_CORE.txt")
     if not os.path.exists(p):
         return ""
     with open(p, "r", encoding="utf-8") as f:
@@ -69,7 +72,8 @@ def main():
         except Exception as exc:
             print(f"  ! Error descargando {rel}: {exc}")
 
-    with open(os.path.join(BASE_DIR, "VERSION_CORE.txt"), "w", encoding="utf-8") as f:
+    version_dst = os.path.join(CORE_DIR, "VERSION_CORE.txt") if os.path.basename(CORE_DIR) == "CORE" else os.path.join(BASE_DIR, "VERSION_CORE.txt")
+    with open(version_dst, "w", encoding="utf-8") as f:
         f.write(remota + "\n")
 
     print(f"[LISTO] {actualizados} ficheros del Core actualizados sin tocar tus proyectos.")

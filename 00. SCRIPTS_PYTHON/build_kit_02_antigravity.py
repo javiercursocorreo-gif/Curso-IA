@@ -44,16 +44,16 @@ ALUMNO_RULES = """# REGLAS MAESTRAS DEL WORKSPACE (ANTIGRAVITY IDE · ALUMNOS)
 - Nunca inventes datos ni URLs; separa siempre hechos verificados de suposiciones.
 
 ## 5. ACTUALIZACIÓN VIVA DEL CORE (CAPA 2 BAJO DEMANDA)
-- Cuando el alumno diga **"Actualiza mi Core"** o **"Comprueba actualizaciones del Core"**, ejecuta `python3 actualizar_core_antigravity.py` y resume en 2 líneas qué novedades se han aplicado (sin tocar jamás `mis_proyectos/`).
+- Cuando el alumno diga **"Actualiza mi Core"** o **"Comprueba actualizaciones del Core"**, ejecuta `python3 CORE/actualizar_core_antigravity.py` y resume en 2 líneas qué novedades se han aplicado (sin tocar jamás `MIS_PROYECTOS/`).
 """
 
 UPDATER_PY = """#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 \"\"\"
-Actualizador del Core Vivo para Antigravity IDE (3 Capas: Automática, Chat y Manual).
+Actualizador del Core Vivo para Antigravity IDE.
 Actualiza únicamente AGENTS.md, GEMINI.md y .agents/skills/ desde GitHub Pages,
-sin tocar jamás mis_proyectos/ ni archivos personales del alumno.
-Uso: python3 actualizar_core_antigravity.py [--forzar]
+sin tocar jamás MIS_PROYECTOS/ ni archivos personales del alumno.
+Uso: python3 CORE/actualizar_core_antigravity.py [--forzar]
 \"\"\"
 import argparse
 import os
@@ -63,7 +63,8 @@ BASE_URL = (
     "https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/"
     "7.%20MAPA_GESTION_PROYECTO_CON_IA/core_vivo"
 )
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CORE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(CORE_DIR) if os.path.basename(CORE_DIR) == "CORE" else CORE_DIR
 
 ARCHIVOS_CORE = [
     "AGENTS.md",
@@ -81,7 +82,9 @@ def descargar_texto(url):
 
 
 def leer_version_local():
-    p = os.path.join(BASE_DIR, "VERSION_CORE.txt")
+    p = os.path.join(CORE_DIR, "VERSION_CORE.txt")
+    if not os.path.exists(p):
+        p = os.path.join(BASE_DIR, "VERSION_CORE.txt")
     if not os.path.exists(p):
         return ""
     with open(p, "r", encoding="utf-8") as f:
@@ -118,7 +121,8 @@ def main():
         except Exception as exc:
             print(f"  ! Error descargando {rel}: {exc}")
 
-    with open(os.path.join(BASE_DIR, "VERSION_CORE.txt"), "w", encoding="utf-8") as f:
+    version_dst = os.path.join(CORE_DIR, "VERSION_CORE.txt") if os.path.basename(CORE_DIR) == "CORE" else os.path.join(BASE_DIR, "VERSION_CORE.txt")
+    with open(version_dst, "w", encoding="utf-8") as f:
         f.write(remota + "\\n")
 
     print(f"[LISTO] {actualizados} ficheros del Core actualizados sin tocar tus proyectos.")
@@ -164,21 +168,22 @@ echo "[OK] Actualizacion automatica diaria (09:00 y arranque) activada."
 def build_kit():
     temp_dir = tempfile.mkdtemp(prefix="kit_antigravity_")
     try:
-        os.makedirs(os.path.join(temp_dir, "mis_proyectos"), exist_ok=True)
-        with open(os.path.join(temp_dir, "mis_proyectos", "LEEME.txt"), "w", encoding="utf-8") as f:
+        os.makedirs(os.path.join(temp_dir, "MIS_PROYECTOS"), exist_ok=True)
+        os.makedirs(os.path.join(temp_dir, "CORE"), exist_ok=True)
+        with open(os.path.join(temp_dir, "MIS_PROYECTOS", "LEEME.txt"), "w", encoding="utf-8") as f:
             f.write("Guarda aquí tus carpetas y proyectos personales. El actualizador del Core nunca tocará esta carpeta.\n")
         ejercicios_pdf = os.path.join(DEST_DIR, "EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf")
         if os.path.exists(ejercicios_pdf):
-            shutil.copy2(ejercicios_pdf, os.path.join(temp_dir, "mis_proyectos", "EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf"))
+            shutil.copy2(ejercicios_pdf, os.path.join(temp_dir, "MIS_PROYECTOS", "EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf"))
 
         for fname in ("AGENTS.md", "GEMINI.md"):
             with open(os.path.join(temp_dir, fname), "w", encoding="utf-8") as f:
                 f.write(ALUMNO_RULES)
 
-        with open(os.path.join(temp_dir, "VERSION_CORE.txt"), "w", encoding="utf-8") as f:
+        with open(os.path.join(temp_dir, "CORE", "VERSION_CORE.txt"), "w", encoding="utf-8") as f:
             f.write(VERSION_LINE + "\n")
 
-        with open(os.path.join(temp_dir, "actualizar_core_antigravity.py"), "w", encoding="utf-8") as f:
+        with open(os.path.join(temp_dir, "CORE", "actualizar_core_antigravity.py"), "w", encoding="utf-8") as f:
             f.write(UPDATER_PY)
 
         for skill in ("roast-room", "verifica", "relevo"):
@@ -200,8 +205,6 @@ def build_kit():
         if os.path.exists(CORE_VIVO_DIR):
             shutil.rmtree(CORE_VIVO_DIR)
         for rel in (
-            "VERSION_CORE.txt",
-            "actualizar_core_antigravity.py",
             "AGENTS.md",
             "GEMINI.md",
             ".agents/skills/roast-room/SKILL.md",
@@ -211,6 +214,8 @@ def build_kit():
             dst = os.path.join(CORE_VIVO_DIR, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copy2(os.path.join(temp_dir, rel), dst)
+        shutil.copy2(os.path.join(temp_dir, "CORE", "VERSION_CORE.txt"), os.path.join(CORE_VIVO_DIR, "VERSION_CORE.txt"))
+        shutil.copy2(os.path.join(temp_dir, "CORE", "actualizar_core_antigravity.py"), os.path.join(CORE_VIVO_DIR, "actualizar_core_antigravity.py"))
         print(f"✅ Carpeta Core Vivo publicada: {CORE_VIVO_DIR}")
     finally:
         shutil.rmtree(temp_dir)
