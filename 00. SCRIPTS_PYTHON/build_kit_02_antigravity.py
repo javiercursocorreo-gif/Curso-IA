@@ -17,7 +17,7 @@ DEST_DIR = os.path.join(CURSO_IA_DIR, "CLASES", "7. MAPA_GESTION_PROYECTO_CON_IA
 ZIP_FILE = os.path.join(DEST_DIR, "MI_ESPACIO_ANTIGRAVITY.zip")
 CORE_VIVO_DIR = os.path.join(DEST_DIR, "core_vivo")
 
-VERSION_LINE = "1.4|04/12/2026|Core Vivo 3 Capas + Skills roast-room, verifica y relevo + Gemini 4 Neon/Poda"
+VERSION_LINE = "1.5|05/12/2026|Regla de escritura segura de archivos (Windows/Mac y nube)"
 
 ALUMNO_RULES = """# REGLAS MAESTRAS DEL WORKSPACE (ANTIGRAVITY IDE · ALUMNOS)
 
@@ -45,6 +45,11 @@ ALUMNO_RULES = """# REGLAS MAESTRAS DEL WORKSPACE (ANTIGRAVITY IDE · ALUMNOS)
 
 ## 5. ACTUALIZACIÓN VIVA DEL CORE (CAPA 2 BAJO DEMANDA)
 - Cuando el alumno diga **"Actualiza mi Core"** o **"Comprueba actualizaciones del Core"**, ejecuta `python3 CORE/actualizar_core_antigravity.py` y resume en 2 líneas qué novedades se han aplicado (sin tocar jamás `MIS_PROYECTOS/`).
+
+## 6. ESCRITURA SEGURA DE ARCHIVOS (WINDOWS / MAC Y NUBE)
+- Al generar documentos o binarios (`.pdf`, `.docx`, `.xlsx`, imágenes), escríbelos primero en un temporal o en memoria y muévelos al destino final solo cuando estén completos (nunca crees archivos vacíos con `>` antes de validar).
+- En Windows, si el archivo destino está abierto y bloqueado por un visor, no reintentes sobrescribirlo ni dejes temporales: avisa al alumno para que cierre el visor o guarda una nueva versión (`_v2`).
+- Verifica siempre que el archivo final tiene tamaño > 0 bytes y estructura válida antes de entregarlo.
 """
 
 UPDATER_PY = """#!/usr/bin/env python3
