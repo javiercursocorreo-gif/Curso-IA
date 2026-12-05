@@ -98,15 +98,17 @@ def build_pdf():
     # Nota inicial
     y = H - 104
     cmds.append("0.93 0.97 1.0 rg")
-    cmds.append(f"{M} {y - 30} {W - 2*M} 30 re f")
+    cmds.append(f"{M} {y - 44} {W - 2*M} 44 re f")
     cmds.append("0.15 0.45 0.80 RG 1 w")
-    cmds.append(f"{M} {y - 30} {W - 2*M} 30 re S")
-    cmds.append("0.08 0.16 0.28 rg BT /F1 9 Tf")
-    cmds.append(f"{M + 10} {y - 13} Td ({esc('Abre primero tu carpeta raiz en Antigravity (File > Open Folder) y copia estos 6 prompts en orden,')}) Tj ET")
-    cmds.append("BT /F1 9 Tf")
-    cmds.append(f"{M + 10} {y - 24} Td ({esc('uno detras de otro, viendo en el panel izquierdo como aparecen, cambian y se renombran tus archivos.')}) Tj ET")
+    cmds.append(f"{M} {y - 44} {W - 2*M} 44 re S")
+    cmds.append("0.08 0.16 0.28 rg BT /F1 8.8 Tf")
+    cmds.append(f"{M + 10} {y - 13} Td ({esc('1) Abre tu carpeta raiz en Antigravity (File > Open Folder) y copia estos 6 prompts en orden.')}) Tj ET")
+    cmds.append("BT /F1 8.8 Tf")
+    cmds.append(f"{M + 10} {y - 25} Td ({esc('2) Modo silencioso: la IA crea, cambia y renombra tus PDFs directamente sin pedir confirmaciones.')}) Tj ET")
+    cmds.append("BT /F1 8.8 Tf")
+    cmds.append(f"{M + 10} {y - 37} Td ({esc('3) Aqui NO hace falta abrir la Terminal (solo te dara un comando si algun dia subes a GitHub o abres un servidor).')}) Tj ET")
 
-    y -= 44
+    y -= 58
     for title, prompt in EXERCISES:
         lines = wrap_lines("Prompt: " + prompt, 86)
         box_h = 24 + len(lines) * 13 + 8
