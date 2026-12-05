@@ -194,13 +194,13 @@ def build_pdf():
     # BLOQUE 2: KIT DE CARPETAS 02 + ICONO DE ANTIGRAVITY EN EL IDE
     story.append(Paragraph("2. PREPARAR TUS CARPETAS (KIT 02) Y ABRIR EL CHAT EN EL IDE", sec_style))
     kit_steps = [
-        Paragraph("<b>1) Descarga y descomprime el Kit 02 en Documentos:</b> Baja <code>WORKSPACE-ANTIGRAVITY-PLANTILLA.zip</code> "
+        Paragraph("<b>1) Descarga y descomprime tu espacio en Documentos:</b> Baja <code>MI_ESPACIO_ANTIGRAVITY.zip</code> "
                   "del mapa, muévelo a tu carpeta <b>Documentos</b> (o <code>C:\\</code>) y descomprímelo "
                   "(Windows: clic derecho ➔ <i>Extraer todo...</i> | Mac: doble clic). Ya trae dentro <code>AGENTS.md</code>, "
-                  "<code>GEMINI.md</code> y los archivos de ejemplo.", bullet_style),
-        Paragraph("<b>2) Abre solo la carpeta (¡olvídate de «Proyectos»!):</b> En <b>Antigravity IDE</b> pulsa "
-                  "<b>File &gt; Open Folder...</b> y elige la carpeta descomprimida. <b>No hace falta crear ningún «Proyecto» "
-                  "en la barra izquierda:</b> trabajamos siempre abriendo directamente la carpeta.", bullet_style),
+                  "<code>GEMINI.md</code> y la carpeta <code>mis_proyectos/</code>.", bullet_style),
+        Paragraph("<b>2) Abre la carpeta completa (¡olvídate de «Proyectos»!):</b> En <b>Antigravity IDE</b> pulsa "
+                  "<b>File &gt; Open Folder...</b> y elige la carpeta <b><code>MI_ESPACIO_ANTIGRAVITY</code></b> (<b>NO</b> abras "
+                  "solo <code>mis_proyectos</code>, porque entonces no leerá las reglas). Trabajamos siempre abriendo esa carpeta.", bullet_style),
         Paragraph("<b>3) Pulsa el icono de Antigravity abajo a la izquierda para abrir el Chat:</b> En la barra vertical de iconos "
                   "del borde izquierdo del IDE, <b>abajo del todo verás el icono de Antigravity</b>. Púlsalo para desplegar "
                   "el panel del Chat donde hablarás con la IA.", bullet_style),
@@ -211,24 +211,25 @@ def build_pdf():
     story.append(PageBreak())
 
     # BLOQUE 3: EJEMPLO VIVO MODIFICANDO UN FICHERO + NEW CHAT
-    story.append(Paragraph("3. TU PRIMER DÍA: VER CÓMO ANTIGRAVITY LEE, EDITA Y CUANTIFICA FICHEROS", sec_style))
+    story.append(Paragraph("3. TU PRIMER DÍA: PRACTICA CON LOS 8 EJERCICIOS DE FICHEROS EN PDF", sec_style))
     story.append(Paragraph(
-        "Lo mejor de Antigravity IDE es que <b>toca y modifica tus archivos reales</b> delante de tus ojos. "
-        "Con el panel del Chat abierto, escribe o díctale por voz esta instrucción sobre un archivo que ya viene en tu Kit 02:",
+        "Lo mejor de Antigravity IDE es que <b>crea, modifica y ordena tus archivos reales</b> delante de tus ojos. "
+        "Dentro de la carpeta <code>mis_proyectos/</code> tienes el PDF <b><code>EJERCICIOS_MANEJO_FICHEROS_PROMPTS.pdf</code></b> "
+        "con 8 prácticas guiadas paso a paso. Puedes empezar probando la primera en el Chat:",
         body_style
     ))
 
     prompt_ejemplo = [
-        Paragraph("💬 <b>EJEMPLO PRÁCTICO PARA PROBAR EN CLASE (FICHERO YA EXISTENTE):</b>", ok_title),
+        Paragraph("💬 <b>EJEMPLO PRÁCTICO PARA PROBAR EN CLASE (EJERCICIO 1 DEL PDF):</b>", ok_title),
         Paragraph(
-            "<i>«Lee el archivo LEEME_INSTRUCCIONES.md de esta carpeta. Añade al final un apartado nuevo llamado "
-            "\"Mis Pruebas de Hoy\" con la fecha actual y dime cuántas líneas y palabras tiene ahora el archivo.»</i>",
+            "<i>«Dentro de mi carpeta de proyectos, créame un documento PDF llamado receta_tortilla.pdf "
+            "con la receta de la tortilla de patatas (título, ingredientes y pasos).»</i>",
             body_style
         ),
         Paragraph(
-            "<b>Qué verás en pantalla:</b> Antigravity leerá <code>LEEME_INSTRUCCIONES.md</code>, escribirá dentro del archivo "
-            "sin pedirte confirmaciones y te dirá el recuento exacto de líneas y palabras. Haz clic en el archivo en tu barra "
-            "izquierda para ver la modificación en directo.",
+            "<b>Qué verás en pantalla:</b> Antigravity creará <code>receta_tortilla.pdf</code> dentro de <code>mis_proyectos/</code> "
+            "sin pedirte confirmaciones ni sacar comandos de terminal. Haz clic en el PDF en tu barra izquierda o ábrelo con doble clic. "
+            "Después sigue con los ejercicios 2 al 8 de tu PDF (modificar, copiar formato, borrar, renombrar, demo de <i>Submit</i> y demo de Terminal).",
             body_style
         )
     ]
@@ -250,7 +251,7 @@ def build_pdf():
     avanzados_box = [
         Paragraph("⚡ NIVEL TÉCNICO (QUÉ HACE LA CONSOLA BAJO EL CAPÓ)", adv_title),
         Paragraph(
-            "Con el Kit 02 activado (<code>AGENTS.md</code> + <code>.agents/settings.json</code>), Antigravity funciona "
+            "Con <code>MI_ESPACIO_ANTIGRAVITY</code> activado (<code>AGENTS.md</code> + <code>GEMINI.md</code> + <code>.agents/skills/</code>), Antigravity funciona "
             "<b>siempre de forma obligatoria en modo Trabajo en Silencio y Cero-Submits</b> (no es opcional: nunca te pedirá "
             "confirmaciones manuales ni charla de relleno). Si tienes base técnica o informática, así es como aprovechas la consola:<br/>"
             "• <b>Ejecución obligatoria en Sandbox:</b> Antigravity ejecuta directamente sus lecturas, ediciones y comprobaciones "
