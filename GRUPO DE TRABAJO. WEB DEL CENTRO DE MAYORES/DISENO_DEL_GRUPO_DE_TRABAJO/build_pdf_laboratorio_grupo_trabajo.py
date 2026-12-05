@@ -292,6 +292,13 @@ def build_pdf():
         "se plantean como <b>prototipos de demostración</b> para presentar a la Dirección del Centro.</i>",
         body_style
     ))
+    story.append(Paragraph(
+        "<i>Salvaguardia legal y de publicación: mientras el proyecto sea una práctica docente del taller, se aloja en la cuenta docente de GitHub "
+        "(<code>javiercursocorreo-gif.github.io</code>, aislada del correo personal del profesor) y puede fijarse en el móvil con «Añadir a pantalla de inicio». "
+        "Si la Dirección del Centro decidiera adoptarlo como servicio oficial para todos los socios, deberá alojarlo en su propio dominio/servidor institucional "
+        "asumiendo su titularidad y cumplimiento RGPD.</i>",
+        body_style
+    ))
 
     story.append(Spacer(1, 8))
 
