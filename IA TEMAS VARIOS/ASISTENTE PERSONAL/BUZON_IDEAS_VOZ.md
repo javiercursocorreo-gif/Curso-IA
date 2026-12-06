@@ -77,3 +77,7 @@
 - [ ] **[06/12/2026 11:51 - iPhone]**: https://youtube.com/watch?v=2j28ulOXUPE&is=HHY4VZQIregOzidw
 - [ ] **[06/12/2026 13:10 - iPhone]**: https://www.youtube.com/watch?v=j4rVCsLpogc
 - [ ] **[06/12/2026 13:30 - iPhone]**: https://www.youtube.com/watch?v=0SAB678YP8s
+- [ ] **[06/12/2026 14:38 - iPhone]**: Meter en el portal de Quiro lo que le dimos al consultor
+- [ ] **[06/12/2026 14:38 - iPhone]**: Meter en el portal de quilo que le dimos al consultor de la comparativa de requisitos
+- [ ] **[06/12/2026 14:39 - iPhone]**: Contestar a Jar
+- [ ] **[06/12/2026 17:20 - iPhone]**: Tener una bolsa y todos los partes para bajar

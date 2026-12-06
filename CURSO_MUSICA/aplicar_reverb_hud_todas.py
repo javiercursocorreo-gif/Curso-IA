@@ -66,12 +66,37 @@ def procesar_archivo(path):
     with open(path, "r", encoding="utf-8") as f:
         txt = f.read()
 
-    if "hud-top-fixed" not in txt or "hud-reverb-btn" in txt:
+    if "hud-reverb-btn" in txt:
         return False
 
-    pos_hud = txt.find('id="hud-top-fixed"')
-    pos_modal = txt.find('id="modal-score-scroll-container"', pos_hud)
-    if pos_hud == -1 or pos_modal == -1:
+    pos_hud = -1
+    for marker in ('id="hud-top-fixed"', 'id="hud-header-container"', 'id="modal-partitura-fullscreen"'):
+        idx = txt.find(marker)
+        if idx != -1:
+            if marker == 'id="modal-partitura-fullscreen"':
+                sub = txt.find('flex-direction:column; align-items:center;', idx)
+                if sub != -1:
+                    pos_hud = sub
+                    break
+            else:
+                pos_hud = idx
+                break
+
+    if pos_hud == -1:
+        return False
+
+    pos_modal = -1
+    for cont_marker in (
+        'id="modal-score-scroll-container"',
+        'id="modal-cifraclub-scroll-container"',
+        'id="modal-musescore-scroll-container"',
+        '<!-- CONTENEDOR',
+    ):
+        m_idx = txt.find(cont_marker, pos_hud)
+        if m_idx != -1 and (pos_modal == -1 or m_idx < pos_modal):
+            pos_modal = m_idx
+
+    if pos_modal == -1:
         return False
 
     bloque_entre = txt[pos_hud:pos_modal]
@@ -82,17 +107,21 @@ def procesar_archivo(path):
     idx_insert = pos_hud + ultimo_cierre
     txt = txt[:idx_insert] + REVERB_ROW + "        " + txt[idx_insert:]
 
-    # Ajustar padding-top del modal para que las 3 filas del HUD no tapen la letra
+    # Ajustar padding-top inline o CSS del modal para que las 3 filas del HUD no tapen la letra
     txt = re.sub(
-        r'(<div id="modal-score-scroll-container"[^>]*?)padding-top:max\(\d+px,\s*calc\(env\(safe-area-inset-top\)\s*\+\s*\d+px\)\)',
+        r'(<div id="modal-(?:score|cifraclub)-scroll-container"[^>]*?)padding-top:max\(\d+px,\s*calc\(env\(safe-area-inset-top\)\s*\+\s*\d+px\)\)',
         r'\1padding-top:max(165px, calc(env(safe-area-inset-top) + 160px))',
         txt,
-        count=1,
+    )
+    txt = re.sub(
+        r'(#modal-score-scroll-container\s*\{[^}]*?)padding-top:\s*max\(\d+px,\s*calc\(env\(safe-area-inset-top\)\s*\+\s*\d+px\)\)',
+        r'\1padding-top: max(165px, calc(env(safe-area-inset-top) + 160px))',
+        txt,
     )
 
     # Hacer que cargarKeyboardSet respete window.reverbActual
     txt = re.sub(
-        r'enviarMidiGlobal\(\[0xB0 \| ch, 0x5B, (?:\d+|revSend)\]\);',
+        r'enviarMidiGlobal\(\[0xB0 \| ch, 0x5B, (?:\d+|revSend|rev)\]\);',
         "enviarMidiGlobal([0xB0 | ch, 0x5B, (typeof window.reverbActual === 'number') ? window.reverbActual : 42]);",
         txt,
     )
