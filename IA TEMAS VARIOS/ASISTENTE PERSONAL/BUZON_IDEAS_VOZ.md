@@ -71,3 +71,7 @@
 - [ ] **[06/12/2026 10:37 - iPhone]**: Introspección de funciones
 
 - [ ] **[06/12/2026 10:37 - iPhone]**: Buscar mejoras con NLM
+- [ ] **[06/12/2026 11:41 - iPhone]**: https://youtube.com/shorts/qoWeVoj8sa0?is=_U2GPPFfN-5-5Bp9
+- [ ] **[06/12/2026 11:42 - iPhone]**: https://youtube.com/watch?v=CFl1iASOcpg&is=l82hrdopWS5BeHfE
+- [ ] **[06/12/2026 11:45 - iPhone]**: https://youtube.com/watch?v=cME6vNJ6hck&is=4hwEJMLLXPXG7aMt
+- [ ] **[06/12/2026 11:51 - iPhone]**: https://youtube.com/watch?v=2j28ulOXUPE&is=HHY4VZQIregOzidw
