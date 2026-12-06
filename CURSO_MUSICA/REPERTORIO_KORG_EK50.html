@@ -412,6 +412,17 @@
         </div>
 
         <div class="styles-grid">
+            <!-- BOTÓN 0: MIS PREFERIDAS (TODAS LAS CANCIONES EN ROJO) -->
+            <div class="style-btn-card" onclick="abrirEstilo('preferidas', this)" style="border-left-color: #ef4444; background: linear-gradient(135deg, rgba(127, 29, 29, 0.35), rgba(15, 23, 42, 0.95));">
+                <div class="style-left">
+                    <span class="style-title" style="color:#f87171;">❤️ Mis Preferidas (Canciones Activas)</span>
+                    <div class="style-meta">
+                        <span class="style-tag-red" id="count-preferidas">En Rojo</span>
+                    </div>
+                </div>
+                <span class="style-arrow" style="color:#f87171;">➔</span>
+            </div>
+
             <!-- BOTÓN 1: GRANDES CLÁSICOS ITALIANOS -->
             <div class="style-btn-card" onclick="abrirEstilo('italianos', this)" style="border-left-color: #22c55e;">
                 <div class="style-left">
@@ -509,6 +520,17 @@
             <button class="btn-reload" onclick="volverAEstilos(this)" style="font-size:0.75rem; padding:5px 10px;">
                 ✕ Cerrar Estilo
             </button>
+        </div>
+
+        <!-- CONTENEDOR 0: MIS PREFERIDAS -->
+        <div id="cat-preferidas" class="cat-content-block" style="display:none;">
+            <div class="cat-box">
+                <div class="cat-header" style="border-left-color: #ef4444; background: linear-gradient(90deg, #450a0a 0%, #0f172a 100%);">
+                    <span style="color: #f87171;">❤️ Mis Preferidas (Todas las Canciones Activas)</span>
+                    <span class="cat-badge" id="badge-preferidas" style="background:#7f1d1d; color:#fecaca; border:1px solid #ef4444;">Activas</span>
+                </div>
+                <div class="cat-list" id="lista-preferidas"></div>
+            </div>
         </div>
 
         <!-- CONTENEDOR 1: ITALIANOS -->
@@ -913,6 +935,9 @@
             if (favIcon) favIcon.href = pngUrl;
         } catch(e) {}
 
+        // Rellenar automáticamente Mis Preferidas con todas las canciones en rojo
+        poblarPreferidas();
+
         // Comprobar si hay hash en la URL para abrir directamente ese estilo
         const hash = window.location.hash.replace('#', '');
         if (hash) {
@@ -920,8 +945,24 @@
         }
     });
 
+    function poblarPreferidas() {
+        const lista = document.getElementById('lista-preferidas');
+        const countTag = document.getElementById('count-preferidas');
+        const badge = document.getElementById('badge-preferidas');
+        const rojas = document.querySelectorAll('.cat-content-block:not(#cat-preferidas) a.song-row.song-red');
+        if (countTag) countTag.innerText = rojas.length + ' en Rojo';
+        if (badge) badge.innerText = rojas.length + ' Obras';
+        if (lista) {
+            lista.innerHTML = '';
+            rojas.forEach(node => {
+                lista.appendChild(node.cloneNode(true));
+            });
+        }
+    }
+
     /* Nombres legibles de categorías */
     const NOMBRES_CATEGORIAS = {
+        'preferidas': '❤️ Mis Preferidas (Canciones Activas)',
         'italianos': '🇮🇹 Grandes Clásicos Italianos',
         'clasica': '🏛️ Música Clásica & Sacra',
         'boleros': '🌴 Boleros & Ritmos Latinos',
