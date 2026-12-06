@@ -75,3 +75,4 @@
 - [ ] **[06/12/2026 11:42 - iPhone]**: https://youtube.com/watch?v=CFl1iASOcpg&is=l82hrdopWS5BeHfE
 - [ ] **[06/12/2026 11:45 - iPhone]**: https://youtube.com/watch?v=cME6vNJ6hck&is=4hwEJMLLXPXG7aMt
 - [ ] **[06/12/2026 11:51 - iPhone]**: https://youtube.com/watch?v=2j28ulOXUPE&is=HHY4VZQIregOzidw
+- [ ] **[06/12/2026 13:10 - iPhone]**: https://www.youtube.com/watch?v=j4rVCsLpogc
