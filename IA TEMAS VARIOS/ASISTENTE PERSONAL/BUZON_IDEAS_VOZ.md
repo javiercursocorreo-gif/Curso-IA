@@ -21,13 +21,13 @@
 ---
 
 ## 🎬 4. VÍDEOS Y RECURSOS PENDIENTES DE REVISIÓN
-*(Bandeja limpia: todos los vídeos enviados hasta el 05/12/2026 han sido analizados e integrados en el histórico).*
+*(Bandeja limpia: todas las ideas aprobadas de vídeos ya han sido creadas e integradas en Sesiones 04, 05 y 06).*
 
 ---
 
 ## ✅ TAREAS COMPLETADAS Y ARCHIVADAS
 *Las ideas que indiques que ya se han resuelto o que pidas borrar se mueven aquí como histórico.*
-- [x] **[05/12/2026]**: **Revisión de 17 Vídeos de YouTube (03–05/12/2026)**:
+- [x] **[05/12/2026]**: **4 Nuevos Recursos Creados en `CURSO-IA` (Sesiones 04–06)**: `COD-004B` (*Cuadernos de Leonardo da Vinci 3D* en Three.js) en Sesión 04; `COD-005B` (*Motor de 4 Tiempos 3D* en Three.js) en Sesión 05; `INFO-012` (*Seguridad Digital Práctica*) y `NIV-006B` (*Traductor/Resumen de Informes Médicos en 1 Página*) en Sesión 06.
   - *Seguridad e Integridad IA:* `2wRiRl1mkJE` (protección de cuenta Google frente a proxies/tokens no oficiales), `ZFzkZnJbxGI` (marcas de agua invisibles *SynthID* en texto/media), `Jjw3o-qZkcw` (*Gemini 4 Neon* 51 % en *WebExploitBench* y *Frontier Safety Framework* — refuerza Sandbox y *Restricted Mode*) y `BElHmjaarK8` (Paco Vida: agentes que dicen «hecho» sin completar — refuerza *Checker*, *Agent Evals* y *Hooks `exit 2`*).
   - *Arquitectura, Skills y Antigravity:* `fNx77UK1G80` (no crear agentes complejos si basta Skill simple), `PXd2KzUhDUc` (SpaceX: *Feedback Loop + Evals + Guardrails*), `IWJuRRzOphk` (*Gemini 4 Neon* en Antigravity), `irq-elQEHuY` (Slash Commands Antigravity 2.0), `IZq5igkD4qQ` / `5lAsOYlp3uQ` / `OmGhMDhHdkk` (Skills universales `SKILL.md` en Gemini/Claude/ChatGPT) y `3SETjspLWHY` (*Gemini Tasks* aún no disponible en España/EEE).
   - *Divulgación y Resumen Personal:* `1stM4GBFeqQ`, `heX5unTuTeQ` (usos avanzados IA 2027), `DzzGSPrnXCg` (microhábitos felicidad), `4bPTckLyCZw` (hábitos autodidacta / Feynman) y `f1CU4fb6eo0` (4 técnicas de estudio Harvard).
@@ -68,3 +68,6 @@
 - [ ] **[05/12/2026 16:45 - iPhone]**: https://youtube.com/shorts/Y5g5jZA06FY?is=6MIxMGWPCCop5fyq
 - [ ] **[05/12/2026 16:49 - iPhone]**: https://youtube.com/watch?v=CKM_EnFdkjo&is=is8ZiQL-89omodSE
 - [ ] **[05/12/2026 16:50 - iPhone]**: https://youtube.com/watch?v=A9BC3ppCzXE&is=2E1f0K6N_AC0s6KZ
+- [ ] **[06/12/2026 10:37 - iPhone]**: Introspección de funciones
+
+- [ ] **[06/12/2026 10:37 - iPhone]**: Buscar mejoras con NLM
