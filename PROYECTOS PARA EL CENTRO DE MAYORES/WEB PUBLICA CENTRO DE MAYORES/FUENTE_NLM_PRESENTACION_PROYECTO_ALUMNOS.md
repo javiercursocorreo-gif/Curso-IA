@@ -21,9 +21,9 @@
 
 ## Diapositiva 3: Las 5 Palabras Clave de Todo Proyecto (Sin Tecnicismos)
 Antes de empezar, entendamos en lenguaje normal los 5 pasos que sigue cualquier proyecto informático:
-1. **Requisitos:** Ponerse de acuerdo en **qué queremos que haga** la web antes de tocar una sola línea de programa.
-2. **Análisis Funcional Detallado:** Desarrollar esos requisitos al detalle, **pantalla por pantalla, botón por botón y campo por campo** (el «plano exacto» de cómo será cada pantalla).
-3. **Desarrollo (Construcción):** Construir las pantallas visibles para el socio (*Frontend*) y el panel privado de redacción (*Backend*) siguiendo ese análisis funcional con **Antigravity**.
+1. **Requisitos (Vuestra tarea en Fase 1):** Ponerse de acuerdo entre todos en **qué queremos que haga** la web antes de programar nada.
+2. **Análisis Funcional Detallado (Consecuencia de vuestros requisitos):** Es el «plano exacto» pantalla por pantalla y campo por campo. No tenéis que redactarlo vosotros: os lo enseñaremos como resultado directo de lo que hayáis elegido en los cuestionarios.
+3. **Desarrollo (Construcción):** Construir las pantallas visibles para el socio (*Frontend*) y el panel privado de redacción (*Backend*) siguiendo ese plano con **Antigravity**.
 4. **Relleno de Datos:** Escribir y subir contenidos reales (un viaje a Toledo, el menú de la semana, un taller) para que la web cobre vida.
 5. **Pruebas:** Comprobar entre todos en el móvil y en el ordenador que los botones funcionan, que la letra se lee bien, que la voz en español lee la pantalla y que todo lo publicado aparece al instante.
 
@@ -33,14 +33,13 @@ Para que **nadie se quede fuera** y cada uno participe donde más cómodo se sie
 - **Fase 2 — Desarrollo Técnico:** Participa el **Grupo Avanzado** (los alumnos que quieran instalar Antigravity en su propio ordenador).
 - **Fase 3 — Relleno de Datos y Pruebas:** Vuelve a participar **TODA la clase**, organizada en grupos pequeños.
 
-## Diapositiva 5: Fase 1 — Requisitos y Análisis Funcional (Participa TODA la clase)
-- **¿Qué hacemos?** Nos dividimos en 3 mesas/grupos y abrimos unos formularios guiados muy sencillos.
-- **¿Qué decidimos?** Marcando casillas entre todos, definimos los **requisitos** y vemos nacer en el proyector una **maqueta en vivo** con nuestras decisiones.
-- **Resultado:** Al cerrar la Fase 1, esos requisitos se concretan en el **Análisis Funcional Detallado** (el plano exacto de cada pantalla y campo) listo para construir.
+## Diapositiva 5: Fase 1 — Definición de Requisitos (Participa TODA la clase)
+- **¿Qué hacemos?** Nos dividimos en 3 mesas/grupos y abrimos unos cuestionarios guiados muy sencillos. Vuestra función en esta fase es únicamente **definir los requisitos** marcando qué necesita cada sección.
+- **¿Qué pasa al terminar?** Vemos nacer en el proyector una **maqueta en vivo** y el profesor os enseña el **Análisis Funcional Detallado** resultante como consecuencia directa de vuestras respuestas, dejando todo listo para pasar al **Desarrollo**.
 
 ## Diapositiva 6: Fase 2 — Desarrollo (Solo Grupo Avanzado con Antigravity en su PC)
 - **¿Quién participa?** Los alumnos voluntarios que quieran dar un paso más instalando **Antigravity** en su ordenador portátil o de casa.
-- **¿Qué hacen?** Siguiendo el **Análisis Funcional Detallado** nacido de la Fase 1, se reparten los bloques del proyecto:
+- **¿Qué hacen?** Partiendo de los requisitos definidos en clase (y de su Análisis Funcional Detallado), se reparten los bloques del proyecto:
   - Un equipo construye las pantallas públicas (*Frontend* y *Rincón de Ayuda NLM*).
   - Otro equipo construye el panel de redacción (*Backend* con Gemini, editor de TV y estadísticas).
 - **¿Y el resto de la clase?** No tiene que programar ni instalar nada complejo: espera el estreno de la Fase 3 para probarlo y llenarlo de contenido.
