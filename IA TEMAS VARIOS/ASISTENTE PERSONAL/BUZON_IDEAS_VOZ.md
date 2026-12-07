@@ -52,32 +52,11 @@
 - [x] **[07/11/2026]**: **Medicina Interna**: Revisión de control lipídico valorando Ácido Bempedoico (Nexletol).
 - [x] **[07/11/2026]**: **Caldera Saunier Duval**: Mantenimiento preventivo anual y verificación de presión.
 - [x] **[07/11/2026]**: Conexión y sincronización automática del Atajo de Siri del iPhone con el Mac vía iCloud (`BUZON_IDEAS.txt`).
+- [x] **[06/12/2026]**: **Revisión de 16 enlaces y tareas del 05–06/12/2026** (Introspección Core + Deep Research NLM, Portal Kiro `ejemplo_comparativa_requisitos/`, Contestar a Jar, 6 vídeos del `06/12/2026` y 10 enlaces del `05/12/2026` analizados vía Chrome).
 - [x] **[07/11/2026]**: Recompilación con maquetado dinámico y ajuste de líneas del PDF de Alergología.
-- [ ] **[05/12/2026 16:32 - iPhone]**: https://amzn.eu/d/07UyjBhp
-
-- [ ] **[05/12/2026 16:32 - iPhone]**: https://youtube.com/watch?v=utxZm7NAk_c&is=Wo5GJ3Rg9c80nuv2
-
-- [ ] **[05/12/2026 16:32 - iPhone]**: https://youtube.com/watch?v=X4xhi_xVc7c&is=7yR1jUgiJHqG-IyZ
-
-- [ ] **[05/12/2026 16:32 - iPhone]**: https://youtube.com/watch?v=o4ME2uRqiow&is=Qn0roAbzn6ziH7Uf
-
-- [ ] **[05/12/2026 16:32 - iPhone]**: https://youtube.com/watch?v=1gbqgmxy-Qw&is=jrrWJNU7xYJW0EUd
-- [ ] **[05/12/2026 16:34 - iPhone]**: https://youtube.com/watch?v=UhrMA_mdLqE&is=7lMg6BsodZustxSN
-- [ ] **[05/12/2026 16:35 - iPhone]**: https://youtube.com/watch?v=azF5GEX_0-o&is=ytkU4d15B0AMpEnI
-- [ ] **[05/12/2026 16:36 - iPhone]**: https://youtube.com/watch?v=bX4Z8OhgwzA&is=05bv-PZEMy9_h5ra
-- [ ] **[05/12/2026 16:45 - iPhone]**: https://youtube.com/shorts/Y5g5jZA06FY?is=6MIxMGWPCCop5fyq
-- [ ] **[05/12/2026 16:49 - iPhone]**: https://youtube.com/watch?v=CKM_EnFdkjo&is=is8ZiQL-89omodSE
-- [ ] **[05/12/2026 16:50 - iPhone]**: https://youtube.com/watch?v=A9BC3ppCzXE&is=2E1f0K6N_AC0s6KZ
-- [ ] **[06/12/2026 10:37 - iPhone]**: Introspección de funciones
-
-- [ ] **[06/12/2026 10:37 - iPhone]**: Buscar mejoras con NLM
-- [ ] **[06/12/2026 11:41 - iPhone]**: https://youtube.com/shorts/qoWeVoj8sa0?is=_U2GPPFfN-5-5Bp9
-- [ ] **[06/12/2026 11:42 - iPhone]**: https://youtube.com/watch?v=CFl1iASOcpg&is=l82hrdopWS5BeHfE
-- [ ] **[06/12/2026 11:45 - iPhone]**: https://youtube.com/watch?v=cME6vNJ6hck&is=4hwEJMLLXPXG7aMt
-- [ ] **[06/12/2026 11:51 - iPhone]**: https://youtube.com/watch?v=2j28ulOXUPE&is=HHY4VZQIregOzidw
-- [ ] **[06/12/2026 13:10 - iPhone]**: https://www.youtube.com/watch?v=j4rVCsLpogc
-- [ ] **[06/12/2026 13:30 - iPhone]**: https://www.youtube.com/watch?v=0SAB678YP8s
-- [ ] **[06/12/2026 14:38 - iPhone]**: Meter en el portal de Quiro lo que le dimos al consultor
-- [ ] **[06/12/2026 14:38 - iPhone]**: Meter en el portal de quilo que le dimos al consultor de la comparativa de requisitos
-- [ ] **[06/12/2026 14:39 - iPhone]**: Contestar a Jar
 - [ ] **[06/12/2026 17:20 - iPhone]**: Tener una bolsa y todos los partes para bajar
+- [ ] **[07/12/2026 10:29 - iPhone]**: Lista de todos los efectos que tiene el teclado
+
+- [ ] **[07/12/2026 10:29 - iPhone]**: Gestión de las listas de asistencia de centro de mayores
+- [ ] **[07/12/2026 10:51 - iPhone]**: Web mayores ayudas con vídeos y locuciones
+- [ ] **[07/12/2026 10:51 - iPhone]**: O mayores las ayudas de vídeos son con LNLM
