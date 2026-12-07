@@ -23,39 +23,37 @@ FAVORITAS = [
     "CANCION_38_YOULL_BE_IN_MY_HEART.html",
 ]
 
-FX_HTML_BLOCK = """            <!-- LÍNEA 3: REVERB (SOLO 100 Y 127) -->
-            <div class="hud-fx-row-group" style="display:flex; flex-direction:column; align-items:center; gap:4px; width:100%;">
-                <div style="display:flex; align-items:center; gap:6px; justify-content:center; width:100%; flex-wrap:wrap;">
-                    <span style="color:#a78bfa; font-weight:800; font-size:0.74rem; min-width:64px; text-align:right;">REVERB:</span>
-                    <button class="hud-reverb-btn active-reverb" data-reverb="100" onclick="cambiarReverb(100, this)" style="background:linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%); color:#ffffff; border:1px solid #a78bfa; padding:4px 10px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;" title="Reverb catedral intenso (CC91 = 100)">⛪ Rev 100</button>
-                    <button class="hud-reverb-btn" data-reverb="127" onclick="cambiarReverb(127, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:4px 10px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;" title="Reverb máximo envolvente (CC91 = 127)">🌌 Rev 127</button>
+FX_HTML_BLOCK = """            <!-- LÍNEA 3 (2 COLUMNAS COMPACTAS): REVERB, CHORUS, TONO, COLA, VIBRATO + RESET -->
+            <div class="hud-fx-row-group" style="display:grid; grid-template-columns:repeat(2, minmax(0, auto)); gap:4px 16px; justify-content:center; align-items:center; width:100%;">
+                <div style="display:flex; align-items:center; gap:5px; justify-content:flex-start; flex-wrap:wrap;">
+                    <span style="color:#a78bfa; font-weight:800; font-size:0.72rem; min-width:54px;">REVERB:</span>
+                    <button class="hud-reverb-btn active-reverb" data-reverb="100" onclick="cambiarReverb(100, this)" style="background:linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%); color:#ffffff; border:1px solid #a78bfa; padding:3px 9px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;" title="Reverb catedral intenso (CC91 = 100)">⛪ 100</button>
+                    <button class="hud-reverb-btn" data-reverb="127" onclick="cambiarReverb(127, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:3px 9px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;" title="Reverb máximo envolvente (CC91 = 127)">🌌 127</button>
                 </div>
-                <!-- LÍNEA 4: CHORUS (CC93) -->
-                <div style="display:flex; align-items:center; gap:6px; justify-content:center; width:100%; flex-wrap:wrap;">
-                    <span style="color:#34d399; font-weight:800; font-size:0.74rem; min-width:64px; text-align:right;">CHORUS:</span>
-                    <button class="hud-fx-btn active-fx" data-fx="chorus" data-val="0" onclick="aplicarEfectoMidi('chorus', 0x5D, 0, this)" style="background:#059669; color:#fff; border:1px solid #34d399; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Off</button>
-                    <button class="hud-fx-btn" data-fx="chorus" data-val="35" onclick="aplicarEfectoMidi('chorus', 0x5D, 35, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Suave 35</button>
-                    <button class="hud-fx-btn" data-fx="chorus" data-val="80" onclick="aplicarEfectoMidi('chorus', 0x5D, 80, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Rico 80</button>
+                <div style="display:flex; align-items:center; gap:5px; justify-content:flex-start; flex-wrap:wrap;">
+                    <span style="color:#38bdf8; font-weight:800; font-size:0.72rem; min-width:56px;">COLA:</span>
+                    <button class="hud-fx-btn active-fx" data-fx="cola" data-val="64" onclick="aplicarEfectoMidi('cola', 0x48, 64, this)" style="background:#0284c7; color:#fff; border:1px solid #38bdf8; padding:3px 9px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Normal</button>
+                    <button class="hud-fx-btn" data-fx="cola" data-val="85" onclick="aplicarEfectoMidi('cola', 0x48, 85, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:3px 9px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Larga 85</button>
                 </div>
-                <!-- LÍNEA 5: TONO / BRILLO (CC74) -->
-                <div style="display:flex; align-items:center; gap:6px; justify-content:center; width:100%; flex-wrap:wrap;">
-                    <span style="color:#fbbf24; font-weight:800; font-size:0.74rem; min-width:64px; text-align:right;">TONO:</span>
-                    <button class="hud-fx-btn" data-fx="tono" data-val="48" onclick="aplicarEfectoMidi('tono', 0x4A, 48, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Cálido 48</button>
-                    <button class="hud-fx-btn active-fx" data-fx="tono" data-val="64" onclick="aplicarEfectoMidi('tono', 0x4A, 64, this)" style="background:#d97706; color:#fff; border:1px solid #fbbf24; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Normal 64</button>
-                    <button class="hud-fx-btn" data-fx="tono" data-val="88" onclick="aplicarEfectoMidi('tono', 0x4A, 88, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Brillo 88</button>
+                <div style="display:flex; align-items:center; gap:5px; justify-content:flex-start; flex-wrap:wrap;">
+                    <span style="color:#34d399; font-weight:800; font-size:0.72rem; min-width:54px;">CHORUS:</span>
+                    <button class="hud-fx-btn active-fx" data-fx="chorus" data-val="0" onclick="aplicarEfectoMidi('chorus', 0x5D, 0, this)" style="background:#059669; color:#fff; border:1px solid #34d399; padding:3px 8px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Off</button>
+                    <button class="hud-fx-btn" data-fx="chorus" data-val="35" onclick="aplicarEfectoMidi('chorus', 0x5D, 35, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:3px 8px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">35</button>
+                    <button class="hud-fx-btn" data-fx="chorus" data-val="80" onclick="aplicarEfectoMidi('chorus', 0x5D, 80, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:3px 8px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">80</button>
                 </div>
-                <!-- LÍNEA 6: COLA / RELEASE (CC72) -->
-                <div style="display:flex; align-items:center; gap:6px; justify-content:center; width:100%; flex-wrap:wrap;">
-                    <span style="color:#38bdf8; font-weight:800; font-size:0.74rem; min-width:64px; text-align:right;">COLA:</span>
-                    <button class="hud-fx-btn active-fx" data-fx="cola" data-val="64" onclick="aplicarEfectoMidi('cola', 0x48, 64, this)" style="background:#0284c7; color:#fff; border:1px solid #38bdf8; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Normal</button>
-                    <button class="hud-fx-btn" data-fx="cola" data-val="85" onclick="aplicarEfectoMidi('cola', 0x48, 85, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Larga 85</button>
+                <div style="display:flex; align-items:center; gap:5px; justify-content:flex-start; flex-wrap:wrap;">
+                    <span style="color:#f472b6; font-weight:800; font-size:0.72rem; min-width:56px;">VIBRATO:</span>
+                    <button class="hud-fx-btn active-fx" data-fx="vib" data-val="0" onclick="aplicarEfectoMidi('vib', 0x01, 0, this)" style="background:#db2777; color:#fff; border:1px solid #f472b6; padding:3px 9px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Off</button>
+                    <button class="hud-fx-btn" data-fx="vib" data-val="32" onclick="aplicarEfectoMidi('vib', 0x01, 32, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:3px 9px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Suave 32</button>
                 </div>
-                <!-- LÍNEA 7: VIBRATO (CC01) + RESET -->
-                <div style="display:flex; align-items:center; gap:6px; justify-content:center; width:100%; flex-wrap:wrap;">
-                    <span style="color:#f472b6; font-weight:800; font-size:0.74rem; min-width:64px; text-align:right;">VIBRATO:</span>
-                    <button class="hud-fx-btn active-fx" data-fx="vib" data-val="0" onclick="aplicarEfectoMidi('vib', 0x01, 0, this)" style="background:#db2777; color:#fff; border:1px solid #f472b6; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Off</button>
-                    <button class="hud-fx-btn" data-fx="vib" data-val="32" onclick="aplicarEfectoMidi('vib', 0x01, 32, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">Suave 32</button>
-                    <button onclick="resetEfectosMidi(this)" style="background:#334155; color:#f8fafc; border:1px solid #64748b; padding:4px 9px; min-height:28px; border-radius:6px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation; pointer-events:auto; margin-left:6px;" title="Restaurar todos los efectos">🔄 Reset FX</button>
+                <div style="display:flex; align-items:center; gap:5px; justify-content:flex-start; flex-wrap:wrap;">
+                    <span style="color:#fbbf24; font-weight:800; font-size:0.72rem; min-width:54px;">TONO:</span>
+                    <button class="hud-fx-btn" data-fx="tono" data-val="48" onclick="aplicarEfectoMidi('tono', 0x4A, 48, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:3px 8px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">48</button>
+                    <button class="hud-fx-btn active-fx" data-fx="tono" data-val="64" onclick="aplicarEfectoMidi('tono', 0x4A, 64, this)" style="background:#d97706; color:#fff; border:1px solid #fbbf24; padding:3px 8px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">64</button>
+                    <button class="hud-fx-btn" data-fx="tono" data-val="88" onclick="aplicarEfectoMidi('tono', 0x4A, 88, this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:3px 8px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;">88</button>
+                </div>
+                <div style="display:flex; align-items:center; gap:5px; justify-content:flex-start;">
+                    <button onclick="resetEfectosMidi(this)" style="background:#334155; color:#f8fafc; border:1px solid #64748b; padding:3px 12px; min-height:26px; border-radius:6px; font-weight:800; font-size:0.72rem; cursor:pointer; touch-action:manipulation; pointer-events:auto;" title="Restaurar todos los efectos">🔄 Reset FX</button>
                 </div>
             </div>"""
 
@@ -120,13 +118,19 @@ def actualizar_cancion(fname):
         r"<!-- LÍNEA 3: 5 GRADOS DE REVERB EN DIRECTO \(CC91\) -->.*?</div>",
         re.DOTALL
     )
+    pat_fx_2col = re.compile(
+        r"<!-- LÍNEA 3 \(2 COLUMNAS COMPACTAS\): REVERB.*?</div>\s*(?=</div>\s*<!-- CONTENEDOR)",
+        re.DOTALL
+    )
     pat_fx_existing = re.compile(
-        r"<!-- LÍNEA 3: REVERB \(SOLO 100 Y 127\) -->.*?</div>\s*</div>",
+        r"<!-- LÍNEA 3: REVERB \(SOLO 100 Y 127\) -->.*?</div>\s*(?=</div>\s*<!-- CONTENEDOR)",
         re.DOTALL
     )
 
-    if pat_fx_existing.search(txt):
-        txt = pat_fx_existing.sub(FX_HTML_BLOCK, txt, count=1)
+    if pat_fx_2col.search(txt):
+        txt = pat_fx_2col.sub(FX_HTML_BLOCK + "\n", txt, count=1)
+    elif pat_fx_existing.search(txt):
+        txt = pat_fx_existing.sub(FX_HTML_BLOCK + "\n", txt, count=1)
     elif pat_c34.search(txt):
         txt = pat_c34.sub(FX_HTML_BLOCK + "\n", txt, count=1)
     elif pat_reverb.search(txt):
@@ -135,10 +139,10 @@ def actualizar_cancion(fname):
         print(f"[WARN] No se encontró bloque Reverb HTML en {fname}")
         return False
 
-    # 2. Ajustar padding-top del scroll container para que las 5 líneas de efectos no tapen la partitura
+    # 2. Ajustar padding-top del scroll container para las 2 columnas compactas (3 filas de FX)
     txt = re.sub(
         r"padding-top:max\(\d+px, calc\(env\(safe-area-inset-top\) \+ \d+px\)\)",
-        "padding-top:max(295px, calc(env(safe-area-inset-top) + 285px))",
+        "padding-top:max(225px, calc(env(safe-area-inset-top) + 215px))",
         txt
     )
 
