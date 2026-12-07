@@ -16,7 +16,7 @@
 ---
 
 ## 🌐 3. WEB DEL CENTRO DE MAYORES (FRONTEND & BACKEND)
-- [ ] **[#04]** **Depuración Backend e Integración Real Frontend ↔ Backend**: Terminar la depuración de la parte de Backend de la Web para Mayores (`GRUPO DE TRABAJO. WEB DEL CENTRO DE MAYORES`) y ejecutar pruebas de integración reales entre Frontend y Backend.
+- [ ] **[#04]** **Navidad — Depuración Backend + Análisis Funcional Detallado**: Depurar `GESTOR_CONTENIDOS_BACKEND.html` en vacaciones de Navidad, integrar pruebas reales Frontend ↔ Backend y generar el Análisis Funcional Detallado (pantalla a pantalla y campo a campo) + actualizar casillas NLM en los formularios de `PROYECTOS PARA EL CENTRO DE MAYORES/WEB PUBLICA CENTRO DE MAYORES/`.
 
 ---
 
@@ -54,9 +54,10 @@
 - [x] **[07/11/2026]**: Conexión y sincronización automática del Atajo de Siri del iPhone con el Mac vía iCloud (`BUZON_IDEAS.txt`).
 - [x] **[06/12/2026]**: **Revisión de 16 enlaces y tareas del 05–06/12/2026** (Introspección Core + Deep Research NLM, Portal Kiro `ejemplo_comparativa_requisitos/`, Contestar a Jar, 6 vídeos del `06/12/2026` y 10 enlaces del `05/12/2026` analizados vía Chrome).
 - [x] **[07/11/2026]**: Recompilación con maquetado dinámico y ajuste de líneas del PDF de Alergología.
-- [ ] **[06/12/2026 17:20 - iPhone]**: Tener una bolsa y todos los partes para bajar
 - [ ] **[07/12/2026 10:29 - iPhone]**: Lista de todos los efectos que tiene el teclado
+- [x] **[07/12/2026]**: **Gestión de las listas de asistencia de centro de mayores** + **Web mayores ayudas con vídeos y locuciones con NotebookLM**: Creada carpeta `CURSO-IA/PROYECTOS PARA EL CENTRO DE MAYORES/` con PDFs de especificación, informe legal/ICM y formularios reunidos (`[#04]` queda para Navidad: depurar Backend + Análisis Funcional Detallado).
+- [ ] **[07/12/2026 12:43 - iPhone]**: O mayores las ayudas de vídeos son con LNLM
 
-- [ ] **[07/12/2026 10:29 - iPhone]**: Gestión de las listas de asistencia de centro de mayores
-- [ ] **[07/12/2026 10:51 - iPhone]**: Web mayores ayudas con vídeos y locuciones
-- [ ] **[07/12/2026 10:51 - iPhone]**: O mayores las ayudas de vídeos son con LNLM
+- [ ] **[07/12/2026 12:43 - iPhone]**: https://youtube.com/shorts/Y4DmjbI30O8?is=xwFZEu07EAYBzFoi
+
+- [ ] **[07/12/2026 12:43 - iPhone]**: https://youtube.com/watch?v=-6x-sy6qsK0&is=tWYTdRqqSMb3-3my
