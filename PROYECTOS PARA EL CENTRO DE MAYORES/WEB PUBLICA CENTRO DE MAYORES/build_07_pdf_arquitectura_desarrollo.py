@@ -333,6 +333,15 @@ def build_pdf():
                 t_cell
             )
         ],
+        [
+            Paragraph("<b>D. Registro Exclusivo de Socios (Sin Auto-Registro)</b>", t_cell_b),
+            Paragraph(
+                "• <b>Prohibido el auto-registro abierto:</b> No existe formulario público de «Crear cuenta» en Internet; así se impide que entren personas ajenas al centro y se evita que los mayores se bloqueen creando contraseñas.<br/>"
+                "• <b>Alta presencial por Auxiliar de Secretaría:</b> El auxiliar comprueba presencialmente el <b>Carné de Socio / DNI</b> en el mostrador y da de alta al socio en la lista blanca autorizada.<br/>"
+                "• <b>Acceso fácil y seguro para el mayor:</b> Secretaría le entrega un acceso personal validado (<b>código QR / enlace personal</b> o <b>Nº de Socio + PIN</b> con bloqueo automático tras 3 intentos fallidos) y puede revocar el acceso en 1 clic si causa baja.",
+                t_cell
+            )
+        ],
     ]
     story.append(styled_table(sec_data, [120, 395.27], c_red))
 
