@@ -9,7 +9,7 @@ from reportlab.platypus import (
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-PDF_OUT = os.path.join(BASE_DIR, "ESPECIFICACION_REQUISITOS_WEB_CENTRO_MAYORES.pdf")
+PDF_OUT = os.path.join(BASE_DIR, "03_ESPECIFICACION_REQUISITOS_WEB_CENTRO_MAYORES.pdf")
 
 CONTENT_WIDTH = 515.27  # A4 (595.27 pt) - 2 * 40 pt margins
 
