@@ -1,0 +1,295 @@
+# -*- coding: utf-8 -*-
+import os
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.platypus import (
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
+    HRFlowable, KeepTogether, PageBreak
+)
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PDF_OUT = os.path.join(BASE_DIR, "INFORME_LEGAL_Y_PROCEDIMIENTO_ICM_WEB_MAYORES.pdf")
+
+CONTENT_WIDTH = 515.27  # A4 (595.27 pt) - 2 * 40 pt margins
+
+
+def build_pdf():
+    doc = SimpleDocTemplate(
+        PDF_OUT,
+        pagesize=A4,
+        rightMargin=40,
+        leftMargin=40,
+        topMargin=40,
+        bottomMargin=40,
+        title="Informe Legal y Procedimiento ICM: Web Pública del Centro de Mayores",
+        author="Curso de Inteligencia Artificial (+65)"
+    )
+
+    styles = getSampleStyleSheet()
+    c_navy = colors.HexColor('#0F172A')
+    c_red = colors.HexColor('#B91C1C')
+    c_blue = colors.HexColor('#1D4ED8')
+    c_emerald = colors.HexColor('#047857')
+    c_slate = colors.HexColor('#334155')
+    c_muted = colors.HexColor('#64748B')
+
+    title_style = ParagraphStyle(
+        'TitleMain', parent=styles['Title'], fontName='Helvetica-Bold',
+        fontSize=17.5, leading=21.5, textColor=c_navy, spaceAfter=5, alignment=0
+    )
+    subtitle_style = ParagraphStyle(
+        'SubMain', parent=styles['Normal'], fontName='Helvetica',
+        fontSize=9.8, leading=13.8, textColor=c_muted, spaceAfter=8
+    )
+    sec_title_style = ParagraphStyle(
+        'SecTitle', parent=styles['Heading1'], fontName='Helvetica-Bold',
+        fontSize=14, leading=17.5, textColor=c_navy, spaceAfter=2
+    )
+    sec_sub_style = ParagraphStyle(
+        'SecSub', parent=styles['Normal'], fontName='Helvetica',
+        fontSize=8.8, leading=12, textColor=c_slate, spaceAfter=0
+    )
+    h2_style = ParagraphStyle(
+        'H2Custom', parent=styles['Heading2'], fontName='Helvetica-Bold',
+        fontSize=11, leading=14.5, textColor=c_blue, spaceBefore=8, spaceAfter=3.5
+    )
+    body_style = ParagraphStyle(
+        'BodyCustom', parent=styles['Normal'], fontName='Helvetica',
+        fontSize=9.6, leading=13.2, textColor=c_slate, spaceAfter=5
+    )
+    bullet_style = ParagraphStyle(
+        'BulletCustom', parent=body_style, leftIndent=14, bulletIndent=4, spaceAfter=3.5
+    )
+    box_title_style = ParagraphStyle(
+        'BoxTitle', parent=styles['Normal'], fontName='Helvetica-Bold',
+        fontSize=10, leading=13.5, textColor=c_navy, spaceAfter=3
+    )
+    t_head = ParagraphStyle(
+        'TH', parent=styles['Normal'], fontName='Helvetica-Bold',
+        fontSize=8.8, leading=11.8, textColor=colors.white
+    )
+    t_cell = ParagraphStyle(
+        'TC', parent=styles['Normal'], fontName='Helvetica',
+        fontSize=8.7, leading=12.2, textColor=c_slate
+    )
+    t_cell_b = ParagraphStyle(
+        'TCB', parent=styles['Normal'], fontName='Helvetica-Bold',
+        fontSize=8.7, leading=12.2, textColor=c_navy
+    )
+
+    def make_section_banner(number_title, subtitle_text, bg_hex='#FEF2F2', border_hex='#B91C1C'):
+        content = [
+            Paragraph(number_title, sec_title_style),
+            Paragraph(subtitle_text, sec_sub_style),
+        ]
+        tbl = Table([[content]], colWidths=[CONTENT_WIDTH])
+        tbl.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(bg_hex)),
+            ('LINEBEFORE', (0, 0), (0, -1), 4.5, colors.HexColor(border_hex)),
+            ('BOX', (0, 0), (-1, -1), 0.6, colors.HexColor('#CBD5E1')),
+            ('TOPPADDING', (0, 0), (-1, -1), 9),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 9),
+            ('LEFTPADDING', (0, 0), (-1, -1), 12),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 12),
+        ]))
+        return tbl
+
+    def make_callout(title_text, body_html, bg_hex='#F8FAFC', border_hex='#2563EB'):
+        content = [
+            Paragraph(title_text, box_title_style),
+            Paragraph(body_html, body_style),
+        ]
+        tbl = Table([[content]], colWidths=[CONTENT_WIDTH])
+        tbl.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor(bg_hex)),
+            ('LINEBEFORE', (0, 0), (0, -1), 3.5, colors.HexColor(border_hex)),
+            ('BOX', (0, 0), (-1, -1), 0.5, colors.HexColor('#CBD5E1')),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ('LEFTPADDING', (0, 0), (-1, -1), 10),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+        ]))
+        return KeepTogether(tbl)
+
+    def styled_table(data, col_widths, header_color=c_navy):
+        tbl = Table(data, colWidths=col_widths)
+        tbl.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), header_color),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F8FAFC')]),
+            ('BOX', (0, 0), (-1, -1), 0.6, colors.HexColor('#94A3B8')),
+            ('INNERGRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#CBD5E1')),
+            ('TOPPADDING', (0, 0), (-1, -1), 5.5),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 5.5),
+            ('LEFTPADDING', (0, 0), (-1, -1), 7),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 7),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ]))
+        return tbl
+
+    story = []
+
+    # =========================================================================
+    # PORTADA / RESUMEN EJECUTIVO PARA LA COORDINADORA
+    # =========================================================================
+    story.append(Paragraph("Informe Legal, Entrega a ICM y Mantenimiento de la Web", title_style))
+    story.append(Paragraph(
+        "<b>Documento Ejecutivo para la Coordinadora del Centro de Mayores</b><br/>"
+        "Análisis de consecuencias legales de publicar una web institucional, procedimiento oficial de traslado "
+        "a <b>Informática de la Comunidad de Madrid (ICM / Madrid Digital)</b> y reparto del mantenimiento técnico.",
+        subtitle_style
+    ))
+    story.append(HRFlowable(width="100%", thickness=1.4, color=c_red, spaceBefore=0, spaceAfter=10))
+
+    story.append(make_callout(
+        "⚖️ Idea Clave para Dirección: Prototipo de Clase vs. Web Oficial en Producción",
+        "El trabajo realizado en el taller de IA genera un <b>prototipo funcional completo</b> (Frontend, Backend y Pantalla TV). "
+        "Sin embargo, una web pública oficial de un Centro de Mayores de la Comunidad de Madrid <b>no puede quedar alojada en servidores "
+        "personales ni gratuitos</b> (como GitHub Pages o cuentas privadas). Para pasar a uso real con socios, debe entregarse a "
+        "<b>Informática de la Comunidad de Madrid (ICM / Madrid Digital)</b> para que la auditen, la alojen en sus servidores oficiales "
+        "y asuman su mantenimiento técnico.",
+        bg_hex='#FEF2F2', border_hex='#B91C1C'
+    ))
+    story.append(Spacer(1, 10))
+
+    story.append(Paragraph("Resumen de los 3 Pilares de este Informe", h2_style))
+    story.append(Paragraph("1. <b>Consecuencias Legales y Riesgos:</b> Qué normativa aplica (LOPD/RGPD, Derecho a la Propia Imagen, Responsabilidad Civil, Alérgenos y Esquema Nacional de Seguridad) y cómo cumplirla sin riesgos.", bullet_style))
+    story.append(Paragraph("2. <b>Procedimiento de Entrega a ICM (Madrid Digital):</b> Pasos formales para entregar el proyecto a los técnicos de la Comunidad de Madrid y alojarlo en servidores oficiales.", bullet_style))
+    story.append(Paragraph("3. <b>Modelo de Mantenimiento Futuro:</b> Separación clara entre el mantenimiento técnico (ICM) y la actualización diaria de contenidos (Centro / Secretaría bajo supervisión).", bullet_style))
+
+    # =========================================================================
+    # SECCIÓN 1: CONSECUENCIAS LEGALES PARA LA COORDINADORA
+    # =========================================================================
+    story.append(PageBreak())
+    story.append(make_section_banner(
+        "1. Consecuencias Legales de Publicar una Web Pública",
+        "Aspectos jurídicos esenciales que debe conocer la Coordinadora antes de abrir la web al público.",
+        bg_hex='#FEF2F2', border_hex='#B91C1C'
+    ))
+    story.append(Spacer(1, 8))
+
+    leg_data = [
+        [Paragraph("Área Legal / Norma", t_head), Paragraph("Riesgo si no se cumple", t_head), Paragraph("Medida Obligatoria en el Centro", t_head)],
+        [
+            Paragraph("<b>1. Protección de Datos</b><br/>RGPD / LOPDGDD (AEPD)", t_cell_b),
+            Paragraph("Sanciones graves por exponer datos personales o de salud de personas mayores vulnerables.", t_cell),
+            Paragraph("• Prohibido publicar listas de inscritos a excursiones, teléfonos o listados de asistencia.<br/>• Cualquier formulario debe pasar por el Delegado de Protección de Datos (DPD) de la CM.", t_cell)
+        ],
+        [
+            Paragraph("<b>2. Derecho a la Propia Imagen</b><br/>LO 1/1982 y Art. 18.1 CE", t_cell_b),
+            Paragraph("Demandas por publicar fotografías de socios en talleres o viajes sin permiso expreso.", t_cell),
+            Paragraph("• Prohibido subir fotos de socios sin <b>autorización previa firmada por escrito</b>.<br/>• Usar imágenes genéricas o institucionales sin rostros identificables.", t_cell)
+        ],
+        [
+            Paragraph("<b>3. Responsabilidad Civil y Avisos</b><br/>Veracidad Informativa", t_cell_b),
+            Paragraph("Reclamaciones si un socio acude a un viaje o actividad con horario/precio desactualizado.", t_cell),
+            Paragraph("• Incluir pie legal (<i>disclaimer</i>) indicando que la información oficial vinculante es la confirmada presencialmente en Secretaría / tablón.", t_cell)
+        ],
+        [
+            Paragraph("<b>4. Seguridad Alimentaria</b><br/>Reglamento UE 1169/2011", t_cell_b),
+            Paragraph("Infracción sanitaria si se publica el menú de cafetería sin advertir sobre alérgenos.", t_cell),
+            Paragraph("• Indicar de forma visible los <b>14 alérgenos oficiales</b> o aviso expreso de consultar en barra antes de consumir.", t_cell)
+        ],
+        [
+            Paragraph("<b>5. Esquema Nacional de Seguridad y Accesibilidad</b><br/>ENS (RD 311/2022) y RD 1112/2018", t_cell_b),
+            Paragraph("Web institucional no autorizada en servidores externos o sin control de acceso al Backend.", t_cell),
+            Paragraph("• Alojamiento exclusivo en servidores de <b>ICM</b>, acceso al Backend con usuario autenticado (Cl@ve / Corporativo) y diseño accesible WCAG 2.1 AA.", t_cell)
+        ],
+    ]
+    story.append(styled_table(leg_data, [125, 160, 230.27], c_red))
+
+    # =========================================================================
+    # SECCIÓN 2: PROCEDIMIENTO DE ENTREGA A ICM (MADRID DIGITAL)
+    # =========================================================================
+    story.append(PageBreak())
+    story.append(make_section_banner(
+        "2. Procedimiento Oficial de Entrega a ICM (Madrid Digital)",
+        "Cómo trasladar el proyecto desde el aula hasta los servidores corporativos de Informática de la Comunidad de Madrid.",
+        bg_hex='#EFF6FF', border_hex='#1D4ED8'
+    ))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph(
+        "Para que la web pase de ser un prototipo educativo a un servicio oficial del centro, debe seguirse el circuito técnico "
+        "establecido con <b>Informática de la Comunidad de Madrid (ICM / Madrid Digital)</b>:",
+        body_style
+    ))
+
+    icm_data = [
+        [Paragraph("Paso", t_head), Paragraph("Responsable", t_head), Paragraph("Acción Concreta a Realizar", t_head)],
+        [
+            Paragraph("<b>Paso 1</b><br/>Validación Interna", t_cell_b),
+            Paragraph("Coordinadora del Centro", t_cell),
+            Paragraph("Revisar y aprobar la maqueta funcional (<code>WEB_PUBLICA_CENTRO_MAYORES.html</code>) y la especificación de requisitos junto al profesor.", t_cell)
+        ],
+        [
+            Paragraph("<b>Paso 2</b><br/>Solicitud Formal a ICM", t_cell_b),
+            Paragraph("Dirección del Centro", t_cell),
+            Paragraph("Abrir petición oficial a <b>ICM (Madrid Digital)</b> adjuntando el paquete del prototipo (HTML/JS/CSS), los PDFs de requisitos y este informe.", t_cell)
+        ],
+        [
+            Paragraph("<b>Paso 3</b><br/>Auditoría Técnica y ENS", t_cell_b),
+            Paragraph("Técnicos de ICM", t_cell),
+            Paragraph("ICM revisa el código, sustituye la memoria local de pruebas (<code>localStorage</code>) por base de datos corporativa, añade autenticación segura al Backend y valida accesibilidad y LOPD.", t_cell)
+        ],
+        [
+            Paragraph("<b>Paso 4</b><br/>Alojamiento y Puesta en Marcha", t_cell_b),
+            Paragraph("Técnicos de ICM", t_cell),
+            Paragraph("Despliegue en los servidores oficiales de la Comunidad de Madrid (entorno de pruebas ➔ producción) con dominio institucional y certificado SSL.", t_cell)
+        ],
+    ]
+    story.append(styled_table(icm_data, [75, 115, 325.27], c_blue))
+
+    # =========================================================================
+    # SECCIÓN 3: MANTENIMIENTO TÉCNICO Y DE CONTENIDOS
+    # =========================================================================
+    story.append(PageBreak())
+    story.append(make_section_banner(
+        "3. Modelo de Mantenimiento Futuro (Técnicos vs. Centro)",
+        "Quién se encarga de cada tarea una vez la web está publicada en los servidores de la Comunidad de Madrid.",
+        bg_hex='#ECFDF5', border_hex='#047857'
+    ))
+    story.append(Spacer(1, 8))
+
+    mant_data = [
+        [Paragraph("Tipo de Mantenimiento", t_head), Paragraph("Responsable", t_head), Paragraph("Tareas que Incluye", t_head)],
+        [
+            Paragraph("<b>Mantenimiento Técnico y Seguridad</b>", t_cell_b),
+            Paragraph("<b>ICM (Madrid Digital)</b><br/>Técnicos informáticos CM", t_cell),
+            Paragraph(
+                "• Operación de servidores 24/7 y monitorización.<br/>"
+                "• Copias de seguridad automáticas (backups) y recuperación ante fallos.<br/>"
+                "• Actualizaciones de seguridad, certificados SSL y cumplimiento ENS.<br/>"
+                "• Gestión de altas/bajas de usuarios autorizados en el Backend.",
+                t_cell
+            )
+        ],
+        [
+            Paragraph("<b>Mantenimiento de Contenidos</b>", t_cell_b),
+            Paragraph("<b>Centro de Mayores</b><br/>(Coordinadora / Secretaría)", t_cell),
+            Paragraph(
+                "• Publicar y actualizar excursiones, talleres, menús de cafetería y avisos.<br/>"
+                "• Subir locuciones y vídeos de ayuda (NotebookLM) revisados.<br/>"
+                "• Aprobar borradores antes de su publicación visible al socio.<br/>"
+                "• Verificar que no hay fotos sin permiso ni datos personales expuestos.",
+                t_cell
+            )
+        ],
+    ]
+    story.append(styled_table(mant_data, [120, 130, 265.27], c_emerald))
+    story.append(Spacer(1, 10))
+
+    story.append(make_callout(
+        "🛡️ Regla de Oro para Participación de los Alumnos en el Futuro",
+        "Los alumnos del curso pueden colaborar redactando borradores o preparando propuestas en el entorno de prácticas, "
+        "pero <b>nunca deben tener acceso directo de administrador al servidor oficial de ICM sin supervisión</b>. Toda "
+        "publicación definitiva en la web oficial del centro debe ser aprobada previamente por la Coordinadora o Secretaría.",
+        bg_hex='#ECFDF5', border_hex='#059669'
+    ))
+
+    doc.build(story)
+    print(f"PDF generado correctamente: {PDF_OUT}")
+
+
+if __name__ == "__main__":
+    build_pdf()
