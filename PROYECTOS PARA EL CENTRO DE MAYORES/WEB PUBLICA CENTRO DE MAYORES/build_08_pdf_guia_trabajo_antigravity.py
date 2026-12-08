@@ -244,7 +244,7 @@ def build_pdf():
         "🚀 COPIAR ESTE PROMPT (PASO 7 — SUBIR TU HTML A GITHUB)",
         "Sube únicamente mi archivo HTML generado (<b>[nombre_modulo].html</b>) que está en mi carpeta <b>Web del Centro de Mayores</b> "
         "al repositorio privado de entregas en GitHub: <b>[URL DEL REPOSITORIO PRIVADO]</b>, guardándolo dentro de la carpeta "
-        "<b>entregas/[tu_nombre]/</b>.<br/><br/>"
+        "<b>entregas/constructor_[tu_numero]/</b> (por ejemplo, <i>constructor_1</i>, <i>constructor_2</i>, según el número asignado en clase).<br/><br/>"
         "Haz toda la conexión y subida por mí sin tocar ni borrar ningún archivo de otros compañeros.",
         bg_hex='#EFF6FF', border_hex='#1D4ED8', is_prompt=True
     ))
@@ -340,13 +340,13 @@ def build_pdf():
         bullet_style
     ))
     story.append(Paragraph(
-        "• <b>2. Abre un aviso nuevo:</b> Pulsa el botón verde <b>New discussion</b> y escribe en el título tu módulo junto con "
-        "<b>tu Nombre y Apellidos</b> (ej. <i>«Módulo Excursiones terminado — José García Pérez»</i>).",
+        "• <b>2. Abre un aviso nuevo:</b> Pulsa el botón verde <b>New discussion</b> y escribe en el título tu módulo, tu número de Constructor y "
+        "<b>tu Nombre y Apellidos</b> (ej. <i>«Módulo Excursiones terminado — Constructor 1 (José García Pérez)»</i>).",
         bullet_style
     ))
     story.append(Paragraph(
-        "• <b>3. Firma siempre con tu Nombre y Apellidos:</b> Tu usuario de GitHub puede ser un apodo que el profesor no reconozca "
-        "en el correo de aviso. Por eso, escribe siempre al final del mensaje tu <b>Nombre y Apellidos completos</b> y pulsa <b>Start discussion</b>.",
+        "• <b>3. Firma siempre con tu Nombre y Apellidos + Nº de Constructor:</b> En el correo que recibe el profesor aparece tu usuario personal de GitHub "
+        "(que puede ser un apodo) y no tu número de Constructor. Por eso, firma siempre al final del mensaje con tu <b>Nombre, Apellidos y Constructor Nº</b> y pulsa <b>Start discussion</b>.",
         bullet_style
     ))
     story.append(Spacer(1, 6))
