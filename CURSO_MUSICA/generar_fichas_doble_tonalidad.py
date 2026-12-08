@@ -305,6 +305,158 @@ I hear her voice in the mornin' hour she calls me
 <span class="chord">F</span>          <span class="chord">C</span>             <span class="chord">G</span>        <span class="chord">G7</span>
 The radio reminds me of my home far away""",
     },
+    {
+        "filename": "CANCION_43_MY_LOVE.html",
+        "num": "43",
+        "icon": "💛",
+        "title": "My Love",
+        "artist": "Paul McCartney & Wings",
+        "url": "https://www.cifraclub.com/paul-mccartney/my-love/",
+        "key_a_label": "🎵 Tono F (Original)",
+        "key_b_label": "🎹 Tono C (keyShape=3)",
+        "styles": [
+            ("041", "❤️ 041 Love Ballad", True),
+            ("023", "🌙 023 Slow Ballad", False),
+            ("051", "🎸 051 Slow Rock 2", False),
+        ],
+        "sounds": [
+            ("001", "🎹 001 Grand Piano", True),
+            ("061", "🎻 061 The Strings", False),
+            ("066", "🎻 066 Oct.Strings", False),
+            ("051", "🎸 051 Aco.Guitar", False),
+            ("029", "🎵 029 Harmonica", False),
+            ("101", "🎷 101 Tenor Sax", False),
+        ],
+        "score_a": """<span class="chord" style="color:#fbbf24;">[VERSO 1] (🎵 M.D.: La · Fa)</span>
+<span class="chord">Bb7M</span>
+And when I go away
+<span class="chord">Am7</span>
+I know my heart can stay with my love
+<span class="chord">D7(9)</span>   <span class="chord">D9/C</span>
+It's understood
+<span class="chord">Bb7M</span>   <span class="chord">F/A</span>   <span class="chord">Gm7</span>
+It's in the hands of my love
+<span class="chord">Am7</span>   <span class="chord">Bb7M</span>   <span class="chord">Bm7(b5)</span>
+And my love does it goooood
+<span class="chord">F</span>          <span class="chord">Gm7</span>   <span class="chord">F/A</span>      <span class="chord">Bb7M</span>  <span class="chord">F</span>
+Wo-wo-wo-wo, wo-wo-wo-wo, my love does it good
+
+<span class="chord" style="color:#fbbf24;">[VERSO 2] (🎵 M.D.: La · Fa)</span>
+<span class="chord">Bb7M</span>
+And when the cupboard's bare
+<span class="chord">Am7</span>
+I'll still find something there with my love
+<span class="chord">D7(9)</span>   <span class="chord">D9/C</span>
+It's understood
+<span class="chord">Bb7M</span>   <span class="chord">F/A</span>   <span class="chord">Gm7</span>
+It's everywhere with my love
+<span class="chord">Am7</span>   <span class="chord">Bb7M</span>   <span class="chord">Bm7(b5)</span>
+My love does it goooood
+<span class="chord">F</span>          <span class="chord">Gm7</span>   <span class="chord">F/A</span>      <span class="chord">Bb7M</span>  <span class="chord">F</span>
+Wo-wo-wo-wo, wo-wo-wo-wo, my love does it good
+
+<span class="chord" style="color:#fbbf24;">[ESTRIBILLO] (🎵 M.D.: Sol · La)</span>
+<span class="chord">Gm7</span>   <span class="chord">Gm7/F</span>   <span class="chord">C7/E</span>   <span class="chord">F</span>
+Oh wo! I love, oh wo! My love
+<span class="chord">A7(5+)</span>   <span class="chord">Bb7M</span>   <span class="chord">C7</span>   <span class="chord">F</span>
+Only my love holds the other key, to me
+<span class="chord">A7(5+)</span>   <span class="chord">Gm7</span>   <span class="chord">Gm7/F</span>   <span class="chord">C7/E</span>   <span class="chord">F</span>   <span class="chord">F5+</span>
+Oh wo! My love, oh wo! My love
+<span class="chord">Bb7M</span>   <span class="chord">C7</span>   <span class="chord">F</span>
+Only my love does it good to me""",
+        "score_b": """<span class="chord" style="color:#fbbf24;">[VERSO 1] (🎵 M.D.: Mi · Do)</span>
+<span class="chord">F7M</span>
+And when I go away
+<span class="chord">Em7</span>
+I know my heart can stay with my love
+<span class="chord">A7(9)</span>   <span class="chord">A9/G</span>
+It's understood
+<span class="chord">F7M</span>    <span class="chord">C/E</span>   <span class="chord">Dm7</span>
+It's in the hands of my love
+<span class="chord">Em7</span>   <span class="chord">F7M</span>    <span class="chord">F#m7(b5)</span>
+And my love does it goooood
+<span class="chord">C</span>          <span class="chord">Dm7</span>   <span class="chord">C/E</span>      <span class="chord">F7M</span>   <span class="chord">C</span>
+Wo-wo-wo-wo, wo-wo-wo-wo, my love does it good
+
+<span class="chord" style="color:#fbbf24;">[VERSO 2] (🎵 M.D.: Mi · Do)</span>
+<span class="chord">F7M</span>
+And when the cupboard's bare
+<span class="chord">Em7</span>
+I'll still find something there with my love
+<span class="chord">A7(9)</span>   <span class="chord">A9/G</span>
+It's understood
+<span class="chord">F7M</span>    <span class="chord">C/E</span>   <span class="chord">Dm7</span>
+It's everywhere with my love
+<span class="chord">Em7</span>   <span class="chord">F7M</span>    <span class="chord">F#m7(b5)</span>
+My love does it goooood
+<span class="chord">C</span>          <span class="chord">Dm7</span>   <span class="chord">C/E</span>      <span class="chord">F7M</span>   <span class="chord">C</span>
+Wo-wo-wo-wo, wo-wo-wo-wo, my love does it good
+
+<span class="chord" style="color:#fbbf24;">[ESTRIBILLO] (🎵 M.D.: Re · Mi)</span>
+<span class="chord">Dm7</span>   <span class="chord">Dm7/C</span>   <span class="chord">G7/B</span>   <span class="chord">C</span>
+Oh wo! I love, oh wo! My love
+<span class="chord">E7(5+)</span>   <span class="chord">F7M</span>    <span class="chord">G7</span>   <span class="chord">C</span>
+Only my love holds the other key, to me
+<span class="chord">E7(5+)</span>   <span class="chord">Dm7</span>   <span class="chord">Dm7/C</span>   <span class="chord">G7/B</span>   <span class="chord">C</span>   <span class="chord">C5+</span>
+Oh wo! My love, oh wo! My love
+<span class="chord">F7M</span>    <span class="chord">G7</span>   <span class="chord">C</span>
+Only my love does it good to me""",
+    },
+    {
+        "filename": "CANCION_44_ALONE_AGAIN.html",
+        "num": "44",
+        "icon": "🎹",
+        "title": "Alone Again (Naturally)",
+        "artist": "Gilbert O'Sullivan",
+        "url": "https://www.cifraclub.com/gilbert/alone-again/",
+        "key_a_label": "🎵 Tono D (Solo)",
+        "key_b_label": "",
+        "styles": [
+            ("042", "🎸 042 NaturalBeat", True),
+            ("041", "❤️ 041 Love Ballad", False),
+            ("012", "🎵 012 LightRock 1", False),
+        ],
+        "sounds": [
+            ("001", "🎹 001 Grand Piano", True),
+            ("061", "🎻 061 The Strings", False),
+            ("066", "🎻 066 Oct.Strings", False),
+            ("051", "🎸 051 Aco.Guitar", False),
+            ("029", "🎵 029 Harmonica", False),
+            ("048", "🎻 048 Solo Violin", False),
+        ],
+        "score_a": """<span class="chord" style="color:#fbbf24;">[VERSO 1] (🎵 M.D.: Fa# · Sol)</span>
+<span class="chord">D7M</span>                  <span class="chord">D6</span>
+In a little while from now
+<span class="chord">F#m</span>                      <span class="chord">F#7(11)</span>
+If I'm not feeling any less sour
+<span class="chord">Am</span>                      <span class="chord">Am7</span>
+I promise myself to treat myself
+<span class="chord">F#m7(b5)</span>               <span class="chord">B7(b9)</span>
+And visit a nearby tower
+<span class="chord">Em</span>                <span class="chord">Em7(b5)</span>
+And climbing to the top, will throw myself off
+<span class="chord">A7</span>                           <span class="chord">D</span>
+In an effort to make it clear to whoever what it's like when you're shattered
+<span class="chord">Em</span>                  <span class="chord">A7</span>              <span class="chord">D</span>
+Left standing in the lurch at a church · Alone again, naturally
+
+<span class="chord" style="color:#fbbf24;">[PUENTE] (🎵 M.D.: La · Fa#)</span>
+<span class="chord">D</span>               <span class="chord">F#m</span>
+To think that only yesterday
+<span class="chord">Am</span>                   <span class="chord">B7sus4</span>  <span class="chord">B7</span>
+I was cheerful, bright and gay
+<span class="chord">Em</span>                      <span class="chord">Gm</span>
+Looking forward to, but who wouldn't do
+<span class="chord">D</span>      <span class="chord">D+</span>    <span class="chord">D6</span>       <span class="chord">C#7</span>
+The role I was about to play
+<span class="chord">F#m7</span>                 <span class="chord">Am</span>       <span class="chord">B7</span>
+But as if to knock me down, reality came around
+<span class="chord">D</span>           <span class="chord">D7M</span>       <span class="chord">F#m7</span>       <span class="chord">B7</span>
+And without so much as a mere touch, cut me into little pieces
+<span class="chord">Em</span>         <span class="chord">A7</span>     <span class="chord">D</span>
+Leaving me to doubt · Alone again, naturally""",
+        "score_b": "",
+    },
 ]
 
 COMMON_KBD_MAP = {
@@ -354,6 +506,15 @@ def render_song(s):
     kbd_json = json.dumps(COMMON_KBD_MAP, ensure_ascii=False)
     style_json = json.dumps(COMMON_STYLE_MAP, ensure_ascii=False)
 
+    has_key_b = bool(s.get("key_b_label"))
+    key_btns_portada = f'<button class="key-btn active-key" data-key="a" onclick="cambiarTonalidad(\'a\', this)">{s["key_a_label"]}</button>'
+    if has_key_b:
+        key_btns_portada += f'\n            <button class="key-btn" data-key="b" onclick="cambiarTonalidad(\'b\', this)">{s["key_b_label"]}</button>'
+
+    key_btns_hud = f'<button class="key-btn active-key" data-key="a" onclick="cambiarTonalidad(\'a\', this)" style="padding:5px 10px; min-height:32px; font-size:0.76rem; border-radius:7px;">{s["key_a_label"]}</button>'
+    if has_key_b:
+        key_btns_hud += f'\n            <button class="key-btn" data-key="b" onclick="cambiarTonalidad(\'b\', this)" style="padding:5px 10px; min-height:32px; font-size:0.76rem; border-radius:7px;">{s["key_b_label"]}</button>'
+
     html = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -391,8 +552,7 @@ def render_song(s):
 
     <div class="section-box" style="border-color:#38bdf8;">
         <div class="key-switch-row">
-            <button class="key-btn active-key" data-key="a" onclick="cambiarTonalidad('a', this)">{s['key_a_label']}</button>
-            <button class="key-btn" data-key="b" onclick="cambiarTonalidad('b', this)">{s['key_b_label']}</button>
+            {key_btns_portada}
         </div>
         <button class="btn-open-score" onclick="abrirPartituraPantallaCompleta(this)">
             🎵 1. Partitura Cifra Club a Pantalla Completa (Atril Korg EK-50) ➔
@@ -410,8 +570,7 @@ def render_song(s):
         <!-- LÍNEA 1: ESTILOS + BOTONES DE TONALIDAD + RESET KORG -->
         <div style="display:flex; align-items:center; gap:5px; justify-content:center; width:100%; flex-wrap:wrap;">
 {style_btns}
-            <button class="key-btn active-key" data-key="a" onclick="cambiarTonalidad('a', this)" style="padding:5px 10px; min-height:32px; font-size:0.76rem; border-radius:7px;">{s['key_a_label']}</button>
-            <button class="key-btn" data-key="b" onclick="cambiarTonalidad('b', this)" style="padding:5px 10px; min-height:32px; font-size:0.76rem; border-radius:7px;">{s['key_b_label']}</button>
+            {key_btns_hud}
             <button onclick="desbloquearKorgEK50(this)" style="background:#7c2d12; color:#fed7aa; border:1px solid #f97316; padding:5px 9px; min-height:32px; border-radius:7px; font-weight:800; font-size:0.75rem; cursor:pointer;">⚡ Reset Korg</button>
         </div>
 
