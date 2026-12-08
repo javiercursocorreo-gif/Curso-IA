@@ -206,10 +206,22 @@ def build_pdf():
 
     story.append(Paragraph("B. Publicar en Classroom (Tema «Proyectos» + Mapa Único)", h2_style))
     story.append(Paragraph(
-        "• <b>1. Tú creas el Tema en Classroom (1 sola vez):</b> Crea el tema <b>Proyectos</b> en Google Classroom y publica en él "
-        "el enlace al <b>Mapa Único de Proyectos</b> (<code>MAPA_PROYECTOS_IA.html</code> en GitHub Pages) una sola vez (o mediante el CSV automático). "
-        "No tendrás que volver a tocar Classroom nunca más.",
+        "• Crea un tema nuevo llamado <b>Proyectos</b> en Classroom y publica 1 sola vez el enlace al <b>Mapa Único de Proyectos</b> "
+        "(<code>MAPA_PROYECTOS_IA.html</code>).",
         bullet_style
+    ))
+    story.append(Spacer(1, 8))
+
+    story.append(make_callout(
+        "📌 Checklist Pendiente del Profesor (En Orden Exacto — De Principio a Fin)",
+        "<b>[ ] 1.</b> Crear el repositorio <b>Privado</b> en GitHub para entregas (ej. <code>web-mayores-entregas</code>).<br/>"
+        "<b>[ ] 2.</b> Activar <b>Discussions</b> en el repositorio (<i>Settings ➔ Features ➔ marcar Discussions</i>).<br/>"
+        "<b>[ ] 3.</b> Activar tus avisos por correo (arriba a la derecha: <b>Watch ➔ All Activity</b>).<br/>"
+        "<b>[ ] 4.</b> Invitar a los alumnos constructores en <b>Settings ➔ Collaborators</b> (permiso <i>Write</i>) y asignarles su número fijo (<code>constructor_1</code>, <code>constructor_2</code>...).<br/>"
+        "<b>[ ] 5.</b> Comprobar en clase que cada constructor pulsa <b>«Accept invitation»</b> en su correo (caduca a los 7 días).<br/>"
+        "<b>[ ] 6.</b> Pasar la URL real del repositorio privado a Antigravity para rellenar <code>[URL DEL REPOSITORIO PRIVADO]</code> en la <i>Guía 08</i>.<br/>"
+        "<b>[ ] 7.</b> Crear el tema <b>Proyectos</b> en Google Classroom y publicar el enlace del <b>Mapa Único de Proyectos</b> (<code>MAPA_PROYECTOS_IA.html</code>).",
+        bg_hex='#FFFBEB', border_hex='#B45309'
     ))
     story.append(Paragraph(
         "• <b>2. Cómo subir los formularios rellenos al Mapa tras cada clase:</b> Al terminar de rellenar en clase el cuestionario "
