@@ -507,9 +507,9 @@ def render_song(s):
     style_json = json.dumps(COMMON_STYLE_MAP, ensure_ascii=False)
 
     has_key_b = bool(s.get("key_b_label"))
-    key_btns_portada = f'<button class="key-btn active-key" data-key="a" onclick="cambiarTonalidad(\'a\', this)">{s["key_a_label"]}</button>'
+    key_btns_portada = f'<button class="key-btn active-key" data-key="a" onclick="abrirPartituraEnTono(\'a\', this)" style="flex:1; min-width:220px; padding:16px 20px; font-size:1.05rem;">{s["key_a_label"]} · Abrir Atril ➔</button>'
     if has_key_b:
-        key_btns_portada += f'\n            <button class="key-btn" data-key="b" onclick="cambiarTonalidad(\'b\', this)">{s["key_b_label"]}</button>'
+        key_btns_portada += f'\n            <button class="key-btn" data-key="b" onclick="abrirPartituraEnTono(\'b\', this)" style="flex:1; min-width:220px; padding:16px 20px; font-size:1.05rem;">{s["key_b_label"]} · Abrir Atril ➔</button>'
 
     key_btns_hud = f'<button class="key-btn active-key" data-key="a" onclick="cambiarTonalidad(\'a\', this)" style="padding:5px 10px; min-height:32px; font-size:0.76rem; border-radius:7px;">{s["key_a_label"]}</button>'
     if has_key_b:
@@ -551,13 +551,10 @@ def render_song(s):
     </div>
 
     <div class="section-box" style="border-color:#38bdf8;">
-        <div class="key-switch-row">
+        <div class="key-switch-row" style="margin-bottom:0;">
             {key_btns_portada}
         </div>
-        <button class="btn-open-score" onclick="abrirPartituraPantallaCompleta(this)">
-            🎵 1. Partitura Cifra Club a Pantalla Completa (Atril Korg EK-50) ➔
-        </button>
-        <div id="midi-status" style="font-size:0.84rem; color:#94a3b8; margin-top:10px; text-align:center;">Pulsa «1. Partitura Cifra Club» para conectar el Korg EK-50.</div>
+        <div id="midi-status" style="font-size:0.84rem; color:#94a3b8; margin-top:12px; text-align:center;">Pulsa una tonalidad para abrir la partitura a pantalla completa y conectar el Korg EK-50.</div>
         <div id="log-midi" style="font-size:0.8rem; color:#64748b; margin-top:4px; text-align:center;"></div>
     </div>
 </div>
@@ -724,6 +721,10 @@ def render_song(s):
         if (btn) dispararDestelloBoton(btn);
         for (let ch = 0; ch < 16; ch++) {{ enviarMidiGlobal([0xB0 | ch, 120, 0]); enviarMidiGlobal([0xB0 | ch, 123, 0]); enviarMidiGlobal([0xB0 | ch, 121, 0]); enviarMidiGlobal([0xB0 | ch, 7, 127]); enviarMidiGlobal([0xB0 | ch, 11, 127]); }}
         await new Promise(r => setTimeout(r, 60)); await cargarKeyboardSet('{default_sound}');
+    }}
+    function abrirPartituraEnTono(key, btn = null) {{
+        cambiarTonalidad(key, btn);
+        abrirPartituraPantallaCompleta(btn);
     }}
     function abrirPartituraPantallaCompleta(btn = null) {{
         if (btn) dispararDestelloBoton(btn); habilitarNoSleep();
