@@ -1,27 +1,10 @@
 #!/usr/bin/env python3
 """Aplica los efectos MIDI combinables (cada tipo en una línea) y solo Reverb 100/127 a las 15 canciones favoritas."""
+import glob
 import os
 import re
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-FAVORITAS = [
-    "CANCION_01_TO_ALL_THE_GIRLS.html",
-    "CANCION_02_HALLELUJAH.html",
-    "CANCION_04_CUANDO_CALIENTA_EL_SOL.html",
-    "CANCION_05_CON_TE_PARTIRO.html",
-    "CANCION_09_AMOR_AMOR_AMOR.html",
-    "CANCION_16_MY_HEART_WILL_GO_ON.html",
-    "CANCION_19_PERFIDIA.html",
-    "CANCION_21_AMAPOLA.html",
-    "CANCION_25_CANT_HELP_FALLING_IN_LOVE.html",
-    "CANCION_26_UNCHAINED_MELODY.html",
-    "CANCION_29_BORN_FREE.html",
-    "CANCION_34_WHAT_A_WONDERFUL_WORLD.html",
-    "CANCION_36_O_SOLE_MIO.html",
-    "CANCION_37_PARLAMI_DAMORE_MARIU.html",
-    "CANCION_38_YOULL_BE_IN_MY_HEART.html",
-]
 
 FX_HTML_BLOCK = """            <!-- LÍNEA 3 (2 COLUMNAS COMPACTAS): REVERB, CHORUS, TONO, COLA, VIBRATO + RESET -->
             <div class="hud-fx-row-group" style="display:grid; grid-template-columns:repeat(2, minmax(0, auto)); gap:4px 16px; justify-content:center; align-items:center; width:100%;">
@@ -166,12 +149,20 @@ def actualizar_cancion(fname):
 
 
 def main():
+    files = sorted(glob.glob(os.path.join(BASE_DIR, "CANCION_*.html")))
     ok = 0
-    for fn in FAVORITAS:
+    total = 0
+    for path in files:
+        fn = os.path.basename(path)
+        with open(path, "r", encoding="utf-8") as f:
+            txt = f.read()
+        if "hud-reverb-btn" not in txt and "hud-fx-row-group" not in txt:
+            continue
+        total += 1
         if actualizar_cancion(fn):
             ok += 1
             print(f"[OK] {fn}")
-    print(f"Total favoritas actualizadas: {ok}/{len(FAVORITAS)}")
+    print(f"Total canciones con HUD actualizadas: {ok}/{total}")
 
 
 if __name__ == "__main__":

@@ -65,7 +65,7 @@ REPLACEMENTS = {
         ('<span class="chord" style="color:#fb7185;">[ESTROFA 1 - EN LA MENOR (Am)]</span>',
          '<span class="chord" style="color:#fb7185;">[ESTROFA 1 - EN LA MENOR (Am)] (🎵 M.D.: Mi · La)</span>'),
         ('<span class="chord" style="color:#fbbf24;">[ESTRIBILLO - MODULACIÓN A DO MAYOR (C)]</span>',
-         '<span class="chord" style="color:#fbbf24;">[ESTRIBILLO - MODULACIÓN A DO MAYOR (C)] (🎵 M.D.: Sol · Do)</span>'),
+         '<span class="chord" style="color:#fbbf24;">[ESTRIBILLO - MODULACIÓN A DO MAYOR (C)] (🎵 M.D.: Mi · Sol)</span>'),
     ],
     "CANCION_25_CANT_HELP_FALLING_IN_LOVE.html": [
         ('<span class="chord">[PARTE 1]</span>',
