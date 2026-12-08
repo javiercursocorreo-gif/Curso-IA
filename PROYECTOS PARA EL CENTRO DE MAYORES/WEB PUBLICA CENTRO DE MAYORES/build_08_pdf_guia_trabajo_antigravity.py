@@ -31,7 +31,7 @@ def build_pdf():
     c_blue = colors.HexColor('#1D4ED8')
     c_emerald = colors.HexColor('#047857')
     c_amber = colors.HexColor('#B45309')
-    c_red = colors.HexColor('#B91C1C')
+    c_purple = colors.HexColor('#6D28D9')
     c_slate = colors.HexColor('#334155')
     c_muted = colors.HexColor('#64748B')
 
@@ -57,10 +57,10 @@ def build_pdf():
     )
     body_style = ParagraphStyle(
         'BodyCustom', parent=styles['Normal'], fontName='Helvetica',
-        fontSize=9.4, leading=13, textColor=c_slate, spaceAfter=4.5
+        fontSize=9.4, leading=13.2, textColor=c_slate, spaceAfter=4.5
     )
     bullet_style = ParagraphStyle(
-        'BulletCustom', parent=body_style, leftIndent=14, bulletIndent=4, spaceAfter=3.2
+        'BulletCustom', parent=body_style, leftIndent=14, bulletIndent=4, spaceAfter=4
     )
     box_title_style = ParagraphStyle(
         'BoxTitle', parent=styles['Normal'], fontName='Helvetica-Bold',
@@ -72,11 +72,11 @@ def build_pdf():
     )
     t_cell = ParagraphStyle(
         'TC', parent=styles['Normal'], fontName='Helvetica',
-        fontSize=8.5, leading=11.8, textColor=c_slate
+        fontSize=8.6, leading=12, textColor=c_slate
     )
     t_cell_b = ParagraphStyle(
         'TCB', parent=styles['Normal'], fontName='Helvetica-Bold',
-        fontSize=8.5, leading=11.8, textColor=c_navy
+        fontSize=8.6, leading=12, textColor=c_navy
     )
 
     def make_section_banner(number_title, subtitle_text, bg_hex='#EFF6FF', border_hex='#1D4ED8'):
@@ -120,8 +120,8 @@ def build_pdf():
             ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F8FAFC')]),
             ('BOX', (0, 0), (-1, -1), 0.6, colors.HexColor('#94A3B8')),
             ('INNERGRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#CBD5E1')),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+            ('TOPPADDING', (0, 0), (-1, -1), 5.5),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 5.5),
             ('LEFTPADDING', (0, 0), (-1, -1), 6.5),
             ('RIGHTPADDING', (0, 0), (-1, -1), 6.5),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
@@ -131,44 +131,82 @@ def build_pdf():
     story = []
 
     # =========================================================================
-    # PORTADA / FLUJO DE TRABAJO MODULAR
+    # PORTADA / VISIÓN GENERAL DEL FLUJO DE TRABAJO
     # =========================================================================
     story.append(Paragraph("Guía de Trabajo de la Web de Mayores con Antigravity", title_style))
     story.append(Paragraph(
-        "<b>Manual Práctico para Constructores: Flujo Modular, Elección de Modelos y Gestión de Cuota</b><br/>"
-        "Cómo trabajamos paso a paso desde el formulario de requisitos en clase hasta tu módulo HTML autónomo, "
-        "y cómo usar <b>Antigravity</b> sin agotar la cuota gratuita semanal.",
+        "<b>Manual Práctico para Constructores: Pasos en Casa, Modelos, Chats y Dudas en GitHub</b><br/>"
+        "Descarga todo de Classroom una sola vez, guarda esta guía en tu carpeta local y trabaja en casa paso a paso "
+        "sin comandos técnicos ni tener que volver a abrir Classroom.",
         subtitle_style
     ))
     story.append(HRFlowable(width="100%", thickness=1.4, color=c_blue, spaceBefore=0, spaceAfter=8))
 
     story.append(make_callout(
-        "🧩 Idea Principal: Módulos HTML Autónomos (Cero Conflictos)",
-        "Cada módulo nuevo de la Web del Centro de Mayores (<i>Excursiones, Talleres, Cafetería, Inscripciones, etc.</i>) "
-        "funciona como un <b>archivo HTML independiente</b> dentro de su propia carpeta. Así puedes construir tu módulo completo "
-        "en casa con Antigravity sin romper el trabajo de nadie, y el profesor los suma todos en la web final.",
+        "🧩 Idea Principal: Descargar Todo Primero y Trabajar 100% en Local",
+        "En Classroom (Tema <b>Proyectos ➔ Mapa único ➔ Web del Centro de Mayores</b>) encontrarás en primer lugar esta guía "
+        "junto con el formulario de clase y las instrucciones de tu módulo. Lo descargas todo a tu carpeta <b>Web del Centro de Mayores</b> "
+        "y a partir de ahí trabajas <b>directamente en tu ordenador</b> con Antigravity y con el enlace privado de GitHub incluido en esta misma guía.",
         bg_hex='#EFF6FF', border_hex='#1D4ED8'
     ))
     story.append(Spacer(1, 8))
 
-    story.append(Paragraph("Tu Flujo de Trabajo en 5 Pasos Claros", h2_style))
+    story.append(Paragraph("Resumen General del Proyecto (Clase y Casa)", h2_style))
     flujo_data = [
-        [Paragraph("Paso", t_head), Paragraph("Dónde / Quién", t_head), Paragraph("Qué se hace exactamente", t_head)],
-        [Paragraph("<b>1. Requisitos</b>", t_cell_b), Paragraph("Clase (Todos)", t_cell), Paragraph("Se debaten por grupos los requisitos de cada sección usando los cuestionarios guiados.", t_cell)],
-        [Paragraph("<b>2. Maqueta y Encargo</b>", t_cell_b), Paragraph("Clase (Profesor)", t_cell), Paragraph("El profesor marca lo dictado, muestra la maqueta en vivo y te entrega la ficha de requisitos de tu módulo (Classroom / GitHub).", t_cell)],
-        [Paragraph("<b>3. Construcción</b>", t_cell_b), Paragraph("Casa (Tú con Antigravity)", t_cell), Paragraph("Generas <b>un único HTML autónomo</b> en tu carpeta asignada (<code>modulos/tu_modulo/index.html</code>) y lo subes a GitHub.", t_cell)],
-        [Paragraph("<b>4. Integración</b>", t_cell_b), Paragraph("Profesor", t_cell), Paragraph("El profesor recoge los módulos HTML de cada alumno, los armoniza y los suma en el portal común de GitHub Pages.", t_cell)],
-        [Paragraph("<b>5. Datos y Pruebas</b>", t_cell_b), Paragraph("Clase (Todos)", t_cell), Paragraph("Volvéis a clase a cargar datos reales y probar la web terminada en móvil, tablet y ordenador.", t_cell)],
+        [Paragraph("Fase", t_head), Paragraph("Dónde / Quién", t_head), Paragraph("Qué ocurre exactamente", t_head)],
+        [Paragraph("<b>1. Requisitos</b>", t_cell_b), Paragraph("Clase (Todos)", t_cell), Paragraph("Decidimos por grupos qué debe tener cada módulo usando los formularios guiados.", t_cell)],
+        [Paragraph("<b>2. Encargo</b>", t_cell_b), Paragraph("Clase (Profesor)", t_cell), Paragraph("El profesor rellena lo acordado, enseña la maqueta y publica los archivos en el Mapa de <b>Proyectos</b> de Classroom.", t_cell)],
+        [Paragraph("<b>3. Construcción</b>", t_cell_b), Paragraph("Casa (Tú en local)", t_cell), Paragraph("Descargas todo a tu carpeta, sigues los 8 pasos del Apartado 1 con Antigravity y avisas por el chat privado de GitHub.", t_cell)],
+        [Paragraph("<b>4. Integración</b>", t_cell_b), Paragraph("Profesor", t_cell), Paragraph("El profesor recoge los HTML de cada constructor y los suma dentro de la web oficial del Centro.", t_cell)],
+        [Paragraph("<b>5. Pruebas Reales</b>", t_cell_b), Paragraph("Clase (Todos)", t_cell), Paragraph("Volvemos a clase a cargar datos reales y comprobar que todo funciona en móvil, tablet y ordenador.", t_cell)],
     ]
-    story.append(styled_table(flujo_data, [95, 115, 305.27], c_navy))
+    story.append(styled_table(flujo_data, [92, 115, 308.27], c_navy))
 
     # =========================================================================
-    # SECCIÓN 1: ELECCIÓN DE MODELO Y CUOTA GRATUITA EN ANTIGRAVITY
+    # SECCIÓN 1: PASOS EXACTOS DEL ALUMNO AL LLEGAR A CASA
     # =========================================================================
     story.append(PageBreak())
     story.append(make_section_banner(
-        "1. Elección de Modelo y Cuota Gratuita en Antigravity",
-        "Qué botón elegir abajo en el chat para que tu cuota semanal rinda al máximo sin pagar plan Pro.",
+        "1. Tus Pasos Exactos al Llegar a Casa",
+        "Desde que abres Antigravity hasta que subes tu HTML y avisas al profesor.",
+        bg_hex='#EFF6FF', border_hex='#1D4ED8'
+    ))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph(
+        "Sigue este orden exacto. No necesitas escribir comandos técnicos ni manejar GitHub a mano: todo se lo pides a Antigravity:",
+        body_style
+    ))
+    story.append(Spacer(1, 4))
+
+    pasos_casa = [
+        [Paragraph("Paso", t_head), Paragraph("Qué haces exactamente en tu ordenador", t_head)],
+        [Paragraph("<b>Paso 1</b><br/>Abrir carpeta base", t_cell_b),
+         Paragraph("Abre <b>Antigravity</b> en tu PC y sitúate en tu carpeta <b>MIS PROYECTOS</b>.", t_cell)],
+        [Paragraph("<b>Paso 2</b><br/>Crear tu carpeta", t_cell_b),
+         Paragraph("Pide a <b>Antigravity</b>: <i>«Crea dentro de MIS PROYECTOS una carpeta llamada Web del Centro de Mayores»</i>.", t_cell)],
+        [Paragraph("<b>Paso 3</b><br/>Descargar de Classroom", t_cell_b),
+         Paragraph("Entra en <b>Classroom ➔ Tema Proyectos ➔ Mapa único ➔ Web del Centro de Mayores</b>. Descarga <b>esta Guía (PDF)</b> (en primer lugar), el <b>formulario relleno en clase</b> y el <b>PDF de instrucciones del módulo</b>.", t_cell)],
+        [Paragraph("<b>Paso 4</b><br/>Guardar todo en local", t_cell_b),
+         Paragraph("Mueve <b>esta Guía</b> y los demás archivos descargados desde <i>Descargas</i> hasta tu carpeta <b>Web del Centro de Mayores</b>. Ya puedes cerrar Classroom y abrir esta Guía desde tu propia carpeta.", t_cell)],
+        [Paragraph("<b>Paso 5</b><br/>Formulario + Prompt", t_cell_b),
+         Paragraph("En el chat de Antigravity, sigue las instrucciones del PDF del módulo: <b>1º</b> copia o pasa el formulario relleno y <b>2º</b> pega el <b>Prompt generador</b> para crear el HTML a partir del cuestionario.", t_cell)],
+        [Paragraph("<b>Paso 6</b><br/>Revisar tu HTML", t_cell_b),
+         Paragraph("Antigravity guardará el <b>archivo HTML</b> en tu carpeta <b>Web del Centro de Mayores</b>. Ábrelo con doble clic en tu navegador para comprobar que se ve y funciona bien.", t_cell)],
+        [Paragraph("<b>Paso 7</b><br/>Subir a GitHub", t_cell_b),
+         Paragraph("Copia en Antigravity la <b>3ª instrucción</b> del PDF del módulo para que suba tu HTML a tu carpeta del repositorio privado de GitHub (Antigravity hace toda la subida por ti).", t_cell)],
+        [Paragraph("<b>Paso 8</b><br/>Avisar en GitHub", t_cell_b),
+         Paragraph("Pulsa el enlace de <b>GitHub Discussions</b> del <b>Apartado 4</b> de esta misma Guía y escribe un mensaje breve avisando de que tu trabajo ya está hecho y subido.", t_cell)],
+    ]
+    story.append(styled_table(pasos_casa, [110, 405.27], c_blue))
+
+    # =========================================================================
+    # SECCIÓN 2: ELECCIÓN DE MODELO Y CUOTA GRATUITA EN ANTIGRAVITY
+    # =========================================================================
+    story.append(PageBreak())
+    story.append(make_section_banner(
+        "2. Elección de Modelo y Cuota Gratuita en Antigravity",
+        "Qué nivel elegir abajo en el chat para que tu cuota semanal rinda al máximo sin pagar plan Pro.",
         bg_hex='#ECFDF5', border_hex='#047857'
     ))
     story.append(Spacer(1, 8))
@@ -179,11 +217,12 @@ def build_pdf():
         "<b>Thinking effort</b> (nivel de esfuerzo) pasando el ratón o pulsando la flecha <code>&gt;</code> junto al nombre del modelo:",
         body_style
     ))
+    story.append(Spacer(1, 4))
 
     mod_data = [
         [Paragraph("Nivel en Gemini 4 Hydrogen", t_head), Paragraph("Gasto de Cuota", t_head), Paragraph("Cuándo usarlo en este proyecto", t_head)],
         [Paragraph("<b>Low</b> (Recomendado diario)", t_cell_b), Paragraph("Muy bajo", t_cell), Paragraph("Cambiar colores, textos, tamaños de letra, añadir botones o corregir detalles pequeños.", t_cell)],
-        [Paragraph("<b>Medium</b> (Construcción)", t_cell_b), Paragraph("Moderado", t_cell), Paragraph("Crear tu módulo HTML completo por primera vez a partir de los requisitos.", t_cell)],
+        [Paragraph("<b>Medium</b> (Construcción)", t_cell_b), Paragraph("Moderado", t_cell), Paragraph("Crear tu módulo HTML completo por primera vez a partir del formulario y del Prompt.", t_cell)],
         [Paragraph("<b>High / Extra High</b>", t_cell_b), Paragraph("Muy alto (¡Peligro!)", t_cell), Paragraph("<b>NO usar en cuenta gratuita.</b> Agota el cupo semanal en pocos mensajes.", t_cell)],
     ]
     story.append(styled_table(mod_data, [150, 100, 265.27], c_emerald))
@@ -198,11 +237,11 @@ def build_pdf():
     ))
 
     # =========================================================================
-    # SECCIÓN 2: CUÁNDO CAMBIAR DE CHAT (+ NEW CHAT)
+    # SECCIÓN 3: CUÁNDO ABRIR UN CHAT NUEVO (+ NEW CHAT)
     # =========================================================================
     story.append(PageBreak())
     story.append(make_section_banner(
-        "2. Cuándo Abrir un Chat Nuevo (+ New Chat)",
+        "3. Cuándo Abrir un Chat Nuevo (+ New Chat)",
         "La regla de oro para que la IA no se confunda ni multiplique el consumo de tu cuota.",
         bg_hex='#EFF6FF', border_hex='#1D4ED8'
     ))
@@ -223,12 +262,53 @@ def build_pdf():
         [Paragraph("<b>Cambiar de tema o de archivo distinto</b>", t_cell_b), Paragraph("<b>SÍ, siempre</b>", t_cell), Paragraph("Evitas arrastrar contexto inútil que gasta cuota.", t_cell)],
     ]
     story.append(styled_table(chat_data, [185, 110, 220.27], c_blue))
-    story.append(Spacer(1, 10))
 
-    story.append(Paragraph("Reglas Rápidas de Entrega y Dudas", h2_style))
-    story.append(Paragraph("• <b>Solo tu carpeta:</b> Pide a Antigravity que trabaje únicamente dentro de tu carpeta en <code>modulos/</code> (nunca modificar archivos de otro compañero ni la portada principal).", bullet_style))
-    story.append(Paragraph("• <b>Estilo +65 obligatorio:</b> Fondo claro, letra grande y legible, botones amplios y cero menús ocultos.", bullet_style))
-    story.append(Paragraph("• <b>Dudas sin WhatsApp privado:</b> Pregunta primero a tu Antigravity pegando el error; si persiste, usa <b>GitHub Discussions</b> o los primeros 15 min de la sesión presencial.", bullet_style))
+    # =========================================================================
+    # SECCIÓN 4: CHAT PRIVADO DEL PROYECTO Y DUDAS (GITHUB DISCUSSIONS)
+    # =========================================================================
+    story.append(PageBreak())
+    story.append(make_section_banner(
+        "4. Chat Privado de Entrega y Dudas (GitHub Discussions)",
+        "Cómo acceder directamente desde esta guía local para avisar de tu entrega o preguntar dudas.",
+        bg_hex='#F5F3FF', border_hex='#6D28D9'
+    ))
+    story.append(Spacer(1, 8))
+
+    story.append(make_callout(
+        "🔗 Enlace Directo al Chat Privado del Proyecto (Sin Volver a Classroom)",
+        "El repositorio de trabajo es <b>privado</b>: solo pueden entrar el profesor y los alumnos constructores invitados con su cuenta gratuita de GitHub.<br/><br/>"
+        "👉 <b>Acceso directo a GitHub Discussions:</b> "
+        "<font color='#1D4ED8'><u><link href='https://github.com'>[AQUÍ IRÁ EL ENLACE DIRECTO AL REPOSITORIO PRIVADO / DISCUSSIONS]</link></u></font><br/>"
+        "<i>(Inicia sesión con tu cuenta gratuita de GitHub la primera vez que pulses el enlace).</i>",
+        bg_hex='#F5F3FF', border_hex='#6D28D9'
+    ))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph("Cómo Funciona Paso a Paso", h2_style))
+    story.append(Paragraph(
+        "• <b>1º Si tienes un error técnico, pregunta primero a tu Antigravity:</b> Copia el error o pega una captura de pantalla "
+        "en el chat de Antigravity y pídele que lo arregle.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>2º Entra en GitHub Discussions (para avisar de entrega o pedir ayuda):</b> Pulsa el enlace de arriba, entra con tu cuenta "
+        "gratuita de GitHub y haz clic arriba en la pestaña <b>Discussions</b> (icono 💬).",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>3º Abre un mensaje nuevo:</b> Pulsa el botón verde <b>New discussion</b>, escribe un título claro "
+        "(ej. <i>«Módulo Excursiones terminado - Pepe»</i> o <i>«Duda con el HTML»</i>), redacta tu mensaje (puedes pegar capturas) y pulsa <b>Start discussion</b>.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>4º Aviso automático al profesor:</b> En cuanto publicas en <b>Discussions</b>, GitHub envía automáticamente un correo electrónico "
+        "al profesor para que lo vea al instante y te responda ahí mismo, sin necesidad de WhatsApp ni de esperar a que revise el Tablón de Classroom.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>5º Dudas presenciales:</b> Si prefieres resolverlo en persona, lo vemos en los primeros 15 minutos de la siguiente clase.",
+        bullet_style
+    ))
 
     doc.build(story)
     print(f"PDF generado correctamente: {PDF_OUT}")
