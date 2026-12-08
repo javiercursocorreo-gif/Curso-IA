@@ -16,7 +16,7 @@
 ---
 
 ## 🌐 3. WEB DEL CENTRO DE MAYORES (FRONTEND & BACKEND)
-- [ ] **[#04]** **Navidad — Depuración Backend + Análisis Funcional Detallado**: Depurar `GESTOR_CONTENIDOS_BACKEND.html` en vacaciones de Navidad, integrar pruebas reales Frontend ↔ Backend y generar el Análisis Funcional Detallado (pantalla a pantalla y campo a campo) + actualizar casillas NLM en los formularios de `PROYECTOS PARA EL CENTRO DE MAYORES/WEB PUBLICA CENTRO DE MAYORES/`.
+- [ ] **[#04]** **Navidad — Depuración Backend e Integración Real**: Depurar `GESTOR_CONTENIDOS_BACKEND.html` en vacaciones de Navidad, integrar pruebas reales Frontend ↔ Backend (incluyendo vídeos/locuciones NLM en el Rincón de Ayuda) y ajustar `04_ANALISIS_FUNCIONAL_DETALLADO_WEB_MAYORES.pdf` si varía algún campo.
 
 ---
 
@@ -58,6 +58,38 @@
 - [x] **[07/12/2026]**: **Gestión de las listas de asistencia de centro de mayores** + **Web mayores ayudas con vídeos y locuciones con NotebookLM**: Creada carpeta `CURSO-IA/PROYECTOS PARA EL CENTRO DE MAYORES/` con PDFs de especificación, informe legal/ICM y formularios reunidos (`[#04]` queda para Navidad: depurar Backend + Análisis Funcional Detallado).
 - [ ] **[07/12/2026 12:43 - iPhone]**: O mayores las ayudas de vídeos son con LNLM
 
-- [ ] **[07/12/2026 12:43 - iPhone]**: https://youtube.com/shorts/Y4DmjbI30O8?is=xwFZEu07EAYBzFoi
+- [x] **[08/12/2026]**: **Revisión de 2 Vídeos de YouTube (`Y4DmjbI30O8`, `-6x-sy6qsK0`)**: `Y4DmjbI30O8` (*Gym sin humo*: piernas en la pared para descarga lumbar y drenaje, uso personal); `-6x-sy6qsK0` (*Vive de lo tuyo*: Shorts 2.5D con Antigravity + Gemini 4 Hydrogen + voz gratis en Google AI Studio + Skill `estudio-stickman` y render local; confirma nuestro modelo de Skills + Checker y es una gran referencia sin créditos para `CURSO-IA`).
+- [x] **[08/12/2026]**: **Añadir `Yesterday` (`41`) y `Country Roads` (`42`) + `La Lambada` (`40`) + `Outlander` (`39`) en doble tonalidad (`CURSO_MUSICA`)** + **Consulta carga continua del iPad con adaptador** (respondida: no daña la batería en sesiones de piano gracias al corte/bypass de iPadOS).
 
-- [ ] **[07/12/2026 12:43 - iPhone]**: https://youtube.com/watch?v=-6x-sy6qsK0&is=tWYTdRqqSMb3-3my
+- [x] **[08/12/2026]**: **Añadir `My Love` (`43`, F/C) y `Alone Again` (`44`, D)** (`Hotel Lonegan` descartada a petición del usuario).
+
+- [ ] **[08/12/2026 10:41 - iPhone]**: Héctor Michelle de Beatles
+
+- [ ] **[08/12/2026 10:41 - iPhone]**: Hotel Lonegan
+
+- [ ] **[08/12/2026 10:41 - iPhone]**: Meter Alone Again
+- [ ] **[08/12/2026 11:57 - iPhone]**: Si tengo el iPad cargando con el adaptador se puede machacar mucho la batería
+- [ ] **[08/12/2026 16:26 - iPhone]**: https://youtube.com/shorts/Y4DmjbI30O8?is=xwFZEu07EAYBzFoi
+
+- [ ] **[08/12/2026 16:26 - iPhone]**: https://youtube.com/watch?v=-6x-sy6qsK0&is=tWYTdRqqSMb3-3my
+
+- [ ] **[08/12/2026 16:26 - iPhone]**: Meter la canción Country Road
+
+- [ ] **[08/12/2026 16:26 - iPhone]**: Qué pasa si conecto el adaptador continuamente al iPad para el teclado se carga la pila la batería
+
+- [ ] **[08/12/2026 16:26 - iPhone]**: Meter Yesterday
+
+- [ ] **[08/12/2026 16:26 - iPhone]**: Meter My Love de Paul McCartney
+
+- [ ] **[08/12/2026 16:26 - iPhone]**: https://youtube.com/watch?v=XAy4qR8msG0&is=Zq3fMhSo7U_-eJmk
+- [ ] **[08/12/2026 16:28 - iPhone]**: https://youtube.com/shorts/T5XbmYPCzbw?is=yS8RnOWnkDr-TgsS
+- [ ] **[08/12/2026 16:30 - iPhone]**: https://youtube.com/shorts/L2MNXiOPJKs?is=WMv0UfRbXFhvXPT9
+- [ ] **[08/12/2026 16:31 - iPhone]**: https://youtube.com/shorts/nosoC5wtTm0?is=pKQ0XO-gFRS8gHXl
+- [ ] **[08/12/2026 16:32 - iPhone]**: https://youtube.com/shorts/DsO43ceg7Yw?is=Vy7cqT55hyb_m_Vf
+- [ ] **[08/12/2026 16:33 - iPhone]**: https://youtube.com/shorts/wGP-HDdxCj8?is=VX6NOtEXlZZLjdq6
+- [ ] **[08/12/2026 16:34 - iPhone]**: https://youtube.com/shorts/-Al7tFffxvU?is=bBiRI9IkiYHWWQqm
+- [ ] **[08/12/2026 16:36 - iPhone]**: https://youtube.com/shorts/iJEIb3JTquQ?is=zNpn_KNaNOGCt5hO
+- [ ] **[08/12/2026 16:36 - iPhone]**: https://youtube.com/shorts/Uj9QvTOjDDs?is=3H9HySu20MwtY5CO
+- [ ] **[08/12/2026 16:36 - iPhone]**: https://youtube.com/shorts/FVr1SPWjk2o?is=zjEYgWNw68XKg6SN
+- [ ] **[08/12/2026 16:38 - iPhone]**: https://youtube.com/watch?v=y6Zn7xfxA8I&is=Pt5CO4owSAY2jUIe
+- [ ] **[08/12/2026 16:51 - iPhone]**: https://youtube.com/shorts/fla2Rriofvk?is=S-euS7gfR7y6_IIo

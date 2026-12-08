@@ -511,10 +511,6 @@ def render_song(s):
     if has_key_b:
         key_btns_portada += f'\n            <button class="key-btn" data-key="b" onclick="abrirPartituraEnTono(\'b\', this)" style="flex:1; min-width:220px; padding:16px 20px; font-size:1.05rem;">{s["key_b_label"]} · Abrir Atril ➔</button>'
 
-    key_btns_hud = f'<button class="key-btn active-key" data-key="a" onclick="cambiarTonalidad(\'a\', this)" style="padding:5px 10px; min-height:32px; font-size:0.76rem; border-radius:7px;">{s["key_a_label"]}</button>'
-    if has_key_b:
-        key_btns_hud += f'\n            <button class="key-btn" data-key="b" onclick="cambiarTonalidad(\'b\', this)" style="padding:5px 10px; min-height:32px; font-size:0.76rem; border-radius:7px;">{s["key_b_label"]}</button>'
-
     html = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -564,10 +560,9 @@ def render_song(s):
     <button id="btn-close-score-modal" onclick="cerrarPartituraPantallaCompleta(this)" title="Cerrar (X)" style="position:fixed; top:max(6px, env(safe-area-inset-top)); right:8px; z-index:1000006; width:32px; height:32px; border-radius:8px; background:rgba(127,29,29,0.95); color:#fecaca; border:1px solid #ef4444; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:0.95rem; cursor:pointer;">X</button>
 
     <div id="hud-top-fixed" style="position:fixed; top:max(6px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:1000005; background:rgba(11,15,23,0.96); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid rgba(56,189,248,0.55); border-radius:12px; padding:7px 12px; display:flex; flex-direction:column; align-items:center; gap:5px; box-shadow:0 10px 30px rgba(0,0,0,0.85); max-width:calc(100vw - 90px); width:max-content; pointer-events:auto; touch-action:manipulation;">
-        <!-- LÍNEA 1: ESTILOS + BOTONES DE TONALIDAD + RESET KORG -->
+        <!-- LÍNEA 1: ESTILOS + RESET KORG -->
         <div style="display:flex; align-items:center; gap:5px; justify-content:center; width:100%; flex-wrap:wrap;">
 {style_btns}
-            {key_btns_hud}
             <button onclick="desbloquearKorgEK50(this)" style="background:#7c2d12; color:#fed7aa; border:1px solid #f97316; padding:5px 9px; min-height:32px; border-radius:7px; font-weight:800; font-size:0.75rem; cursor:pointer;">⚡ Reset Korg</button>
         </div>
 

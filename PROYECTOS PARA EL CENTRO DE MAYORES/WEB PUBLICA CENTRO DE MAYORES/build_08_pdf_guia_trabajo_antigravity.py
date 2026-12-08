@@ -9,7 +9,7 @@ from reportlab.platypus import (
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-PDF_OUT = os.path.join(BASE_DIR, "08_GUIA_TRABAJO_ALUMNO_ANTIGRAVITY.pdf")
+PDF_OUT = os.path.join(BASE_DIR, "08_GUIA_DE_TRABAJO_WEB_MAYORES_CON_ANTIGRAVITY.pdf")
 
 CONTENT_WIDTH = 515.27  # A4 (595.27 pt) - 2 * 40 pt margins
 
@@ -22,7 +22,7 @@ def build_pdf():
         leftMargin=40,
         topMargin=40,
         bottomMargin=40,
-        title="Guía de Trabajo del Alumno con Antigravity (Web Modular)",
+        title="Guía de Trabajo de la Web de Mayores con Antigravity",
         author="Curso de Inteligencia Artificial (+65)"
     )
 
@@ -133,7 +133,7 @@ def build_pdf():
     # =========================================================================
     # PORTADA / FLUJO DE TRABAJO MODULAR
     # =========================================================================
-    story.append(Paragraph("Guía de Trabajo del Alumno con Antigravity", title_style))
+    story.append(Paragraph("Guía de Trabajo de la Web de Mayores con Antigravity", title_style))
     story.append(Paragraph(
         "<b>Manual Práctico para Constructores: Flujo Modular, Elección de Modelos y Gestión de Cuota</b><br/>"
         "Cómo trabajamos paso a paso desde el formulario de requisitos en clase hasta tu módulo HTML autónomo, "
