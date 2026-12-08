@@ -202,10 +202,17 @@ def build_pdf():
     ))
     story.append(Spacer(1, 6))
 
-    story.append(Paragraph("B. Publicar en Classroom (Tema «Proyectos»)", h2_style))
+    story.append(Paragraph("B. Publicar en Classroom (Tema «Proyectos» + Mapa Único)", h2_style))
     story.append(Paragraph(
-        "• Crea un tema nuevo llamado <b>Proyectos</b> con un <b>Mapa único</b>. En la tarjeta <b>Web del Centro de Mayores</b> coloca:<br/>"
-        "&nbsp;&nbsp;1º La <b>Guía de Trabajo de la Web de Mayores con Antigravity (08)</b> (ya incluye los Prompts y el enlace privado de GitHub).<br/>"
+        "• <b>1. Tú creas el Tema en Classroom (1 sola vez):</b> Crea el tema <b>Proyectos</b> en Google Classroom y publica en él "
+        "el enlace al <b>Mapa Único de Proyectos</b> (<code>MAPA_PROYECTOS_IA.html</code> en GitHub Pages) una sola vez (o mediante el CSV automático). "
+        "No tendrás que volver a tocar Classroom nunca más.",
+        bullet_style
+    ))
+    story.append(Paragraph(
+        "• <b>2. Yo mantengo el Mapa desde GitHub:</b> Tu asistente genera y actualiza ese <code>MAPA_PROYECTOS_IA.html</code> cada vez que haya "
+        "un proyecto o formulario nuevo. En la tarjeta <b>Web del Centro de Mayores</b> aparecerán automáticamente:<br/>"
+        "&nbsp;&nbsp;1º La <b>Guía de Trabajo de la Web de Mayores con Antigravity (08)</b> (que ya incluye los Prompts y el enlace privado de GitHub).<br/>"
         "&nbsp;&nbsp;2º El <b>formulario rellenado en clase</b> del módulo correspondiente.",
         bullet_style
     ))
