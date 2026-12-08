@@ -205,9 +205,8 @@ def build_pdf():
     story.append(Paragraph("B. Publicar en Classroom (Tema «Proyectos»)", h2_style))
     story.append(Paragraph(
         "• Crea un tema nuevo llamado <b>Proyectos</b> con un <b>Mapa único</b>. En la tarjeta <b>Web del Centro de Mayores</b> coloca:<br/>"
-        "&nbsp;&nbsp;1º La <b>Guía de Trabajo de la Web de Mayores con Antigravity (08)</b>.<br/>"
-        "&nbsp;&nbsp;2º El <b>formulario rellenado en clase</b> del módulo correspondiente.<br/>"
-        "&nbsp;&nbsp;3º El <b>PDF de instrucciones</b> con los prompts exactos para copiar y pegar.",
+        "&nbsp;&nbsp;1º La <b>Guía de Trabajo de la Web de Mayores con Antigravity (08)</b> (ya incluye los Prompts y el enlace privado de GitHub).<br/>"
+        "&nbsp;&nbsp;2º El <b>formulario rellenado en clase</b> del módulo correspondiente.",
         bullet_style
     ))
 
