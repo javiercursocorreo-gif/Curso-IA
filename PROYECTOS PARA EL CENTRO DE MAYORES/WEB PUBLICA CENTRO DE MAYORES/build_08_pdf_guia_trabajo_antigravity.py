@@ -184,6 +184,13 @@ def build_pdf():
     ))
     story.append(Spacer(1, 4))
 
+    story.append(Paragraph(
+        "<b>Antes de empezar (solo la 1ª vez):</b> Revisa tu correo electrónico y pulsa el botón <b>«Accept invitation»</b> en la invitación de GitHub "
+        "que te habrá enviado el profesor (caduca a los 7 días). Sin aceptar esa invitación no podrás entrar al chat privado ni subir tu HTML.",
+        body_style
+    ))
+    story.append(Spacer(1, 4))
+
     pasos_casa = [
         [Paragraph("Paso", t_head), Paragraph("Qué haces exactamente en tu ordenador", t_head)],
         [Paragraph("<b>Paso 1</b><br/>Abrir carpeta base", t_cell_b),
@@ -197,9 +204,9 @@ def build_pdf():
         [Paragraph("<b>Paso 5</b><br/>Formulario + Prompt", t_cell_b),
          Paragraph("En un chat nuevo de Antigravity: <b>1º</b> adjunta o copia el formulario relleno y <b>2º</b> copia y pega el <b>Prompt Generador</b> que tienes en el <b>Apartado 2.1</b> de esta misma Guía.", t_cell)],
         [Paragraph("<b>Paso 6</b><br/>Revisar tu HTML", t_cell_b),
-         Paragraph("Antigravity guardará tu <b>archivo HTML</b> dentro de <b>Web del Centro de Mayores</b>. Ábrelo con doble clic en tu navegador para comprobar que se ve y funciona bien.", t_cell)],
+         Paragraph("Antigravity guardará tu <b>archivo HTML</b> dentro de <b>Web del Centro de Mayores</b>. Ábrelo con doble clic en tu navegador para comprobar que se ve y funciona bien (si no lo encuentras, pide a Antigravity: <i>«Ábreme mi archivo HTML en el navegador»</i>).", t_cell)],
         [Paragraph("<b>Paso 7</b><br/>Subir a GitHub", t_cell_b),
-         Paragraph("Copia y pega en Antigravity el <b>Prompt de Subida a GitHub</b> que tienes en el <b>Apartado 2.2</b> de esta misma Guía (Antigravity hace toda la subida por ti).", t_cell)],
+         Paragraph("Copia y pega en Antigravity el <b>Prompt de Subida a GitHub</b> que tienes en el <b>Apartado 2.2</b> de esta misma Guía (Antigravity hace toda la subida por ti; la primera vez puede abrirse una ventana pidiendo iniciar sesión en tu cuenta gratuita de GitHub, acéptala normalmente).", t_cell)],
         [Paragraph("<b>Paso 8</b><br/>Avisar en GitHub", t_cell_b),
          Paragraph("Pulsa el enlace de <b>GitHub Discussions</b> del <b>Apartado 5</b> de esta misma Guía y escribe un mensaje breve avisando de que tu trabajo ya está hecho y subido.", t_cell)],
     ]
@@ -237,7 +244,9 @@ def build_pdf():
 
     story.append(Paragraph("2.2 Prompt de Subida a GitHub (Para usar en el Paso 7)", h2_style))
     story.append(Paragraph(
-        "Cuando ya hayas abierto tu HTML en el navegador y comprobado que funciona bien, copia y pega este Prompt en Antigravity:",
+        "El profesor asignará en clase un número fijo de carpeta a cada constructor (<code>constructor_1</code>, <code>constructor_2</code>, "
+        "<code>constructor_3</code>...). Cuando ya hayas comprobado en el navegador que tu HTML funciona bien, sustituye "
+        "<code>[nombre_modulo]</code> y <code>[tu_numero]</code> por los tuyos y copia este Prompt en Antigravity:",
         body_style
     ))
     story.append(make_callout(

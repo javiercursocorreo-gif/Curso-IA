@@ -192,12 +192,14 @@ def build_pdf():
     ))
     story.append(Paragraph(
         "• <b>4. Invitar a los constructores:</b> Entra en <b>Settings ➔ Collaborators ➔ Add people</b> y añade el usuario o correo de GitHub "
-        "de cada alumno constructor (con permiso <i>Write</i> para que su Antigravity pueda subir su HTML).",
+        "de cada alumno constructor (con permiso <i>Write</i> para que su Antigravity pueda subir su HTML). <b>Muy importante:</b> recuerda en clase "
+        "que abran su correo y pulsen <b>«Accept invitation»</b> (las invitaciones caducan a los 7 días). Si un constructor lo deja y entra otro, "
+        "quitas al antiguo de <i>Collaborators</i>, invitas al nuevo y le asignas el mismo número fijo (<code>constructor_X</code>).",
         bullet_style
     ))
     story.append(Paragraph(
-        "• <b>5. Actualizar el enlace en la Guía 08:</b> Pasa la URL de ese repositorio privado a tu Antigravity para insertarla en el "
-        "Apartado 4 de la <i>Guía de Trabajo (08)</i> antes de subirla a Classroom.",
+        "• <b>5. Actualizar el enlace en la Guía 08:</b> En cuanto crees el repositorio privado, pásame su URL para que yo sustituya "
+        "<code>[URL DEL REPOSITORIO PRIVADO]</code> en los Apartados 2.2 y 5 de la <i>Guía de Trabajo (08)</i>.",
         bullet_style
     ))
     story.append(Spacer(1, 6))
@@ -210,10 +212,11 @@ def build_pdf():
         bullet_style
     ))
     story.append(Paragraph(
-        "• <b>2. Yo mantengo el Mapa desde GitHub:</b> Tu asistente genera y actualiza ese <code>MAPA_PROYECTOS_IA.html</code> cada vez que haya "
-        "un proyecto o formulario nuevo. En la tarjeta <b>Web del Centro de Mayores</b> aparecerán automáticamente:<br/>"
-        "&nbsp;&nbsp;1º La <b>Guía de Trabajo de la Web de Mayores con Antigravity (08)</b> (que ya incluye los Prompts y el enlace privado de GitHub).<br/>"
-        "&nbsp;&nbsp;2º El <b>formulario rellenado en clase</b> del módulo correspondiente.",
+        "• <b>2. Cómo subir los formularios rellenos al Mapa tras cada clase:</b> Al terminar de rellenar en clase el cuestionario "
+        "(<code>02_CUESTIONARIO_REQUISITOS_FRONTEND.html</code> o <code>BACKEND</code>), despliega el bloque <b>«📤 Exportar Formulario Relleno»</b> "
+        "en tu pantalla del profesor y pulsa <b>«📥 Descargar Formulario Relleno (.txt)»</b>. Después, abre tu chat conmigo y dime exactamente:<br/>"
+        "<i>«Sube este formulario descargado al Mapa de Proyectos para el módulo [Nombre del módulo]»</i>.<br/>"
+        "Yo lo subiré a GitHub Pages y actualizaré la tarjeta en <code>MAPA_PROYECTOS_IA.html</code> con la Guía 08 y el formulario listo para descargar.",
         bullet_style
     ))
 
