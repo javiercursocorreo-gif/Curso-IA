@@ -267,9 +267,14 @@ def build_pdf():
             Paragraph("Fuente única de verdad: cada alumno consulta ahí qué está aprobado y qué debe corregir, copiándolo directo a su Antigravity.", t_cell)
         ],
         [
-            Paragraph("<b>Chat rápido de coordinación (dudas grupales)</b>", t_cell_b),
-            Paragraph("<b>Grupo de WhatsApp / Chat exclusivo de Laboratorio</b> (opcional, solo avisos)", t_cell),
-            Paragraph("<b>Prohibido soporte técnico 1-a-1 por WhatsApp entre semana.</b> Las dudas de instalación o código se resuelven en grupo los primeros 15 min de cada sesión o con su Antigravity local.", t_cell)
+            Paragraph("<b>Chat oficial y dudas del Grupo Constructor</b><br/>(cuando haya voluntarios)", t_cell_b),
+            Paragraph("<b>GitHub Discussions</b><br/>(Pestaña Discussions del repo)", t_cell),
+            Paragraph("Se activa en <i>Settings ➔ Features ➔ Discussions</i> y el profesor pulsa <i>Watch ➔ All Activity</i>. Manda <b>correo electrónico inmediato</b> cada vez que un alumno escribe (sin dar WhatsApp ni teléfono personal).", t_cell)
+        ],
+        [
+            Paragraph("<b>Regla de soporte en aula</b>", t_cell_b),
+            Paragraph("Primeros 15 min de sesión", t_cell),
+            Paragraph("<b>Prohibido soporte técnico 1-a-1 por WhatsApp entre semana.</b> Las dudas de instalación o código se resuelven primero con su Antigravity local o en grupo en sesión.", t_cell)
         ],
     ]
     story.append(styled_table(chat_data, [145, 145, 225.27], c_amber))
