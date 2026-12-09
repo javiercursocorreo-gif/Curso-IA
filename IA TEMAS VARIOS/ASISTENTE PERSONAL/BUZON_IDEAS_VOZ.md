@@ -93,3 +93,8 @@
 - [ ] **[08/12/2026 16:36 - iPhone]**: https://youtube.com/shorts/FVr1SPWjk2o?is=zjEYgWNw68XKg6SN
 - [ ] **[08/12/2026 16:38 - iPhone]**: https://youtube.com/watch?v=y6Zn7xfxA8I&is=Pt5CO4owSAY2jUIe
 - [ ] **[08/12/2026 16:51 - iPhone]**: https://youtube.com/shorts/fla2Rriofvk?is=S-euS7gfR7y6_IIo
+- [ ] **[09/12/2026 20:08 - iPhone]**: https://youtube.com/watch?v=70LJh_69W50&is=3TN5C-xEkCQATgu0
+
+- [ ] **[09/12/2026 20:08 - iPhone]**: https://youtube.com/shorts/toaW5Vj8RZc?is=phCrHNgqeo7vduS_
+
+- [ ] **[09/12/2026 20:08 - iPhone]**: https://youtube.com/shorts/umZPBrGr3Ag?is=vX98r8WdJRfHGvgA
