@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profesor de Ajedrez Progresivo con IA · Torneo Senior</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --green: #22c55e;
+    --red: #ef4444;
+    --sq-light: #f0d9b5;
+    --sq-dark: #b58863;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px;
+  }
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    color: #fff;
+  }
+  header p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .voice-btn {
+    background: #0284c7;
+    color: #fff;
+    border: 2px solid #38bdf8;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .voice-btn.off {
+    background: #334155;
+    border-color: #64748b;
+    color: #cbd5e1;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    background: var(--card);
+    color: #cbd5e1;
+    border: 2px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: #0369a1;
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 520px) 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .board-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .board-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 4px solid #475569;
+    border-radius: 8px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    user-select: none;
+  }
+  .sq {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(26px, 5.4vw, 46px);
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.12s;
+  }
+  .sq.light { background: var(--sq-light); color: #111; }
+  .sq.dark { background: var(--sq-dark); color: #111; }
+  .sq.selected { box-shadow: inset 0 0 0 4px #2563eb; background: #93c5fd !important; }
+  .sq.legal::after {
+    content: '';
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background: rgba(34, 197, 94, 0.72);
+    position: absolute;
+    pointer-events: none;
+  }
+  .sq.legal.has-piece::after {
+    width: 82%;
+    height: 82%;
+    background: transparent;
+    border: 4px solid rgba(239, 68, 68, 0.85);
+  }
+  .sq.hint-from { box-shadow: inset 0 0 0 5px #16a34a; background: #bbf7d0 !important; }
+  .sq.hint-to { box-shadow: inset 0 0 0 5px #d97706; background: #fde68a !important; }
+  .sq.last-move { background-color: rgba(250, 204, 21, 0.45) !important; }
+  .sq.in-check { background: #ef4444 !important; }
+  .coord-rank {
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.65;
+    pointer-events: none;
+  }
+  .coord-file {
+    position: absolute;
+    bottom: 1px;
+    right: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.65;
+    pointer-events: none;
+  }
+  .piece-white {
+    color: #ffffff;
+    text-shadow: 0 1px 2px #000, 0 0 3px #000, 1px 0 1px #000, -1px 0 1px #000;
+  }
+  .piece-black {
+    color: #111827;
+    text-shadow: 0 0 2px rgba(255,255,255,0.45);
+  }
+  .panel-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .coach-box {
+    background: #0f172a;
+    border-left: 5px solid var(--gold);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    font-size: 1.05rem;
+  }
+  .coach-title {
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 4px;
+    font-size: 1rem;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .btn {
+    background: #334155;
+    color: #fff;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover { background: #475569; }
+  .btn-primary { background: #0284c7; border-color: #38bdf8; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-gold { background: #b45309; border-color: #f59e0b; }
+  .btn-gold:hover { background: #92400e; }
+  .btn-green { background: #15803d; border-color: #22c55e; }
+  .btn-green:hover { background: #166534; }
+  .lesson-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .lesson-item {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    text-align: left;
+    color: #e2e8f0;
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+  .lesson-item.active {
+    border-color: var(--accent);
+    background: #0c4a6e;
+    color: #fff;
+  }
+  .rule-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .rule-card h3 {
+    margin: 0 0 4px;
+    color: var(--accent);
+    font-size: 1.05rem;
+  }
+  .rule-card p {
+    margin: 0;
+    font-size: 0.96rem;
+    color: #e2e8f0;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background: #334155;
+    margin-top: 10px;
+  }
+  .moves-log {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 10px;
+    max-height: 120px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>♟️ Profesor de Ajedrez Progresivo con IA</h1>
+      <p>Método paso a paso para torneos: Aperturas, Táctica, Partida Comentada y Chuleta Rápida</p>
+    </div>
+    <button id="btn-voice" class="voice-btn" onclick="toggleVoice()">🔊 Voz del Profesor: ACTIVADA</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setMode('openings', this)">📚 1. Reglas de Apertura</button>
+    <button class="tab-btn" onclick="setMode('tactics', this)">🎯 2. Táctica Ganadora</button>
+    <button class="tab-btn" onclick="setMode('play', this)">⚔️ 3. Partida con Profesor</button>
+    <button class="tab-btn" onclick="setMode('cheat', this)">🏆 4. Chuleta de Torneo</button>
+  </div>
+
+  <div class="main-grid">
+    <div class="board-card">
+      <div id="board" class="board-wrap"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span id="turn-badge" class="status-pill">Turno: Blancas</span>
+        <button class="btn" onclick="flipBoard()">🔄 Girar tablero</button>
+      </div>
+    </div>
+
+    <div class="panel-card" id="side-panel"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// MOTOR DE AJEDREZ COMPLETO (SIN DEPENDENCIAS EXTERNAS)
+// ============================================================================
+const UNICODE = {
+  wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙',
+  bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟'
+};
+const VALS = { P:100, N:320, B:330, R:500, Q:900, K:20000 };
+const FILES = ['a','b','c','d','e','f','g','h'];
+
+let voiceEnabled = true;
+let boardFlipped = false;
+let currentMode = 'openings';
+let selectedSq = null;
+let legalMovesForSelected = [];
+let hintMove = null;
+let lastMove = null;
+
+// Estado del tablero
+let G = null;
+
+function createInitialState(fen) {
+  const parts = (fen || "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1").split(' ');
+  const b = Array(64).fill(null);
+  const rows = parts[0].split('/');
+  for (let r = 0; r < 8; r++) {
+    let c = 0;
+    for (const ch of rows[r]) {
+      if (ch >= '1' && ch <= '8') c += parseInt(ch, 10);
+      else {
+        const color = (ch === ch.toUpperCase()) ? 'w' : 'b';
+        b[r * 8 + c] = color + ch.toUpperCase();
+        c++;
+      }
+    }
+  }
+  return {
+    board: b,
+    turn: parts[1] || 'w',
+    castling: parts[2] || 'KQkq',
+    ep: parts[3] && parts[3] !== '-' ? algebraicToIdx(parts[3]) : null,
+    history: [],
+    moveList: []
+  };
+}
+
+function cloneState(s) {
+  return {
+    board: s.board.slice(),
+    turn: s.turn,
+    castling: s.castling,
+    ep: s.ep,
+    history: s.history.slice(),
+    moveList: s.moveList.slice()
+  };
+}
+
+function idxToAlgebraic(idx) {
+  const r = Math.floor(idx / 8), c = idx % 8;
+  return FILES[c] + (8 - r);
+}
+function algebraicToIdx(alg) {
+  const c = FILES.indexOf(alg[0]);
+  const r = 8 - parseInt(alg[1], 10);
+  return r * 8 + c;
+}
+
+function isSquareAttacked(state, sq, byColor) {
+  const b = state.board;
+  const r = Math.floor(sq / 8), c = sq % 8;
+  // Pawns
+  const pDir = (byColor === 'w') ? 1 : -1;
+  for (const dc of [-1, 1]) {
+    const pr = r + pDir, pc = c + dc;
+    if (pr >= 0 && pr < 8 && pc >= 0 && pc < 8 && b[pr*8+pc] === byColor + 'P') return true;
+  }
+  // Knights
+  for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && b[nr*8+nc] === byColor + 'N') return true;
+  }
+  // King
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const kr = r + dr, kc = c + dc;
+      if (kr >= 0 && kr < 8 && kc >= 0 && kc < 8 && b[kr*8+kc] === byColor + 'K') return true;
+    }
+  }
+  // Rook / Queen
+  for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+    let nr = r + dr, nc = c + dc;
+    while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+      const p = b[nr*8+nc];
+      if (p) {
+        if (p[0] === byColor && (p[1] === 'R' || p[1] === 'Q')) return true;
+        break;
+      }
+      nr += dr; nc += dc;
+    }
+  }
+  // Bishop / Queen
+  for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+    let nr = r + dr, nc = c + dc;
+    while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+      const p = b[nr*8+nc];
+      if (p) {
+        if (p[0] === byColor && (p[1] === 'B' || p[1] === 'Q')) return true;
+        break;
+      }
+      nr += dr; nc += dc;
+    }
+  }
+  return false;
+}
+
+function findKing(state, color) {
+  return state.board.indexOf(color + 'K');
+}
+
+function inCheck(state, color) {
+  const k = findKing(state, color);
+  if (k < 0) return false;
+  return isSquareAttacked(state, k, color === 'w' ? 'b' : 'w');
+}
+
+function genPseudoMoves(state, color) {
+  const moves = [];
+  const b = state.board;
+  const opp = color === 'w' ? 'b' : 'w';
+  for (let sq = 0; sq < 64; sq++) {
+    const p = b[sq];
+    if (!p || p[0] !== color) continue;
+    const type = p[1];
+    const r = Math.floor(sq / 8), c = sq % 8;
+    if (type === 'P') {
+      const dir = color === 'w' ? -1 : 1;
+      const startRow = color === 'w' ? 6 : 1;
+      const promoRow = color === 'w' ? 0 : 7;
+      const f1 = (r + dir) * 8 + c;
+      if (r + dir >= 0 && r + dir < 8 && !b[f1]) {
+        moves.push({ from: sq, to: f1, promo: (r + dir === promoRow) ? 'Q' : null });
+        const f2 = (r + 2 * dir) * 8 + c;
+        if (r === startRow && !b[f2]) moves.push({ from: sq, to: f2, epSet: f1 });
+      }
+      for (const dc of [-1, 1]) {
+        const nc = c + dc, nr = r + dir;
+        if (nc >= 0 && nc < 8 && nr >= 0 && nr < 8) {
+          const t = nr * 8 + nc;
+          if (b[t] && b[t][0] === opp) {
+            moves.push({ from: sq, to: t, promo: (nr === promoRow) ? 'Q' : null });
+          } else if (state.ep === t) {
+            moves.push({ from: sq, to: t, isEp: true });
+          }
+        }
+      }
+    } else if (type === 'N') {
+      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          const t = nr * 8 + nc;
+          if (!b[t] || b[t][0] === opp) moves.push({ from: sq, to: t });
+        }
+      }
+    } else if (type === 'B' || type === 'R' || type === 'Q') {
+      const dirs = type === 'B' ? [[-1,-1],[-1,1],[1,-1],[1,1]] :
+                   type === 'R' ? [[-1,0],[1,0],[0,-1],[0,1]] :
+                   [[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
+      for (const [dr, dc] of dirs) {
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          const t = nr * 8 + nc;
+          if (!b[t]) moves.push({ from: sq, to: t });
+          else {
+            if (b[t][0] === opp) moves.push({ from: sq, to: t });
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      }
+    } else if (type === 'K') {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+            const t = nr * 8 + nc;
+            if (!b[t] || b[t][0] === opp) moves.push({ from: sq, to: t });
+          }
+        }
+      }
+      // Enroque
+      if (color === 'w' && sq === 60 && !inCheck(state, 'w')) {
+        if (state.castling.includes('K') && !b[61] && !b[62] && b[63] === 'wR' &&
+            !isSquareAttacked(state, 61, 'b') && !isSquareAttacked(state, 62, 'b')) {
+          moves.push({ from: 60, to: 62, castle: 'K' });
+        }
+        if (state.castling.includes('Q') && !b[59] && !b[58] && !b[57] && b[56] === 'wR' &&
+            !isSquareAttacked(state, 59, 'b') && !isSquareAttacked(state, 58, 'b')) {
+          moves.push({ from: 60, to: 58, castle: 'Q' });
+        }
+      }
+      if (color === 'b' && sq === 4 && !inCheck(state, 'b')) {
+        if (state.castling.includes('k') && !b[5] && !b[6] && b[7] === 'bR' &&
+            !isSquareAttacked(state, 5, 'w') && !isSquareAttacked(state, 6, 'w')) {
+          moves.push({ from: 4, to: 6, castle: 'k' });
+        }
+        if (state.castling.includes('q') && !b[3] && !b[2] && !b[1] && b[0] === 'bR' &&
+            !isSquareAttacked(state, 3, 'w') && !isSquareAttacked(state, 2, 'w')) {
+          moves.push({ from: 4, to: 2, castle: 'q' });
+        }
+      }
+    }
+  }
+  return moves;
+}
+
+function applyMove(state, m) {
+  const ns = cloneState(state);
+  const b = ns.board;
+  const p = b[m.from];
+  const color = p[0];
+  const captured = b[m.to];
+  ns.history.push({ board: state.board.slice(), turn: state.turn, castling: state.castling, ep: state.ep });
+
+  b[m.to] = m.promo ? (color + m.promo) : p;
+  b[m.from] = null;
+
+  if (m.isEp) {
+    const capSq = (color === 'w') ? m.to + 8 : m.to - 8;
+    b[capSq] = null;
+  }
+  if (m.castle === 'K') { b[61] = 'wR'; b[63] = null; }
+  if (m.castle === 'Q') { b[59] = 'wR'; b[56] = null; }
+  if (m.castle === 'k') { b[5] = 'bR'; b[7] = null; }
+  if (m.castle === 'q') { b[3] = 'bR'; b[0] = null; }
+
+  // Actualizar enroque
+  if (p === 'wK') ns.castling = ns.castling.replace(/[KQ]/g, '');
+  if (p === 'bK') ns.castling = ns.castling.replace(/[kq]/g, '');
+  if (m.from === 63 || m.to === 63) ns.castling = ns.castling.replace('K', '');
+  if (m.from === 56 || m.to === 56) ns.castling = ns.castling.replace('Q', '');
+  if (m.from === 7 || m.to === 7) ns.castling = ns.castling.replace('k', '');
+  if (m.from === 0 || m.to === 0) ns.castling = ns.castling.replace('q', '');
+
+  ns.ep = m.epSet || null;
+  ns.turn = (color === 'w') ? 'b' : 'w';
+
+  const notation = (m.castle === 'K' || m.castle === 'k') ? 'O-O' :
+                   (m.castle === 'Q' || m.castle === 'q') ? 'O-O-O' :
+                   (p[1] === 'P' ? '' : p[1]) + idxToAlgebraic(m.from) + (captured ? 'x' : '-') + idxToAlgebraic(m.to);
+  ns.moveList.push(notation);
+  return ns;
+}
+
+function getLegalMoves(state) {
+  const color = state.turn;
+  const pseudo = genPseudoMoves(state, color);
+  return pseudo.filter(m => !inCheck(applyMove(state, m), color));
+}
+
+// Evaluación rápida para el Profesor IA
+function evaluateBoard(state) {
+  let score = 0;
+  const centerBonus = [27, 28, 35, 36];
+  const nearCenter = [18,19,20,21,26,29,34,37,42,43,44,45];
+  for (let i = 0; i < 64; i++) {
+    const p = state.board[i];
+    if (!p) continue;
+    let val = VALS[p[1]];
+    if (p[1] === 'P' || p[1] === 'N' || p[1] === 'B') {
+      if (centerBonus.includes(i)) val += 25;
+      else if (nearCenter.includes(i)) val += 12;
+    }
+    if (p === 'wK' && (i === 62 || i === 58)) val += 40;
+    if (p === 'bK' && (i === 6 || i === 2)) val += 40;
+    score += (p[0] === 'w') ? val : -val;
+  }
+  return score;
+}
+
+function minimax(state, depth, alpha, beta, maximizing) {
+  const moves = getLegalMoves(state);
+  if (moves.length === 0) {
+    if (inCheck(state, state.turn)) return maximizing ? -99999 - depth : 99999 + depth;
+    return 0;
+  }
+  if (depth === 0) return evaluateBoard(state);
+
+  // Ordenar capturas primero para poda alfa-beta rápida
+  moves.sort((a, b) => (state.board[b.to] ? 1 : 0) - (state.board[a.to] ? 1 : 0));
+
+  if (maximizing) {
+    let best = -Infinity;
+    for (const m of moves) {
+      const val = minimax(applyMove(state, m), depth - 1, alpha, beta, false);
+      if (val > best) best = val;
+      if (best > alpha) alpha = best;
+      if (beta <= alpha) break;
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (const m of moves) {
+      const val = minimax(applyMove(state, m), depth - 1, alpha, beta, true);
+      if (val < best) best = val;
+      if (beta < best) best = val;
+      if (val < beta) beta = val;
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+}
+
+function findBestMove(state, depth = 2) {
+  const moves = getLegalMoves(state);
+  if (!moves.length) return null;
+  const max = (state.turn === 'w');
+  let bestMove = moves[0];
+  let bestVal = max ? -Infinity : Infinity;
+  moves.sort((a, b) => (state.board[b.to] ? 1 : 0) - (state.board[a.to] ? 1 : 0));
+  for (const m of moves) {
+    const val = minimax(applyMove(state, m), depth - 1, -Infinity, Infinity, !max);
+    if ((max && val > bestVal) || (!max && val < bestVal)) {
+      bestVal = val;
+      bestMove = m;
+    }
+  }
+  return bestMove;
+}
+
+// ============================================================================
+// VOZ EN ESPAÑOL
+// ============================================================================
+function speak(text) {
+  if (!voiceEnabled || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/[♟️🎯⚔️🏆📚💡✅❌⚠️👑]/g, '');
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = 'es-ES';
+  u.rate = 0.96;
+  window.speechSynthesis.speak(u);
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById('btn-voice');
+  btn.textContent = voiceEnabled ? '🔊 Voz del Profesor: ACTIVADA' : '🔇 Voz del Profesor: DESACTIVADA';
+  btn.classList.toggle('off', !voiceEnabled);
+  if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+// ============================================================================
+// LECCIONES DE APERTURA (MODO 1)
+// ============================================================================
+const OPENINGS = [
+  {
+    title: "1. Apertura Italiana (La más sólida para empezar)",
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    steps: [
+      { from: "e2", to: "e4", say: "Paso 1: Controla el centro con el peón de rey (e2 a e4). Así abres paso a tu alfil y a tu dama.", reply: ["e7","e5"] },
+      { from: "g1", to: "f3", say: "Paso 2: Saca el caballo de rey a f3. Ataca el peón central enemigo y prepara el enroque.", reply: ["b8","c6"] },
+      { from: "f1", to: "c4", say: "Paso 3: Saca el alfil a c4 apuntando al punto más débil del rival (f7). ¡Listo para enrocar!", reply: ["f8","c5"] },
+      { from: "e1", to: "g1", say: "Paso 4: ¡Enroca en corto (e1 a g1)! Tu rey queda protegido y tu torre entra en juego.", reply: null }
+    ]
+  },
+  {
+    title: "2. Apertura Española / Ruy López (Presión clásica)",
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    steps: [
+      { from: "e2", to: "e4", say: "Paso 1: Ocupa el centro con e4.", reply: ["e7","e5"] },
+      { from: "g1", to: "f3", say: "Paso 2: Desarrolla el caballo a f3 atacando el centro.", reply: ["b8","c6"] },
+      { from: "f1", to: "b5", say: "Paso 3: Lleva el alfil a b5 presionando al caballo que defiende el peón de e5.", reply: ["a7","a6"] },
+      { from: "b5", to: "a4", say: "Paso 4: Retira el alfil a a4 manteniendo la presión sin perder la pieza.", reply: null }
+    ]
+  },
+  {
+    title: "3. Sistema Londres (Fácil, seguro y válido contra casi todo)",
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    steps: [
+      { from: "d2", to: "d4", say: "Paso 1: Peón de dama al centro (d2 a d4).", reply: ["d7","d5"] },
+      { from: "c1", to: "f4", say: "Paso 2: Saca el alfil de dama a f4 ANTES de cerrar con el peón de e3.", reply: ["g8","f6"] },
+      { from: "e2", to: "e3", say: "Paso 3: Refuerza el centro formando un triángulo sólido con el peón en e3.", reply: ["e7","e6"] },
+      { from: "g1", to: "f3", say: "Paso 4: Desarrolla el caballo a f3 y prepara el enroque tranquilo.", reply: null }
+    ]
+  }
+];
+let curOpening = 0, curStep = 0;
+
+// ============================================================================
+// RETOS DE TÁCTICA (MODO 2)
+// ============================================================================
+const TACTICS = [
+  {
+    title: "Reto 1 · El Tenedor de Caballo (Ataque doble)",
+    fen: "4k3/8/8/3q4/6N1/8/8/4K3 w - - 0 1",
+    hintFrom: "g4", hintTo: "f6",
+    answerFrom: "g4", answerTo: "f6",
+    prompt: "Mueven Blancas. Lleva tu caballo a una casilla desde la que dé jaque al Rey negro y ataque a su Dama a la vez.",
+    success: "¡Exacto! Cf6+ es un tenedor mortal: el Rey tiene que quitarse del jaque y te comes la Dama en la siguiente jugada."
+  },
+  {
+    title: "Reto 2 · La Clavada (Inmovilizar la Dama)",
+    fen: "4k3/8/2q5/8/8/8/4B3/4K3 w - - 0 1",
+    hintFrom: "e2", hintTo: "b5",
+    answerFrom: "e2", answerTo: "b5",
+    prompt: "Mueven Blancas. La Dama negra (c6) y su Rey (e8) están en la misma diagonal. ¡Clava la Dama con tu Alfil!",
+    success: "¡Magnífico! Ab5 clava la Dama contra su Rey: no puede apartarse porque dejaría al Rey en jaque."
+  },
+  {
+    title: "Reto 3 · Mate del Pasillo (Torre en 8ª fila)",
+    fen: "6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1",
+    hintFrom: "d1", hintTo: "d8",
+    answerFrom: "d1", answerTo: "d8",
+    prompt: "Mueven Blancas. El Rey negro está encerrado detrás de sus propios peones. ¡Dale jaque mate en una sola jugada!",
+    success: "¡Jaque Mate del Pasillo! Por eso en los torneos hay que abrir siempre una ventanita (h3 o g3) cuando los peones encierran al Rey."
+  },
+  {
+    title: "Reto 4 · Mate del Beso de la Dama",
+    fen: "6k1/5p1p/8/8/8/8/1B4Q1/6K1 w - - 0 1",
+    hintFrom: "g2", hintTo: "g7",
+    answerFrom: "g2", answerTo: "g7",
+    prompt: "Mueven Blancas. Tu Alfil en b2 protege la casilla g7. ¡Coloca la Dama pegada al Rey enemigo para dar mate!",
+    success: "¡Jaque Mate! La Dama apoyada por otra pieza delante del Rey es el remate más frecuente en torneos."
+  },
+  {
+    title: "Reto 5 · Regla de Oro: ¿Qué está sin defender?",
+    fen: "r1bqk2r/pppp1ppp/5n2/n1b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1",
+    hintFrom: "f3", hintTo: "e5",
+    answerFrom: "f3", answerTo: "e5",
+    prompt: "Mueven Blancas. El rival movió su caballo al borde (a5) y dejó un peón central sin defensa. ¡Captúralo gratis!",
+    success: "¡Bien visto! Antes de mover, pregunta siempre: ¿ha dejado el rival alguna pieza o peón sin defensa?"
+  }
+];
+let curTactic = 0;
+
+// ============================================================================
+// PARTIDA CON EL PROFESOR (MODO 3)
+// ============================================================================
+let aiDepth = 2;
+let coachMsg = "Tu turno con Blancas. Recuerda: empieza sacando un peón central (e4 o d4) y luego caballos antes que alfiles.";
+
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  selectedSq = null; legalMovesForSelected = []; hintMove = null; lastMove = null;
+  if (mode === 'openings') loadOpening(curOpening);
+  else if (mode === 'tactics') loadTactic(curTactic);
+  else if (mode === 'play') startNewGame();
+  else renderAll();
+}
+
+function loadOpening(idx) {
+  curOpening = idx; curStep = 0;
+  G = createInitialState(OPENINGS[idx].fen);
+  selectedSq = null; legalMovesForSelected = []; lastMove = null;
+  const st = OPENINGS[idx].steps[0];
+  hintMove = { from: algebraicToIdx(st.from), to: algebraicToIdx(st.to) };
+  speak(st.say);
+  renderAll();
+}
+
+function loadTactic(idx) {
+  curTactic = idx;
+  G = createInitialState(TACTICS[idx].fen);
+  selectedSq = null; legalMovesForSelected = []; hintMove = null; lastMove = null;
+  speak(TACTICS[idx].prompt);
+  renderAll();
+}
+
+function startNewGame() {
+  G = createInitialState();
+  selectedSq = null; legalMovesForSelected = []; hintMove = null; lastMove = null;
+  coachMsg = "Nueva partida iniciada. Ocupa el centro con e4 o d4, saca tus piezas menores y enroca pronto.";
+  speak(coachMsg);
+  renderAll();
+}
+
+function flipBoard() {
+  boardFlipped = !boardFlipped;
+  renderBoard();
+}
+
+function renderAll() {
+  renderBoard();
+  renderSidePanel();
+}
+
+function renderBoard() {
+  const el = document.getElementById('board');
+  el.innerHTML = '';
+  const checkW = inCheck(G, 'w'), checkB = inCheck(G, 'b');
+
+  for (let i = 0; i < 64; i++) {
+    const r = boardFlipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8);
+    const c = boardFlipped ? 7 - (i % 8) : (i % 8);
+    const sq = r * 8 + c;
+    const div = document.createElement('div');
+    const isLight = (r + c) % 2 === 0;
+    div.className = 'sq ' + (isLight ? 'light' : 'dark');
+
+    if (selectedSq === sq) div.classList.add('selected');
+    if (legalMovesForSelected.some(m => m.to === sq)) div.classList.add('legal');
+    if (G.board[sq]) div.classList.add('has-piece');
+    if (lastMove && (lastMove.from === sq || lastMove.to === sq)) div.classList.add('last-move');
+    if (hintMove && hintMove.from === sq) div.classList.add('hint-from');
+    if (hintMove && hintMove.to === sq) div.classList.add('hint-to');
+    if ((checkW && G.board[sq] === 'wK') || (checkB && G.board[sq] === 'bK')) div.classList.add('in-check');
+
+    if (c === (boardFlipped ? 7 : 0)) {
+      const sp = document.createElement('span');
+      sp.className = 'coord-rank'; sp.textContent = (8 - r);
+      div.appendChild(sp);
+    }
+    if (r === (boardFlipped ? 0 : 7)) {
+      const sp = document.createElement('span');
+      sp.className = 'coord-file'; sp.textContent = FILES[c];
+      div.appendChild(sp);
+    }
+
+    const p = G.board[sq];
+    if (p) {
+      const pSpan = document.createElement('span');
+      pSpan.className = p[0] === 'w' ? 'piece-white' : 'piece-black';
+      pSpan.textContent = UNICODE[p];
+      div.appendChild(pSpan);
+    }
+
+    div.onclick = () => onSquareClick(sq);
+    el.appendChild(div);
+  }
+
+  const badge = document.getElementById('turn-badge');
+  const legal = getLegalMoves(G);
+  if (legal.length === 0) {
+    badge.textContent = inCheck(G, G.turn) ? (G.turn === 'w' ? '🏆 Jaque Mate (Ganan Negras)' : '🏆 Jaque Mate (Ganan Blancas)') : '🤝 Tablas por Ahogado';
+  } else {
+    badge.textContent = (G.turn === 'w' ? 'Turno: Blancas' : 'Turno: Negras') + (inCheck(G, G.turn) ? ' · ⚠️ ¡JAQUE!' : '');
+  }
+}
+
+function onSquareClick(sq) {
+  if (currentMode === 'cheat') return;
+  const move = legalMovesForSelected.find(m => m.to === sq);
+  if (move) {
+    handlePlayerMove(move);
+    return;
+  }
+  const p = G.board[sq];
+  if (p && p[0] === G.turn && (currentMode !== 'play' || G.turn === 'w')) {
+    selectedSq = sq;
+    legalMovesForSelected = getLegalMoves(G).filter(m => m.from === sq);
+    renderBoard();
+  } else {
+    selectedSq = null;
+    legalMovesForSelected = [];
+    renderBoard();
+  }
+}
+
+function handlePlayerMove(move) {
+  selectedSq = null; legalMovesForSelected = [];
+
+  if (currentMode === 'openings') {
+    const op = OPENINGS[curOpening];
+    const st = op.steps[curStep];
+    if (!st) return;
+    const expFrom = algebraicToIdx(st.from), expTo = algebraicToIdx(st.to);
+    if (move.from === expFrom && move.to === expTo) {
+      G = applyMove(G, move);
+      lastMove = move;
+      if (st.reply) {
+        const rFrom = algebraicToIdx(st.reply[0]), rTo = algebraicToIdx(st.reply[1]);
+        const rMove = getLegalMoves(G).find(m => m.from === rFrom && m.to === rTo);
+        if (rMove) { G = applyMove(G, rMove); lastMove = rMove; }
+      }
+      curStep++;
+      if (curStep < op.steps.length) {
+        const nxt = op.steps[curStep];
+        hintMove = { from: algebraicToIdx(nxt.from), to: algebraicToIdx(nxt.to) };
+        speak(nxt.say);
+      } else {
+        hintMove = null;
+        speak("¡Excelente! Has completado la apertura aplicando todas las reglas de oro.");
+      }
+      renderAll();
+    } else {
+      speak("Esa no es la jugada de la lección. Sigue la casilla verde hacia la amarilla.");
+    }
+    return;
+  }
+
+  if (currentMode === 'tactics') {
+    const tac = TACTICS[curTactic];
+    if (move.from === algebraicToIdx(tac.answerFrom) && move.to === algebraicToIdx(tac.answerTo)) {
+      G = applyMove(G, move);
+      lastMove = move;
+      hintMove = null;
+      coachMsg = "✅ " + tac.success;
+      speak(tac.success);
+      renderAll();
+    } else {
+      coachMsg = "❌ Casi, pero hay una jugada aún más fuerte. Pulsa 'Pista' si quieres ver la casilla.";
+      speak("Casi, prueba otra jugada más fuerte.");
+      renderSidePanel();
+    }
+    return;
+  }
+
+  if (currentMode === 'play') {
+    G = applyMove(G, move);
+    lastMove = move;
+    hintMove = null;
+    renderAll();
+
+    const legal = getLegalMoves(G);
+    if (legal.length === 0) {
+      coachMsg = inCheck(G, G.turn) ? "🏆 ¡JAQUE MATE! ¡Gran partida!" : "🤝 Tablas por ahogado.";
+      speak(coachMsg);
+      renderSidePanel();
+      return;
+    }
+    setTimeout(makeAIMove, 260);
+  }
+}
+
+function makeAIMove() {
+  const m = findBestMove(G, aiDepth);
+  if (!m) return;
+  const pieceMoved = G.board[m.from];
+  const wasCapture = !!G.board[m.to];
+  G = applyMove(G, m);
+  lastMove = m;
+
+  // Generar comentario pedagógico del Profesor
+  const legalW = getLegalMoves(G);
+  if (legalW.length === 0) {
+    coachMsg = inCheck(G, 'w') ? "⚠️ Jaque Mate. No pasa nada, analiza en qué jugada dejaste descubierto el rey y prueba de nuevo." : "🤝 Tablas por ahogado.";
+  } else if (inCheck(G, 'w')) {
+    coachMsg = "⚠️ ¡Cuidado! El profesor te ha dado JAQUE en " + idxToAlgebraic(m.to) + ". Tienes que proteger o mover tu Rey.";
+  } else if (wasCapture) {
+    coachMsg = "El rival ha capturado en " + idxToAlgebraic(m.to) + ". Comprueba si te ha quedado alguna pieza desprotegida o si puedes recapturar.";
+  } else if (m.castle) {
+    coachMsg = "El rival ha enrocado para proteger su Rey. Si aún no has enrocado, hazlo pronto.";
+  } else {
+    coachMsg = "El rival jugó a " + idxToAlgebraic(m.to) + " (" + pieceName(pieceMoved[1]) + "). Pregúntate: ¿qué amenaza esa pieza ahora?";
+  }
+  speak(coachMsg);
+  renderAll();
+}
+
+function pieceName(t) {
+  return { P:'Peón', N:'Caballo', B:'Alfil', R:'Torre', Q:'Dama', K:'Rey' }[t] || 'Pieza';
+}
+
+function recommendPlayerMove() {
+  const m = findBestMove(G, 2);
+  if (!m) return;
+  hintMove = { from: m.from, to: m.to };
+  const p = G.board[m.from];
+  const cap = G.board[m.to];
+  let reason = "";
+  if (m.castle) reason = "Enroca ahora para poner a salvo tu Rey y activar la Torre.";
+  else if (inCheck(applyMove(G, m), 'b')) reason = "Esta jugada da JAQUE al Rey rival y gana iniciativa.";
+  else if (cap) reason = "Captura la pieza enemiga en " + idxToAlgebraic(m.to) + " con ventaja.";
+  else if (p[1] === 'N' || p[1] === 'B') reason = "Desarrolla tu " + pieceName(p[1]) + " hacia " + idxToAlgebraic(m.to) + " para controlar el centro.";
+  else reason = "Mueve tu " + pieceName(p[1]) + " de " + idxToAlgebraic(m.from) + " a " + idxToAlgebraic(m.to) + " para mejorar tu posición.";
+
+  coachMsg = "💡 Consejo del Profesor: " + reason;
+  speak(reason);
+  renderAll();
+}
+
+function undoMove() {
+  if (G.history.length < 2) return;
+  for (let i = 0; i < 2; i++) {
+    const prev = G.history.pop();
+    G.board = prev.board; G.turn = prev.turn; G.castling = prev.castling; G.ep = prev.ep;
+    G.moveList.pop();
+  }
+  hintMove = null; lastMove = null;
+  coachMsg = "Jugada deshecha. Prueba otra variante con tranquilidad.";
+  renderAll();
+}
+
+function showTacticHint() {
+  const tac = TACTICS[curTactic];
+  hintMove = { from: algebraicToIdx(tac.hintFrom), to: algebraicToIdx(tac.hintTo) };
+  speak("Fíjate en la casilla verde y llévala a la casilla amarilla.");
+  renderBoard();
+}
+
+function renderSidePanel() {
+  const p = document.getElementById('side-panel');
+  if (currentMode === 'openings') {
+    const op = OPENINGS[curOpening];
+    const st = op.steps[curStep];
+    const msg = st ? st.say : "✅ ¡Apertura completada! Puedes repetirla o elegir otra apertura de la lista.";
+    p.innerHTML = `
+      <div class="lesson-list">
+        ${OPENINGS.map((o, i) => `<button class="lesson-item ${i===curOpening?'active':''}" onclick="loadOpening(${i})">${o.title}</button>`).join('')}
+      </div>
+      <div class="coach-box">
+        <div class="coach-title">👨‍🏫 Profesor de Apertura (${Math.min(curStep+1, op.steps.length)} / ${op.steps.length})</div>
+        <div>${msg}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="loadOpening(${curOpening})">🔄 Repetir esta apertura</button>
+      </div>
+      <div class="rule-card">
+        <h3>Las 4 Reglas de Oro en Apertura</h3>
+        <p>1) Ocupa el centro (e4/d4). 2) Saca caballos antes que alfiles. 3) No saques la Dama muy pronto. 4) Enroca antes de la jugada 10.</p>
+      </div>
+    `;
+  } else if (currentMode === 'tactics') {
+    const tac = TACTICS[curTactic];
+    const msg = coachMsg && (coachMsg.startsWith('✅') || coachMsg.startsWith('❌')) ? coachMsg : tac.prompt;
+    p.innerHTML = `
+      <div class="lesson-list">
+        ${TACTICS.map((t, i) => `<button class="lesson-item ${i===curTactic?'active':''}" onclick="coachMsg=''; loadTactic(${i})">${t.title}</button>`).join('')}
+      </div>
+      <div class="coach-box">
+        <div class="coach-title">🎯 Reto Táctico</div>
+        <div>${msg}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="showTacticHint()">💡 Ver Pista en el Tablero</button>
+        <button class="btn" onclick="coachMsg=''; loadTactic(${curTactic})">🔄 Reiniciar Reto</button>
+        <button class="btn btn-green" onclick="coachMsg=''; loadTactic(${(curTactic+1)%TACTICS.length})">Siguiente Reto ➡️</button>
+      </div>
+    `;
+  } else if (currentMode === 'play') {
+    p.innerHTML = `
+      <div class="coach-box">
+        <div class="coach-title">👨‍🏫 Comentario en Vivo del Profesor</div>
+        <div>${coachMsg}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="recommendPlayerMove()">💡 ¿Qué me recomiendas?</button>
+        <button class="btn" onclick="undoMove()">↩️ Deshacer jugada</button>
+        <button class="btn btn-primary" onclick="startNewGame()">🔄 Nueva Partida</button>
+      </div>
+      <div class="rule-card">
+        <h3>Nivel del Profesor Rival</h3>
+        <div class="btn-row" style="margin-bottom:0;">
+          <button class="btn ${aiDepth===1?'btn-green':''}" onclick="aiDepth=1; renderSidePanel()">Nivel 1: Suave</button>
+          <button class="btn ${aiDepth===2?'btn-green':''}" onclick="aiDepth=2; renderSidePanel()">Nivel 2: Torneo</button>
+          <button class="btn ${aiDepth===3?'btn-green':''}" onclick="aiDepth=3; renderSidePanel()">Nivel 3: Reto</button>
+        </div>
+      </div>
+      <div class="moves-log"><strong>Historial:</strong> ${G.moveList.join(' · ') || 'Sin jugadas todavía.'}</div>
+    `;
+  } else {
+    p.innerHTML = `
+      <div class="coach-box">
+        <div class="coach-title">🏆 Las 5 Preguntas Antes de Soltar la Pieza</div>
+        <div>Memoriza esta lista antes de cada jugada en el campeonato. ¡Evita el 90 % de los errores!</div>
+      </div>
+      <div class="rule-card"><h3>1. ¿Me da JAQUE o amenaza mate?</h3><p>Mira siempre si el Rey está seguro antes de atacar tú.</p></div>
+      <div class="rule-card"><h3>2. ¿Me ha dejado algo SIN DEFENSA?</h3><p>Antes de pensar tu plan, comprueba si el rival ha dejado una pieza o peón gratis.</p></div>
+      <div class="rule-card"><h3>3. Si muevo ahí, ¿MI PIEZA queda defendida?</h3><p>Nunca dejes una pieza suelta donde puedan comerla gratis (ni olvides si vale más que la que comes).</p></div>
+      <div class="rule-card"><h3>4. ¿Ya he ENROCADO?</h3><p>Si tu Rey sigue en el centro después de la jugada 10, prioriza enrocar cuanto antes.</p></div>
+      <div class="rule-card"><h3>5. ¿Están trabajando MIS TORRES?</h3><p>Las torres necesitan columnas abiertas. Conéctalas entre sí tras el enroque.</p></div>
+      <button class="btn btn-primary" onclick="speak('Las cinco preguntas de oro antes de soltar la pieza: Uno, me da jaque o mate. Dos, ha dejado algo sin defensa. Tres, mi pieza queda defendida. Cuatro, ya he enrocado. Cinco, están trabajando mis torres.')">🔊 Escuchar Chuleta en Voz Alta</button>
+    `;
+  }
+}
+
+loadOpening(0);
+</script>
+</body>
+</html>
