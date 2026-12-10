@@ -766,7 +766,12 @@ const LEVELS = [
 let curLevel = 1;
 let autoCoach = true;
 let rivalExplanation = "Partida lista. Tú llevas las Blancas.";
-let playerRecommendation = "Te recomiendo empezar ocupando el centro con el peón de rey (e2 a e4) o el de dama (d2 a d4).";
+let brainAnalysis = {
+  enemy: "El rival aún tiene todas sus piezas en salida.",
+  goal: "Objetivo de Apertura: domina el centro (e4/d4), saca caballos y alfiles y enroca pronto.",
+  defend: "Todas tus piezas están seguras.",
+  options: []
+};
 let recommendedMoveObj = null;
 
 function setMode(mode, btn) {
@@ -812,9 +817,9 @@ function loadTactic(idx) {
 function startNewGame() {
   G = createInitialState();
   selectedSq = null; legalMovesForSelected = []; hintMove = null; lastMove = null;
-  rivalExplanation = "Nueva partida iniciada. Tú juegas con Blancas y el Profesor responde con Negras.";
+  rivalExplanation = "Nueva partida iniciada (cada partida usa defensas distintas). Tú juegas con Blancas.";
   computeRecommendation(false);
-  speak(rivalExplanation + " " + playerRecommendation);
+  speak(rivalExplanation + " " + brainAnalysis.goal);
   renderAll();
 }
 
@@ -989,30 +994,108 @@ function explainRivalMove(pieceMoved, m, wasCapture) {
   return "Muevo mi " + pieceName(pieceMoved[1]) + " a " + dest + " para mejorar su actividad.";
 }
 
-function computeRecommendation(shouldHighlight = true) {
-  const m = findBestMove(G, 2, 0);
-  if (!m) { recommendedMoveObj = null; playerRecommendation = "No quedan jugadas legales."; return; }
-  recommendedMoveObj = m;
-  if (shouldHighlight || autoCoach) hintMove = { from: m.from, to: m.to };
-
-  const p = G.board[m.from];
-  const cap = G.board[m.to];
+function describeMoveReason(state, m) {
+  const p = state.board[m.from];
+  const cap = state.board[m.to];
   const fromAlg = idxToAlgebraic(m.from), toAlg = idxToAlgebraic(m.to);
-  let reason = "";
+  if (m.castle) return `Enrocar (${fromAlg} ➔ ${toAlg}) para proteger al Rey y conectar las torres.`;
+  if (inCheck(applyMove(state, m), 'b')) return `${pieceName(p[1])} ${fromAlg} ➔ ${toAlg}: da JAQUE y obliga al rival a defenderse.`;
+  if (cap) return `${pieceName(p[1])} ${fromAlg} ➔ ${toAlg}: captura su ${pieceName(cap[1])} y ganas material.`;
+  if (p[1] === 'N' || p[1] === 'B') return `${pieceName(p[1])} ${fromAlg} ➔ ${toAlg}: desarrolla pieza menor hacia el centro y despeja el enroque.`;
+  if (p[1] === 'P' && (m.to === 28 || m.to === 27 || m.to === 36 || m.to === 35)) return `Peón ${fromAlg} ➔ ${toAlg}: ocupa el centro del tablero y abre paso a tus piezas.`;
+  if (p[1] === 'R') return `Torre ${fromAlg} ➔ ${toAlg}: activa la torre hacia columna abierta o centro.`;
+  return `${pieceName(p[1])} ${fromAlg} ➔ ${toAlg}: mejora la coordinación de tus piezas.`;
+}
 
-  if (m.castle) reason = "Enroca ahora (" + fromAlg + " a " + toAlg + ") para proteger a tu Rey y conectar las torres.";
-  else if (inCheck(applyMove(G, m), 'b')) reason = "Juega " + pieceName(p[1]) + " de " + fromAlg + " a " + toAlg + " dando JAQUE al Rey rival.";
-  else if (cap) reason = "Captura su " + pieceName(cap[1]) + " en " + toAlg + " con tu " + pieceName(p[1]) + " de " + fromAlg + " porque ganas material.";
-  else if (p[1] === 'N' || p[1] === 'B') reason = "Desarrolla tu " + pieceName(p[1]) + " de " + fromAlg + " a " + toAlg + " para controlar el centro y acercarte al enroque.";
-  else if (p[1] === 'P' && (m.to === 28 || m.to === 27 || m.to === 36 || m.to === 35)) reason = "Ocupa el centro moviendo tu peón de " + fromAlg + " a " + toAlg + ".";
-  else reason = "Mueve tu " + pieceName(p[1]) + " de " + fromAlg + " a " + toAlg + " para mejorar tu posición y proteger tus piezas.";
+function findTopMoves(state, count = 2, depth = 2) {
+  const moves = getLegalMoves(state);
+  if (!moves.length) return [];
+  const max = (state.turn === 'w');
+  const scored = [];
+  moves.sort((a, b) => (state.board[b.to] ? 1 : 0) - (state.board[a.to] ? 1 : 0));
+  for (const m of moves) {
+    const val = minimax(applyMove(state, m), depth - 1, -Infinity, Infinity, !max);
+    scored.push({ m, val });
+  }
+  scored.sort((a, b) => max ? b.val - a.val : a.val - b.val);
+  return scored.slice(0, count).map(s => s.m);
+}
 
-  playerRecommendation = reason;
+function computeRecommendation(shouldHighlight = true) {
+  // 1. Analizar piezas blancas atacadas (qué defender)
+  const attackedDanger = [];
+  const attackedSafe = [];
+  for (let sq = 0; sq < 64; sq++) {
+    const p = G.board[sq];
+    if (p && p[0] === 'w' && p[1] !== 'K') {
+      if (isSquareAttacked(G, sq, 'b')) {
+        const defended = isSquareAttacked(G, sq, 'w');
+        const label = `${pieceName(p[1])} en ${idxToAlgebraic(sq)}`;
+        if (!defended) attackedDanger.push(label);
+        else attackedSafe.push(label);
+      }
+    }
+  }
+  const defendMsg = attackedDanger.length
+    ? `⚠️ ¡PELIGRO! Sin defensa: ${attackedDanger.join(', ')}. Sálvalas o defiéndelas antes de atacar.`
+    : (attackedSafe.length ? `Tus piezas atacadas (${attackedSafe.join(', ')}) están defendidas, pero vigílalas.` : "Todas tus piezas están seguras ahora mismo.");
+
+  // 2. Analizar tablero enemigo (piezas rivales sin defensa y estado de su Rey)
+  const enemyLoose = [];
+  for (let sq = 0; sq < 64; sq++) {
+    const p = G.board[sq];
+    if (p && p[0] === 'b' && p[1] !== 'K' && p[1] !== 'P') {
+      if (!isSquareAttacked(G, sq, 'b')) enemyLoose.push(`${pieceName(p[1])} en ${idxToAlgebraic(sq)}`);
+    }
+  }
+  const bKingSq = findKing(G, 'b');
+  const bKingState = (bKingSq === 4) ? "Su Rey sigue en el centro (e8) sin enrocar." : "Su Rey ya se ha apartado/enrocado.";
+  const enemyMsg = (enemyLoose.length ? `Tiene sin defensa: ${enemyLoose.slice(0,3).join(', ')}. ` : "Sus piezas mayores están defendidas. ") + bKingState;
+
+  // 3. Establecer objetivo estratégico de la fase
+  let goalMsg = "";
+  if (inCheck(G, 'w')) goalMsg = "🚨 Objetivo inmediato: salir del JAQUE protegiendo o moviendo tu Rey.";
+  else if (attackedDanger.length) goalMsg = "🛡️ Objetivo prioritario: defender o apartar tu pieza amenazada antes de perder material.";
+  else if (G.moveList.length < 14) goalMsg = "🎯 Objetivo de Apertura: domina el centro (e4/d4), saca tus caballos y alfiles, y enroca pronto.";
+  else goalMsg = "🎯 Objetivo de Medio Juego: conecta tus torres, busca piezas rivales sin defensa y mejora tu pieza más dormida.";
+
+  // 4. Calcular las 2 mejores alternativas
+  const top = findTopMoves(G, 2, 2);
+  recommendedMoveObj = top[0] || null;
+  if (recommendedMoveObj && (shouldHighlight || autoCoach)) {
+    hintMove = { from: recommendedMoveObj.from, to: recommendedMoveObj.to };
+  }
+  const options = top.map((m, i) => ({
+    move: m,
+    label: i === 0 ? "Opción A (Principal)" : "Opción B (Alternativa)",
+    reason: describeMoveReason(G, m)
+  }));
+
+  brainAnalysis = { enemy: enemyMsg, goal: goalMsg, defend: defendMsg, options };
+}
+
+function getOpeningVarietyMove() {
+  const n = G.moveList.length;
+  const legal = getLegalMoves(G);
+  const pick = (pairs) => {
+    const valid = pairs.map(([f, t]) => legal.find(m => m.from === algebraicToIdx(f) && m.to === algebraicToIdx(t))).filter(Boolean);
+    return valid.length ? valid[Math.floor(Math.random() * valid.length)] : null;
+  };
+  if (n === 1) {
+    const first = G.moveList[0];
+    if (first === 'e2-e4') return pick([['e7','e5'],['c7','c5'],['e7','e6'],['c7','c6'],['d7','d5']]);
+    if (first === 'd2-d4') return pick([['d7','d5'],['g8','f6'],['e7','e6'],['c7','c5']]);
+    return pick([['e7','e5'],['d7','d5'],['g8','f6'],['b8','c6']]);
+  }
+  if (n === 3) {
+    return pick([['b8','c6'],['g8','f6'],['d7','d5'],['e7','e6'],['g7','g6']]);
+  }
+  return null;
 }
 
 function makeAIMove() {
   const lvl = LEVELS.find(l => l.id === curLevel) || LEVELS[0];
-  const m = findBestMove(G, lvl.depth, lvl.rand);
+  const m = getOpeningVarietyMove() || findBestMove(G, lvl.depth, lvl.rand);
   if (!m) return;
   const pieceMoved = G.board[m.from];
   const wasCapture = !!G.board[m.to];
@@ -1021,21 +1104,19 @@ function makeAIMove() {
 
   const legalW = getLegalMoves(G);
   if (legalW.length === 0) {
-    rivalExplanation = inCheck(G, 'w') ? "⚠️ Jaque Mate. No pasa nada, revisa en qué jugada dejaste descubierto al rey y vuelve a intentarlo." : "🤝 Tablas por ahogado.";
-    playerRecommendation = "Partida finalizada.";
+    rivalExplanation = inCheck(G, 'w') ? "⚠️ Jaque Mate. Revisa en qué jugada dejaste descubierto al rey y vuelve a intentarlo." : "🤝 Tablas por ahogado.";
+    brainAnalysis = { enemy: rivalExplanation, goal: "Partida finalizada.", defend: "", options: [] };
     speak(rivalExplanation);
     renderAll();
     return;
   }
 
   rivalExplanation = explainRivalMove(pieceMoved, m, wasCapture);
-  if (autoCoach) {
-    computeRecommendation(true);
-    speak(rivalExplanation + " " + playerRecommendation);
+  computeRecommendation(autoCoach);
+  if (autoCoach && brainAnalysis.options.length) {
+    speak(rivalExplanation + " " + brainAnalysis.goal + " " + brainAnalysis.options[0].reason);
   } else {
-    hintMove = null;
-    recommendedMoveObj = null;
-    playerRecommendation = "Tu turno. Piensa tu jugada o pulsa «¿Qué me recomiendas?» si quieres una pista.";
+    if (!autoCoach) hintMove = null;
     speak(rivalExplanation);
   }
   renderAll();
@@ -1044,8 +1125,24 @@ function makeAIMove() {
 function askProfessorNow() {
   if (G.turn !== 'w') return;
   computeRecommendation(true);
-  speak(playerRecommendation);
+  if (brainAnalysis.options.length) {
+    speak(brainAnalysis.goal + " " + brainAnalysis.defend + " " + brainAnalysis.options[0].reason);
+  }
   renderAll();
+}
+
+function previewOption(idx) {
+  const opt = brainAnalysis.options[idx];
+  if (!opt) return;
+  hintMove = { from: opt.move.from, to: opt.move.to };
+  speak(opt.reason);
+  renderBoard();
+}
+
+function playOption(idx) {
+  const opt = brainAnalysis.options[idx];
+  if (!opt || currentMode !== 'play' || G.turn !== 'w') return;
+  handlePlayerMove(opt.move);
 }
 
 function undoMove() {
@@ -1119,18 +1216,30 @@ function renderSidePanel() {
         <div>${rivalExplanation}</div>
       </div>
       <div class="coach-box">
-        <div class="coach-title"><span>💡 Qué te recomiendo hacer ahora (Blancas)</span><button class="btn" style="padding:4px 9px;font-size:0.82rem;" onclick="speak('${playerRecommendation.replace(/'/g,"")}')">🔊</button></div>
-        <div>${playerRecommendation}</div>
+        <div class="coach-title"><span>🧠 Cerebro Pensante (Visión Global en 4 Pasos)</span><button class="btn" style="padding:4px 9px;font-size:0.82rem;" onclick="askProfessorNow()">🔊</button></div>
+        <div style="font-size:0.93rem; display:flex; flex-direction:column; gap:6px;">
+          <div><strong>1. 👁️ Tablero enemigo:</strong> ${brainAnalysis.enemy}</div>
+          <div><strong>2. 🎯 Objetivo ahora:</strong> ${brainAnalysis.goal}</div>
+          <div><strong>3. 🛡️ Tus piezas:</strong> ${brainAnalysis.defend}</div>
+          <div><strong>4. ♟️ Alternativas recomendadas:</strong></div>
+          ${brainAnalysis.options.map((o, i) => `
+            <div style="background:#1e293b; border:1px solid #475569; border-radius:8px; padding:8px 10px;">
+              <div><strong>${o.label}:</strong> ${o.reason}</div>
+              <div class="btn-row" style="margin:6px 0 0;">
+                <button class="btn btn-gold" style="padding:5px 10px; font-size:0.84rem;" onclick="previewOption(${i})">👁️ Ver en tablero</button>
+                <button class="btn btn-green" style="padding:5px 10px; font-size:0.84rem;" onclick="playOption(${i})">▶️ Jugar esta</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-gold" onclick="askProfessorNow()">💡 ¿Qué me recomiendas?</button>
-        ${recommendedMoveObj ? `<button class="btn btn-green" onclick="executeRecommendedMove()">▶️ Hacer jugada recomendada</button>` : ''}
         <button class="btn" onclick="undoMove()">↩️ Deshacer</button>
-        <button class="btn btn-primary" onclick="startNewGame()">🔄 Nueva Partida</button>
+        <button class="btn btn-primary" onclick="startNewGame()">🔄 Nueva Partida (Otra defensa)</button>
       </div>
       <label class="toggle-row">
         <input type="checkbox" ${autoCoach?'checked':''} onchange="autoCoach=this.checked; if(autoCoach) askProfessorNow();">
-        <span><strong>Modo Guía Continua:</strong> el Profesor me recomienda jugada tras cada movimiento suyo</span>
+        <span><strong>Modo Guía Continua:</strong> marcar la Opción A en el tablero tras cada jugada suya</span>
       </label>
       <div class="rule-card">
         <h3>5 Niveles Progresivos (${lvl.name})</h3>
