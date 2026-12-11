@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partida de Ajedrez en Remoto · 2 Alumnos</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc;
+    --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e; --gold: #f59e0b;
+    --sq-light: #f0d9b5; --sq-dark: #b58863;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    background: #1e293b; border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px;
+  }
+  header h1 { margin: 0; font-size: 1.35rem; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+  .main-grid { display: grid; grid-template-columns: minmax(300px, 500px) 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .board-wrap {
+    width: 100%; aspect-ratio: 1 / 1; border: 4px solid #475569; border-radius: 8px; overflow: hidden;
+    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+    user-select: none; touch-action: manipulation;
+  }
+  .sq { display: flex; align-items: center; justify-content: center; font-size: clamp(26px, 5vw, 44px); cursor: pointer; position: relative; }
+  .sq.light { background: var(--sq-light); }
+  .sq.dark { background: var(--sq-dark); }
+  .sq.selected { box-shadow: inset 0 0 0 4px #2563eb; background: #93c5fd !important; }
+  .sq.legal::after { content: ''; width: 28%; height: 28%; border-radius: 50%; background: rgba(34, 197, 94, 0.78); position: absolute; pointer-events: none; }
+  .sq.legal.has-piece::after { width: 82%; height: 82%; background: transparent; border: 4px solid rgba(239, 68, 68, 0.85); }
+  .sq.last-move { background-color: rgba(250, 204, 21, 0.45) !important; }
+  .sq.in-check { background: #ef4444 !important; }
+  .coord-rank { position: absolute; top: 2px; left: 3px; font-size: 10px; font-weight: 700; opacity: 0.65; pointer-events: none; color: #111; }
+  .coord-file { position: absolute; bottom: 1px; right: 3px; font-size: 10px; font-weight: 700; opacity: 0.65; pointer-events: none; color: #111; }
+  .piece-span { pointer-events: none; line-height: 1; }
+  .piece-white { color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000, 1px 0 1px #000, -1px 0 1px #000; }
+  .piece-black { color: #111827; text-shadow: 0 0 2px rgba(255,255,255,0.45); }
+  .box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .box h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); }
+  input[type="text"] {
+    width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid #475569;
+    background: #1e293b; color: #fff; font-size: 1rem; margin-bottom: 8px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .btn {
+    background: #334155; color: #fff; border: 1px solid #475569; border-radius: 10px;
+    padding: 10px 14px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+  }
+  .btn:hover { background: #475569; }
+  .btn-green { background: #15803d; border-color: #22c55e; }
+  .btn-blue { background: #0284c7; border-color: #38bdf8; }
+  .btn-gold { background: #b45309; border-color: #f59e0b; }
+  .code-big {
+    font-size: 2rem; font-weight: 900; letter-spacing: 6px; color: #fbbf24;
+    text-align: center; padding: 8px; background: #1e293b; border-radius: 10px; margin: 8px 0;
+  }
+  .status-pill { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 0.9rem; font-weight: 700; background: #334155; margin-top: 8px; }
+  .log { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; max-height: 110px; overflow-y: auto; font-size: 0.9rem; color: #cbd5e1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>🌐 Partida de Ajedrez en Remoto (2 Alumnos)</h1>
+      <p>Juega en directo desde casa sin registro: crea una mesa o introduce el código de 4 cifras de tu compañero</p>
+    </div>
+    <button id="btn-voice" class="btn btn-blue" onclick="toggleVoice()">🔊 Voz: ACTIVADA</button>
+  </header>
+
+  <div class="main-grid">
+    <div class="card">
+      <div id="board" class="board-wrap"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span id="turn-badge" class="status-pill">Sin conectar · Tablero listo</span>
+        <button class="btn" onclick="boardFlipped=!boardFlipped; renderBoard()">🔄 Girar tablero</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="box" id="lobby-box">
+        <h3>1. Identifícate (solo tu nombre de pila)</h3>
+        <input type="text" id="player-name" placeholder="Tu nombre (ej: Pepe)" value="">
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="createRoom()">♟️ Crear Mesa (Juego con Blancas)</button>
+        </div>
+        <div style="margin: 12px 0 6px; color:#94a3b8; font-weight:700;">— O únete a la mesa de un compañero —</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="join-code" placeholder="Código de 4 cifras (ej: 4821)" style="margin:0; flex:1;">
+          <button class="btn btn-blue" onclick="joinRoom()">🤝 Unirse (Negras)</button>
+        </div>
+      </div>
+
+      <div class="box" id="room-status-box" style="display:none;">
+        <h3>2. Sala en Directo</h3>
+        <div id="room-info"></div>
+        <div id="code-display" class="code-big" style="display:none;"></div>
+        <div class="btn-row" id="room-actions"></div>
+      </div>
+
+      <div class="box">
+        <h3>3. Saludos rápidos y Plan B (WhatsApp)</h3>
+        <div class="btn-row">
+          <button class="btn" onclick="sendChat('👋 ¡Hola! Listo para jugar')">👋 ¡Hola!</button>
+          <button class="btn" onclick="sendChat('👍 ¡Buena jugada!')">👍 ¡Buena jugada!</button>
+          <button class="btn" onclick="sendChat('☕ Dame un segundo')">☕ Un segundo</button>
+          <button class="btn btn-gold" onclick="shareWhatsAppState()">📲 Enviar jugada por WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="log" id="chat-log"><strong>Registro:</strong> Esperando conexión o jugada...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const UNICODE = { wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙', bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟' };
+const FILES = ['a','b','c','d','e','f','g','h'];
+let voiceEnabled = true, boardFlipped = false;
+let selectedSq = null, legalMovesForSelected = [], lastMove = null;
+let myColor = null; // 'w', 'b', o null (modo local/WhatsApp)
+let peer = null, conn = null, roomCode = null;
+let G = null;
+
+function speak(text) {
+  if (!voiceEnabled || !('speechSynthesis' in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[♟️🌐👋👍☕📲🔄🤝⚠️🏆]/g, ''));
+  u.lang = 'es-ES'; u.rate = 0.84;
+  window.speechSynthesis.speak(u);
+}
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const b = document.getElementById('btn-voice');
+  b.textContent = voiceEnabled ? '🔊 Voz: ACTIVADA' : '🔇 Voz: DESACTIVADA';
+}
+function logMsg(txt) {
+  const el = document.getElementById('chat-log');
+  el.innerHTML = `<div>${txt}</div>` + el.innerHTML;
+}
+
+// ============================================================================
+// MOTOR DE AJEDREZ LEGAL COMPLETO
+// ============================================================================
+function createInitialState(fen) {
+  const parts = (fen || "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1").split(' ');
+  const b = Array(64).fill(null);
+  const rows = parts[0].split('/');
+  for (let r = 0; r < 8; r++) {
+    let c = 0;
+    for (const ch of rows[r]) {
+      if (ch >= '1' && ch <= '8') c += parseInt(ch, 10);
+      else { b[r * 8 + c] = (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toUpperCase(); c++; }
+    }
+  }
+  return { board: b, turn: parts[1] || 'w', castling: parts[2] || 'KQkq', ep: parts[3] && parts[3] !== '-' ? algebraicToIdx(parts[3]) : null, moveList: [] };
+}
+function cloneState(s) { return { board: s.board.slice(), turn: s.turn, castling: s.castling, ep: s.ep, moveList: s.moveList.slice() }; }
+function idxToAlgebraic(idx) { return FILES[idx % 8] + (8 - Math.floor(idx / 8)); }
+function algebraicToIdx(alg) { return (8 - parseInt(alg[1], 10)) * 8 + FILES.indexOf(alg[0]); }
+function stateToFen(s) {
+  let fen = '';
+  for (let r = 0; r < 8; r++) {
+    let empty = 0;
+    for (let c = 0; c < 8; c++) {
+      const p = s.board[r * 8 + c];
+      if (!p) empty++;
+      else { if (empty) { fen += empty; empty = 0; } fen += (p[0] === 'w' ? p[1] : p[1].toLowerCase()); }
+    }
+    if (empty) fen += empty;
+    if (r < 7) fen += '/';
+  }
+  return `${fen} ${s.turn} ${s.castling || '-'} ${s.ep !== null ? idxToAlgebraic(s.ep) : '-'} 0 1`;
+}
+
+function isSquareAttacked(state, sq, byColor) {
+  const b = state.board, r = Math.floor(sq / 8), c = sq % 8;
+  const pDir = (byColor === 'w') ? 1 : -1;
+  for (const dc of [-1, 1]) {
+    const pr = r + pDir, pc = c + dc;
+    if (pr >= 0 && pr < 8 && pc >= 0 && pc < 8 && b[pr*8+pc] === byColor + 'P') return true;
+  }
+  for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && b[nr*8+nc] === byColor + 'N') return true;
+  }
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    if (!dr && !dc) continue;
+    const kr = r + dr, kc = c + dc;
+    if (kr >= 0 && kr < 8 && kc >= 0 && kc < 8 && b[kr*8+kc] === byColor + 'K') return true;
+  }
+  for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+    let nr = r + dr, nc = c + dc;
+    while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+      const p = b[nr*8+nc];
+      if (p) { if (p[0] === byColor && (p[1] === 'R' || p[1] === 'Q')) return true; break; }
+      nr += dr; nc += dc;
+    }
+  }
+  for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+    let nr = r + dr, nc = c + dc;
+    while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+      const p = b[nr*8+nc];
+      if (p) { if (p[0] === byColor && (p[1] === 'B' || p[1] === 'Q')) return true; break; }
+      nr += dr; nc += dc;
+    }
+  }
+  return false;
+}
+function findKing(state, color) { return state.board.indexOf(color + 'K'); }
+function inCheck(state, color) { const k = findKing(state, color); return k >= 0 ? isSquareAttacked(state, k, color === 'w' ? 'b' : 'w') : false; }
+
+function genPseudoMoves(state, color) {
+  const moves = [], b = state.board, opp = color === 'w' ? 'b' : 'w';
+  for (let sq = 0; sq < 64; sq++) {
+    const p = b[sq]; if (!p || p[0] !== color) continue;
+    const type = p[1], r = Math.floor(sq / 8), c = sq % 8;
+    if (type === 'P') {
+      const dir = color === 'w' ? -1 : 1, startRow = color === 'w' ? 6 : 1, promoRow = color === 'w' ? 0 : 7;
+      const f1 = (r + dir) * 8 + c;
+      if (r + dir >= 0 && r + dir < 8 && !b[f1]) {
+        moves.push({ from: sq, to: f1, promo: (r + dir === promoRow) ? 'Q' : null });
+        const f2 = (r + 2 * dir) * 8 + c;
+        if (r === startRow && !b[f2]) moves.push({ from: sq, to: f2, epSet: f1 });
+      }
+      for (const dc of [-1, 1]) {
+        const nc = c + dc, nr = r + dir;
+        if (nc >= 0 && nc < 8 && nr >= 0 && nr < 8) {
+          const t = nr * 8 + nc;
+          if (b[t] && b[t][0] === opp) moves.push({ from: sq, to: t, promo: (nr === promoRow) ? 'Q' : null });
+          else if (state.ep === t) moves.push({ from: sq, to: t, isEp: true });
+        }
+      }
+    } else if (type === 'N') {
+      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) { const t = nr * 8 + nc; if (!b[t] || b[t][0] === opp) moves.push({ from: sq, to: t }); }
+      }
+    } else if (type === 'B' || type === 'R' || type === 'Q') {
+      const dirs = type === 'B' ? [[-1,-1],[-1,1],[1,-1],[1,1]] : type === 'R' ? [[-1,0],[1,0],[0,-1],[0,1]] : [[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
+      for (const [dr, dc] of dirs) {
+        let nr = r + dr, nc = c + dc;
+        while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          const t = nr * 8 + nc;
+          if (!b[t]) moves.push({ from: sq, to: t });
+          else { if (b[t][0] === opp) moves.push({ from: sq, to: t }); break; }
+          nr += dr; nc += dc;
+        }
+      }
+    } else if (type === 'K') {
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) { const t = nr * 8 + nc; if (!b[t] || b[t][0] === opp) moves.push({ from: sq, to: t }); }
+      }
+      if (color === 'w' && sq === 60 && !inCheck(state, 'w')) {
+        if (state.castling.includes('K') && !b[61] && !b[62] && b[63] === 'wR' && !isSquareAttacked(state, 61, 'b') && !isSquareAttacked(state, 62, 'b')) moves.push({ from: 60, to: 62, castle: 'K' });
+        if (state.castling.includes('Q') && !b[59] && !b[58] && !b[57] && b[56] === 'wR' && !isSquareAttacked(state, 59, 'b') && !isSquareAttacked(state, 58, 'b')) moves.push({ from: 60, to: 58, castle: 'Q' });
+      }
+      if (color === 'b' && sq === 4 && !inCheck(state, 'b')) {
+        if (state.castling.includes('k') && !b[5] && !b[6] && b[7] === 'bR' && !isSquareAttacked(state, 5, 'w') && !isSquareAttacked(state, 6, 'w')) moves.push({ from: 4, to: 6, castle: 'k' });
+        if (state.castling.includes('q') && !b[3] && !b[2] && !b[1] && b[0] === 'bR' && !isSquareAttacked(state, 3, 'w') && !isSquareAttacked(state, 2, 'w')) moves.push({ from: 4, to: 2, castle: 'q' });
+      }
+    }
+  }
+  return moves;
+}
+
+function applyMove(state, m) {
+  const ns = cloneState(state), b = ns.board, p = b[m.from], color = p[0];
+  b[m.to] = m.promo ? (color + m.promo) : p; b[m.from] = null;
+  if (m.isEp) b[(color === 'w') ? m.to + 8 : m.to - 8] = null;
+  if (m.castle === 'K') { b[61] = 'wR'; b[63] = null; }
+  if (m.castle === 'Q') { b[59] = 'wR'; b[56] = null; }
+  if (m.castle === 'k') { b[5] = 'bR'; b[7] = null; }
+  if (m.castle === 'q') { b[3] = 'bR'; b[0] = null; }
+  if (p === 'wK') ns.castling = ns.castling.replace(/[KQ]/g, '');
+  if (p === 'bK') ns.castling = ns.castling.replace(/[kq]/g, '');
+  if (m.from === 63 || m.to === 63) ns.castling = ns.castling.replace('K', '');
+  if (m.from === 56 || m.to === 56) ns.castling = ns.castling.replace('Q', '');
+  if (m.from === 7 || m.to === 7) ns.castling = ns.castling.replace('k', '');
+  if (m.from === 0 || m.to === 0) ns.castling = ns.castling.replace('q', '');
+  ns.ep = m.epSet || null; ns.turn = (color === 'w') ? 'b' : 'w';
+  return ns;
+}
+function getLegalMoves(state) { return genPseudoMoves(state, state.turn).filter(m => !inCheck(applyMove(state, m), state.turn)); }
+
+// ============================================================================
+// CONEXIÓN EN DIRECTO (PEERJS WEBRTC) + PLAN B WHATSAPP
+// ============================================================================
+function getMyName() {
+  return (document.getElementById('player-name').value || '').trim() || (myColor === 'w' ? 'Jugador Blancas' : 'Jugador Negras');
+}
+
+function createRoom() {
+  if (typeof Peer === 'undefined') { alert('Sin conexión a PeerJS; usa el botón de WhatsApp.'); return; }
+  myColor = 'w'; boardFlipped = false;
+  roomCode = String(Math.floor(1000 + Math.random() * 9000));
+  const peerId = 'cursoia-ajedrez-' + roomCode;
+  document.getElementById('room-status-box').style.display = 'block';
+  document.getElementById('code-display').style.display = 'block';
+  document.getElementById('code-display').textContent = roomCode;
+  document.getElementById('room-info').innerHTML = `Conectando mesa <strong>${roomCode}</strong>...`;
+
+  peer = new Peer(peerId);
+  peer.on('open', () => {
+    document.getElementById('room-info').innerHTML = `Mesa abierta. Comparte este código con tu compañero (tú llevas <strong>Blancas</strong>):`;
+    document.getElementById('room-actions').innerHTML = `
+      <button class="btn btn-green" onclick="copyInviteLink()">📲 Copiar enlace para WhatsApp</button>
+      <button class="btn" onclick="resetRemoteGame()">🔄 Reiniciar tablero</button>
+    `;
+    logMsg(`✅ Mesa ${roomCode} creada. Esperando al compañero...`);
+    renderBoard();
+  });
+  peer.on('connection', (c) => {
+    conn = c;
+    setupConn();
+  });
+  peer.on('error', (err) => {
+    logMsg(`⚠️ Error de red P2P: ${err.type}. Puedes usar «Enviar jugada por WhatsApp».`);
+  });
+}
+
+function joinRoom() {
+  if (typeof Peer === 'undefined') { alert('Sin conexión a PeerJS; usa el botón de WhatsApp.'); return; }
+  const code = (document.getElementById('join-code').value || '').trim();
+  if (!code) { alert('Escribe el código de 4 cifras de tu compañero.'); return; }
+  myColor = 'b'; boardFlipped = true; roomCode = code;
+  document.getElementById('room-status-box').style.display = 'block';
+  document.getElementById('room-info').innerHTML = `Conectando a la mesa <strong>${code}</strong> (llevas <strong>Negras</strong>)...`;
+
+  peer = new Peer();
+  peer.on('open', () => {
+    conn = peer.connect('cursoia-ajedrez-' + code);
+    setupConn();
+  });
+  peer.on('error', (err) => {
+    logMsg(`⚠️ No se pudo conectar a la mesa ${code} (${err.type}).`);
+  });
+}
+
+function setupConn() {
+  conn.on('open', () => {
+    conn.send({ type: 'hello', name: getMyName() });
+    document.getElementById('room-info').innerHTML = `🟢 <strong>Conectado en directo</strong> en mesa <strong>${roomCode}</strong> (${myColor==='w'?'Blancas':'Negras'}).`;
+    document.getElementById('room-actions').innerHTML = `<button class="btn" onclick="resetRemoteGame()">🔄 Nueva Partida</button>`;
+    logMsg(`🤝 ¡Conexión en directo establecida!`);
+    speak('Conexión establecida. Empiezan las blancas.');
+    renderBoard();
+  });
+  conn.on('data', (data) => {
+    if (data.type === 'hello') {
+      logMsg(`👋 Se ha unido <strong>${data.name}</strong>.`);
+      speak(`${data.name} se ha unido a la partida.`);
+    } else if (data.type === 'move') {
+      const m = getLegalMoves(G).find(mv => mv.from === data.from && mv.to === data.to);
+      if (m) {
+        G = applyMove(G, m); lastMove = m; selectedSq = null; legalMovesForSelected = [];
+        logMsg(`♟️ Rival movió ${idxToAlgebraic(m.from)} ➔ ${idxToAlgebraic(m.to)}`);
+        speak(`Tu compañero movió a ${idxToAlgebraic(m.to)}. Tu turno.`);
+        renderBoard();
+      }
+    } else if (data.type === 'chat') {
+      logMsg(`💬 <strong>${data.name}:</strong> ${data.text}`);
+      speak(data.text);
+    } else if (data.type === 'reset') {
+      G = createInitialState(); lastMove = null; selectedSq = null; legalMovesForSelected = [];
+      logMsg('🔄 Nueva partida iniciada.');
+      renderBoard();
+    }
+  });
+}
+
+function copyInviteLink() {
+  const url = `${location.origin}${location.pathname}?mesa=${roomCode}`;
+  navigator.clipboard.writeText(`¡Juguemos al ajedrez! Entra aquí y escribe tu nombre (la mesa ${roomCode} ya va puesta): ${url}`);
+  logMsg('📋 Enlace copiado al portapapeles. Pégalo en WhatsApp.');
+}
+
+function shareWhatsAppState() {
+  const url = `${location.origin}${location.pathname}?fen=${encodeURIComponent(stateToFen(G))}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent('Mi jugada de ajedrez lista. Pulsa aquí para verla y responder: ' + url)}`, '_blank');
+}
+
+function sendChat(text) {
+  logMsg(`💬 <strong>Tú:</strong> ${text}`);
+  if (conn && conn.open) conn.send({ type: 'chat', name: getMyName(), text });
+}
+
+function resetRemoteGame() {
+  G = createInitialState(); lastMove = null; selectedSq = null; legalMovesForSelected = [];
+  if (conn && conn.open) conn.send({ type: 'reset' });
+  renderBoard();
+}
+
+function renderBoard() {
+  const el = document.getElementById('board');
+  el.innerHTML = '';
+  const checkW = inCheck(G, 'w'), checkB = inCheck(G, 'b');
+
+  for (let i = 0; i < 64; i++) {
+    const r = boardFlipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8);
+    const c = boardFlipped ? 7 - (i % 8) : (i % 8);
+    const sq = r * 8 + c;
+    const div = document.createElement('div');
+    div.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+    if (selectedSq === sq) div.classList.add('selected');
+    if (legalMovesForSelected.some(m => m.to === sq)) div.classList.add('legal');
+    if (G.board[sq]) div.classList.add('has-piece');
+    if (lastMove && (lastMove.from === sq || lastMove.to === sq)) div.classList.add('last-move');
+    if ((checkW && G.board[sq] === 'wK') || (checkB && G.board[sq] === 'bK')) div.classList.add('in-check');
+
+    if (c === (boardFlipped ? 7 : 0)) { const sp = document.createElement('span'); sp.className = 'coord-rank'; sp.textContent = (8 - r); div.appendChild(sp); }
+    if (r === (boardFlipped ? 0 : 7)) { const sp = document.createElement('span'); sp.className = 'coord-file'; sp.textContent = FILES[c]; div.appendChild(sp); }
+    const p = G.board[sq];
+    if (p) {
+      const pSpan = document.createElement('span');
+      pSpan.className = 'piece-span ' + (p[0] === 'w' ? 'piece-white' : 'piece-black');
+      pSpan.textContent = UNICODE[p]; div.appendChild(pSpan);
+    }
+    div.onclick = () => onSquareClick(sq);
+    el.appendChild(div);
+  }
+
+  const badge = document.getElementById('turn-badge');
+  const legal = getLegalMoves(G);
+  if (!legal.length) {
+    badge.textContent = inCheck(G, G.turn) ? (G.turn === 'w' ? '🏆 ¡Jaque Mate! Ganan Negras' : '🏆 ¡Jaque Mate! Ganan Blancas') : '🤝 Tablas';
+  } else {
+    const turnStr = G.turn === 'w' ? 'Turno: Blancas' : 'Turno: Negras';
+    const myTurnNote = myColor ? (G.turn === myColor ? ' (¡TU TURNO!)' : ' (Espera al rival)') : '';
+    badge.textContent = turnStr + myTurnNote + (inCheck(G, G.turn) ? ' · ⚠️ JAQUE' : '');
+  }
+}
+
+function onSquareClick(sq) {
+  if (myColor && G.turn !== myColor) return;
+  const move = legalMovesForSelected.find(m => m.to === sq);
+  if (move) {
+    G = applyMove(G, move); lastMove = move; selectedSq = null; legalMovesForSelected = [];
+    logMsg(`♟️ Moviste ${idxToAlgebraic(move.from)} ➔ ${idxToAlgebraic(move.to)}`);
+    if (conn && conn.open) conn.send({ type: 'move', from: move.from, to: move.to });
+    renderBoard();
+    return;
+  }
+  const p = G.board[sq];
+  if (p && p[0] === G.turn && (!myColor || p[0] === myColor)) {
+    selectedSq = sq;
+    legalMovesForSelected = getLegalMoves(G).filter(m => m.from === sq);
+    renderBoard();
+  } else {
+    selectedSq = null; legalMovesForSelected = []; renderBoard();
+  }
+}
+
+// Inicialización desde URL (?mesa=XXXX o ?fen=...)
+const params = new URLSearchParams(location.search);
+G = createInitialState(params.get('fen') || undefined);
+if (params.get('mesa')) {
+  document.getElementById('join-code').value = params.get('mesa');
+  logMsg(`🔗 Mesa ${params.get('mesa')} lista. Escribe tu nombre y pulsa «Unirse».`);
+}
+renderBoard();
+</script>
+</body>
+</html>
