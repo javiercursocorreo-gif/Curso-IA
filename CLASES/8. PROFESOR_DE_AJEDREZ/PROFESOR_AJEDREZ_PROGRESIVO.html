@@ -354,10 +354,19 @@ function evaluateBoard(state) {
   const centerBonus = [27, 28, 35, 36], nearCenter = [18,19,20,21,26,29,34,37,42,43,44,45];
   for (let i = 0; i < 64; i++) {
     const p = state.board[i]; if (!p) continue;
+    const r = Math.floor(i / 8);
     let val = VALS[p[1]];
-    if (p[1] === 'P' || p[1] === 'N' || p[1] === 'B') { if (centerBonus.includes(i)) val += 25; else if (nearCenter.includes(i)) val += 12; }
-    if (p === 'wK' && (i === 62 || i === 58)) val += 40;
-    if (p === 'bK' && (i === 6 || i === 2)) val += 40;
+    if (p[1] === 'P') {
+      if (centerBonus.includes(i)) val += 20;
+      else if (nearCenter.includes(i)) val += 8;
+    } else if (p[1] === 'N' || p[1] === 'B') {
+      const developed = (p[0] === 'w') ? (r < 7) : (r > 0);
+      if (developed) val += 28;
+      if (centerBonus.includes(i)) val += 20;
+      else if (nearCenter.includes(i)) val += 14;
+    }
+    if (p === 'wK' && (i === 62 || i === 58)) val += 50;
+    if (p === 'bK' && (i === 6 || i === 2)) val += 50;
     score += (p[0] === 'w') ? val : -val;
   }
   return score;
