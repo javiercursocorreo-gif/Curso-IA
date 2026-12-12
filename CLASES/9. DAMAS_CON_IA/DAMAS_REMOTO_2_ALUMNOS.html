@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Damas en Remoto (6 Mesas del Club) · Curso de IA</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+    --light-sq: #f1e3c6; --dark-sq: #7c4d2b;
+    --accent: #38bdf8; --green: #22c55e; --gold: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 16px; }
+  .container { max-width: 1140px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  h1 { font-size: 1.55rem; }
+  header p { color: var(--muted); font-size: 0.92rem; }
+  .main-grid { display: grid; grid-template-columns: minmax(320px, 530px) 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border-radius: 14px; padding: 16px; border: 1px solid rgba(255,255,255,0.1); }
+  .guide-green { margin-bottom: 10px; padding: 10px 14px; background: rgba(34,197,94,0.16); border: 2px solid #22c55e; border-radius: 10px; font-size: 0.93rem; line-height: 1.45; }
+  .board-wrap { width: 100%; aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border: 3px solid #475569; border-radius: 8px; overflow: hidden; user-select: none; }
+  .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .sq.light { background: var(--light-sq); }
+  .sq.dark  { background: var(--dark-sq); }
+  .sq.selected { box-shadow: inset 0 0 0 4px #38bdf8; }
+  .sq.last-move { box-shadow: inset 0 0 0 4px rgba(245, 158, 11, 0.75); }
+  .sq.legal::after { content: ''; width: 38%; height: 38%; border-radius: 50%; background: rgba(34, 197, 94, 0.92); box-shadow: 0 0 0 4px rgba(34,197,94,0.35); position: absolute; z-index: 5; }
+  .piece {
+    width: 78%; height: 78%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(18px, 3vw, 28px); font-weight: 900; box-shadow: 0 4px 8px rgba(0,0,0,0.45), inset 0 3px 5px rgba(255,255,255,0.35);
+  }
+  .piece-w { background: radial-gradient(circle at 32% 30%, #ffffff, #e2e8f0 68%, #94a3b8); border: 3px solid #cbd5e1; color: #b45309; }
+  .piece-b { background: radial-gradient(circle at 32% 30%, #ef4444, #b91c1c 68%, #7f1d1d); border: 3px solid #fca5a5; color: #fde047; }
+  .status-pill { background: #0f172a; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.12); }
+  .box { background: #0f172a; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .box h3 { font-size: 0.98rem; color: #38bdf8; margin-bottom: 8px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .btn { background: #334155; color: #fff; border: 1px solid rgba(255,255,255,0.18); padding: 9px 14px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none; }
+  .btn:hover { background: #475569; }
+  .btn-blue { background: #0284c7; border-color: #38bdf8; }
+  .btn-gold { background: #b45309; border-color: #f59e0b; }
+  input[type="text"] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 0.98rem; margin-bottom: 8px; }
+  .code-big { font-size: 1.35rem; font-weight: 900; letter-spacing: 2px; color: #fde047; background: #1e293b; padding: 8px 14px; border-radius: 10px; text-align: center; margin: 8px 0; border: 2px dashed #f59e0b; }
+  .log { background: #0b1220; border-radius: 10px; padding: 10px; max-height: 150px; overflow-y: auto; font-size: 0.88rem; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.08); }
+  .rules-mini { font-size: 0.88rem; color: #cbd5e1; line-height: 1.48; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>🌐 Damas en Remoto (6 Mesas del Club)</h1>
+      <p>Escribe tu nombre y elige una mesa libre o únete a un compañero que esté esperando (sin códigos ni WhatsApp)</p>
+    </div>
+    <a href="MAPA_DAMAS_CON_IA.html" class="btn">← Volver al Mapa de Damas</a>
+  </header>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="guide-green">
+        👆 <strong>CÓMO MOVER UNA FICHA:</strong> <strong>1)</strong> Toca tu ficha ➔ aparecerán <strong>círculos verdes</strong> indicando dónde puedes colocarla. <strong>2)</strong> Pincha en el <strong>círculo verde</strong> que elijas.
+      </div>
+      <div id="board" class="board-wrap"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;">
+        <span id="turn-badge" class="status-pill">Sin conectar · Tablero listo</span>
+        <button class="btn" onclick="boardFlipped=!boardFlipped; renderBoard()">🔄 Girar tablero</button>
+      </div>
+      <div class="box" style="margin-top:12px; margin-bottom:0;">
+        <h3>📖 Objetivo, Reglas y Cómo conseguir la Dama (👑)</h3>
+        <div class="rules-mini">
+          <strong>Objetivo:</strong> Comer todas las fichas rivales o dejarlas sin salida.
+          <strong>Reglas:</strong> Mueves 1 casilla en diagonal hacia adelante por casillas oscuras; si hay una ficha rival con espacio detrás, saltas para comerla (si puedes encadenar más saltos, sigues comiendo).
+          <strong>Dama (👑):</strong> Al llegar a la última fila rival tu ficha se convierte en <strong>Dama (👑)</strong> y puede moverse y comer también hacia atrás.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="box" id="lobby-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;">1. Tu nombre y Mesas disponibles</h3>
+          <button class="btn" style="padding:6px 10px; font-size:0.84rem;" onclick="scanTables()">🔄 Actualizar Mesas</button>
+        </div>
+        <input type="text" id="player-name" placeholder="Escribe tu nombre (ej: Pepe)" value="">
+        <div id="waiting-banner" style="display:none; margin-top:8px;"></div>
+        <div id="tables-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;"></div>
+      </div>
+
+      <div class="box" id="room-status-box" style="display:none;">
+        <h3>2. Mesa en Directo</h3>
+        <div id="room-info"></div>
+        <div id="code-display" class="code-big" style="display:none;"></div>
+        <div class="btn-row" id="room-actions"></div>
+      </div>
+
+      <div class="box">
+        <h3>3. Chat en directo y Saludos rápidos</h3>
+        <div class="btn-row">
+          <button class="btn" onclick="sendChat('👋 ¡Hola! Listo para jugar')">👋 ¡Hola!</button>
+          <button class="btn" onclick="sendChat('👍 ¡Buena jugada!')">👍 ¡Buena jugada!</button>
+          <button class="btn" onclick="sendChat('☕ Dame un segundo')">☕ Un segundo</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" id="chat-input" placeholder="Escribe un mensaje a tu compañero..." style="flex:1; margin:0;" onkeydown="if(event.key==='Enter') sendFreeChat()">
+          <button class="btn btn-blue" onclick="sendFreeChat()">Enviar ➤</button>
+        </div>
+      </div>
+
+      <div class="log" id="chat-log"><strong>Registro:</strong> Escribe tu nombre y pulsa una mesa para empezar...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let board = [], turn = 'w', selected = null, legalMoves = [], lastMove = null, mustContinueFrom = null;
+let boardFlipped = false, myColor = null, isPaired = false, rivalName = 'Compañero';
+let peer = null, conn = null, roomCode = null, scannerPeer = null, isScanning = false;
+
+const TABLES = [1, 2, 3, 4, 5, 6];
+const tableStates = {};
+TABLES.forEach(n => tableStates[n] = { status: 'free', host: '', guest: '' });
+
+const PEER_OPTS = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
+const seenMsgs = new Set();
+function makeMsgId() { return Date.now() + '-' + Math.random().toString(36).slice(2, 8); }
+function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function getMyName() { return (document.getElementById('player-name').value || '').trim() || (myColor === 'w' ? 'Blancas' : 'Rojas'); }
+function logMsg(html) { const el = document.getElementById('chat-log'); el.innerHTML += `<div style="margin-top:4px;">${html}</div>`; el.scrollTop = el.scrollHeight; }
+
+// Motor de Damas
+function createBoard() {
+  const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) b[r][c] = 'b';
+  for (let r = 5; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) b[r][c] = 'w';
+  return b;
+}
+function cloneBoard(b) { return b.map(r => r.slice()); }
+function pieceColor(p) { return p ? p.toLowerCase() : null; }
+function isKing(p) { return p === 'W' || p === 'B'; }
+
+function getMovesForPiece(b, r, c) {
+  const p = b[r][c]; if (!p) return { steps: [], jumps: [] };
+  const col = pieceColor(p), opp = col === 'w' ? 'b' : 'w';
+  const dirs = isKing(p) ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (col === 'w' ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
+  const steps = [], jumps = [];
+  for (const [dr, dc] of dirs) {
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+      if (!b[nr][nc]) steps.push({ fr: r, fc: c, tr: nr, tc: nc, cap: null });
+      else if (pieceColor(b[nr][nc]) === opp) {
+        const jr = nr + dr, jc = nc + dc;
+        if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && !b[jr][jc]) jumps.push({ fr: r, fc: c, tr: jr, tc: jc, cap: [nr, nc] });
+      }
+    }
+  }
+  return { steps, jumps };
+}
+
+function getAllMoves(b, col, onlyFrom = null) {
+  let j = [], s = [];
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    if (onlyFrom && (r !== onlyFrom.r || c !== onlyFrom.c)) continue;
+    if (pieceColor(b[r][c]) === col) { const m = getMovesForPiece(b, r, c); j.push(...m.jumps); s.push(...m.steps); }
+  }
+  return j.length ? j : s;
+}
+
+function applyMoveLocal(mv, isRemote) {
+  let p = board[mv.fr][mv.fc];
+  board[mv.fr][mv.fc] = null;
+  if (mv.cap) board[mv.cap[0]][mv.cap[1]] = null;
+  let promoted = false;
+  if (p === 'w' && mv.tr === 0) { p = 'W'; promoted = true; }
+  if (p === 'b' && mv.tr === 7) { p = 'B'; promoted = true; }
+  board[mv.tr][mv.tc] = p;
+  lastMove = mv; selected = null; legalMoves = [];
+
+  if (mv.cap && !promoted) {
+    const more = getMovesForPiece(board, mv.tr, mv.tc).jumps;
+    if (more.length) {
+      mustContinueFrom = { r: mv.tr, c: mv.tc };
+      if (!isRemote) { selected = { r: mv.tr, c: mv.tc }; legalMoves = more; logMsg('🔥 ¡Captura múltiple! Sigue saltando con esa ficha.'); }
+      renderBoard(); return;
+    }
+  }
+  mustContinueFrom = null;
+  if (promoted) logMsg(isRemote ? `👑 ${rivalName} ha coronado una Dama.` : '👑 ¡Has coronado una DAMA!');
+  turn = (turn === 'w') ? 'b' : 'w';
+  renderBoard();
+}
+
+// Red: 6 Mesas del Club + Canal Dual (PeerJS STUN Google + BroadcastChannel)
+const localBus = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('cursoia-damas-mesas') : null;
+if (localBus) {
+  localBus.onmessage = (ev) => {
+    const m = ev.data; if (!m) return;
+    if (m.type === 'status' && m.table) {
+      if (roomCode !== 'mesa-' + m.table) {
+        tableStates[m.table] = { status: m.busy ? 'busy' : (m.host ? 'waiting' : 'free'), host: m.host || '', guest: m.guest || '', ts: Date.now() };
+        renderTablesGrid();
+      }
+    } else if (m.type === 'who') {
+      if (roomCode && myColor === 'w') {
+        const num = parseInt(roomCode.replace('mesa-', ''), 10);
+        localBus.postMessage({ type: 'status', table: num, host: getMyName(), guest: rivalName, busy: isPaired });
+      }
+    } else if (m.room && m.room === roomCode) {
+      handleIncomingGameData(m);
+    }
+  };
+}
+
+function sendGameData(payload) {
+  payload.id = payload.id || makeMsgId(); payload.room = roomCode; seenMsgs.add(payload.id);
+  if (conn && conn.open) { try { conn.send(payload); } catch (e) {} }
+  if (localBus) { try { localBus.postMessage(payload); } catch (e) {} }
+}
+
+function broadcastMyTable(num, leaving) {
+  if (!localBus) return;
+  if (leaving) localBus.postMessage({ type: 'status', table: num, host: '', guest: '', busy: false });
+  else localBus.postMessage({ type: 'status', table: num, host: getMyName(), guest: rivalName, busy: isPaired });
+}
+
+function getConnectedActionsHtml() {
+  const flipBtn = myColor === 'b' ? `<button class="btn btn-gold" onclick="boardFlipped=!boardFlipped; renderBoard()">🔄 Girar tablero (Rojas más cerca)</button>` : '';
+  return `
+    ${flipBtn}
+    <button class="btn" onclick="proposeDraw()">🤝 Dejarlo en Tablas</button>
+    <button class="btn" style="background:#991b1b; border-color:#ef4444; color:#fff;" onclick="leaveTable()">🚪 Acabar y Salir</button>
+  `;
+}
+
+function proposeDraw() {
+  if (!isPaired) { alert('Todavía no hay una partida en curso con un compañero.'); return; }
+  logMsg('🤝 Has propuesto dejar la partida en Tablas. Esperando respuesta...');
+  sendGameData({ type: 'draw_offer', name: getMyName() });
+}
+
+function leaveTable(silent) {
+  const num = parseInt((roomCode || '').replace('mesa-', ''), 10);
+  if (!silent && isPaired) sendGameData({ type: 'leave', name: getMyName() });
+  if (num) { tableStates[num] = { status: 'free', host: '', guest: '', ts: Date.now() }; broadcastMyTable(num, true); }
+  if (conn) { try { conn.close(); } catch (e) {} }
+  if (peer) { try { peer.destroy(); } catch (e) {} }
+  conn = null; peer = null; roomCode = null; myColor = null; isPaired = false;
+  board = createBoard(); turn = 'w'; lastMove = null; selected = null; legalMoves = []; mustContinueFrom = null;
+  document.getElementById('room-status-box').style.display = 'none';
+  if (!silent) logMsg('🚪 Partida finalizada y desconectada. Mesa libre.');
+  renderTablesGrid(); renderBoard();
+}
+
+function renderTablesGrid() {
+  const el = document.getElementById('tables-grid'), banner = document.getElementById('waiting-banner');
+  if (!el) return;
+  const waitingTables = TABLES.filter(n => tableStates[n].status === 'waiting' && roomCode !== 'mesa-' + n);
+  if (banner) {
+    if (waitingTables.length && !isPaired) {
+      banner.style.display = 'block';
+      banner.innerHTML = waitingTables.map(n =>
+        `<button class="btn" style="width:100%; background:#d97706; border-color:#fbbf24; color:#fff; font-size:0.96rem; padding:11px; margin-bottom:6px;" onclick="joinTable(${n})">🟡 <strong>${tableStates[n].host}</strong> está esperando en <strong>Mesa ${n}</strong> — Pulsa aquí para jugar con él</button>`
+      ).join('');
+    } else { banner.style.display = 'none'; banner.innerHTML = ''; }
+  }
+  el.innerHTML = TABLES.map(n => {
+    const st = tableStates[n];
+    let bg = '#064e3b', border = '#22c55e', label = '🟢 Libre · Sentarme';
+    if (st.status === 'waiting') { bg = '#78350f'; border = '#f59e0b'; label = `🟡 Esperando: ${st.host}`; }
+    else if (st.status === 'busy') {
+      bg = '#7f1d1d'; border = '#ef4444';
+      const first = (roomCode === 'mesa-' + n && isPaired) ? getMyName() : st.host;
+      const second = (roomCode === 'mesa-' + n && isPaired) ? rivalName : st.guest;
+      label = `🔴 Jugando: ${first} vs ${second}`;
+    }
+    const active = (roomCode === 'mesa-' + n) ? 'box-shadow:0 0 0 2px #38bdf8;' : '';
+    return `<button class="btn" style="background:${bg}; border-color:${border}; text-align:left; padding:10px; ${active}" onclick="joinTable(${n})">
+      <div style="font-weight:800; font-size:0.96rem;">Mesa ${n}</div>
+      <div style="font-size:0.82rem; color:#f1f5f9; margin-top:2px;">${label}</div>
+    </button>`;
+  }).join('');
+}
+
+function ensureScannerPeer(cb) {
+  if (scannerPeer && !scannerPeer.destroyed && scannerPeer.open) { cb(); return; }
+  if (scannerPeer && !scannerPeer.destroyed) { scannerPeer.once('open', cb); return; }
+  scannerPeer = new Peer(PEER_OPTS);
+  scannerPeer.on('error', () => {});
+  scannerPeer.on('open', cb);
+}
+
+function scanTables() {
+  if (localBus) localBus.postMessage({ type: 'who' });
+  if (typeof Peer === 'undefined' || isScanning) { renderTablesGrid(); return; }
+  isScanning = true;
+  const nextStates = {};
+  TABLES.forEach(n => {
+    if (roomCode === 'mesa-' + n) nextStates[n] = { status: isPaired ? 'busy' : 'waiting', host: myColor === 'w' ? getMyName() : rivalName, guest: myColor === 'w' ? rivalName : getMyName(), ts: Date.now() };
+    else nextStates[n] = { status: 'free', host: '', guest: '' };
+  });
+  ensureScannerPeer(() => {
+    let pending = TABLES.filter(n => roomCode !== 'mesa-' + n).length;
+    const finishOne = () => {
+      pending--;
+      if (pending <= 0) {
+        const now = Date.now();
+        TABLES.forEach(n => {
+          const cur = tableStates[n], fresh = cur && cur.ts && (now - cur.ts < 15000) && cur.status !== 'free';
+          if (nextStates[n].status !== 'free') tableStates[n] = nextStates[n];
+          else if (!fresh) tableStates[n] = nextStates[n];
+        });
+        renderTablesGrid(); isScanning = false;
+      }
+    };
+    if (pending === 0) { isScanning = false; renderTablesGrid(); return; }
+    TABLES.forEach(n => {
+      if (roomCode === 'mesa-' + n) return;
+      const c = scannerPeer.connect('cursoia-damas-mesa-' + n);
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; try { c.close(); } catch (e) {} finishOne(); } }, 4500);
+      c.on('data', (d) => {
+        if (d && d.type === 'status' && !done) {
+          done = true; clearTimeout(timer);
+          nextStates[n] = { status: d.busy ? 'busy' : 'waiting', host: d.host || 'Alumno', guest: d.guest || 'Compañero', ts: Date.now() };
+          tableStates[n] = nextStates[n]; renderTablesGrid(); try { c.close(); } catch (e) {} finishOne();
+        }
+      });
+      c.on('error', () => { if (!done) { done = true; clearTimeout(timer); finishOne(); } });
+    });
+  });
+  setTimeout(() => { isScanning = false; }, 5000);
+}
+
+function joinTable(num) {
+  if (typeof Peer === 'undefined') { alert('Sin conexión a internet para mesas en directo.'); return; }
+  const myNameInput = (document.getElementById('player-name').value || '').trim();
+  if (!myNameInput) { alert('Escribe primero tu nombre arriba (ej: Pepe).'); document.getElementById('player-name').focus(); return; }
+  if (tableStates[num].status === 'free') {
+    const otherWaiting = TABLES.find(n => n !== num && tableStates[n].status === 'waiting');
+    if (otherWaiting) {
+      const goWith = confirm(`¡Ojo! ${tableStates[otherWaiting].host} ya está esperando en Mesa ${otherWaiting}.\n\nPulsa Aceptar para jugar con él en Mesa ${otherWaiting}, o Cancelar para abrir Mesa ${num} aparte.`);
+      if (goWith) num = otherWaiting;
+    }
+  }
+  if (peer) { try { peer.destroy(); } catch (e) {} }
+  conn = null; isPaired = false; roomCode = 'mesa-' + num;
+  const peerId = 'cursoia-damas-' + roomCode;
+  document.getElementById('room-status-box').style.display = 'block';
+  document.getElementById('code-display').style.display = 'block';
+  document.getElementById('code-display').textContent = 'MESA ' + num;
+
+  function connectAsRed() {
+    if (peer) { try { peer.destroy(); } catch (e) {} }
+    myColor = 'b'; boardFlipped = false;
+    document.getElementById('room-info').innerHTML = `Compañero encontrado en <strong>Mesa ${num}</strong>. Conectando como <strong>🔴 Rojas (${getMyName()})</strong>...`;
+    document.getElementById('room-actions').innerHTML = getConnectedActionsHtml();
+    sendGameData({ type: 'join', name: getMyName() });
+    peer = new Peer(PEER_OPTS);
+    peer.on('open', () => {
+      conn = peer.connect(peerId);
+      conn.on('open', () => { sendGameData({ type: 'join', name: getMyName() }); renderBoard(); });
+      attachGameDataHandler(conn);
+    });
+    peer.on('error', (e2) => { if (e2.type !== 'peer-unavailable') logMsg(`⚠️ Error al conectar (${e2.type}).`); });
+  }
+
+  if (tableStates[num].status === 'waiting') { connectAsRed(); return; }
+
+  myColor = 'w'; boardFlipped = false;
+  peer = new Peer(peerId, PEER_OPTS);
+  peer.on('open', () => {
+    tableStates[num] = { status: 'waiting', host: getMyName(), guest: '', ts: Date.now() };
+    broadcastMyTable(num, false); renderTablesGrid();
+    document.getElementById('room-info').innerHTML = `Sentado en <strong>Mesa ${num}</strong> como <strong>⚪ Blancas (${getMyName()})</strong>. Esperando compañero...`;
+    document.getElementById('room-actions').innerHTML = `<button class="btn" style="background:#991b1b; border-color:#ef4444; color:#fff;" onclick="leaveTable()">🚪 Salir de la Mesa</button>`;
+    logMsg(`✅ Sentado en Mesa ${num} como ${getMyName()}.`); renderBoard();
+  });
+  peer.on('connection', (c) => {
+    c.on('open', () => { c.send({ type: 'status', host: getMyName(), guest: rivalName, busy: isPaired }); });
+    c.on('data', (d) => {
+      if (d && d.type === 'join') {
+        if (conn && conn.open && conn !== c) { c.send({ type: 'full' }); setTimeout(() => c.close(), 300); return; }
+        conn = c; attachGameDataHandler(conn); handleIncomingGameData(d);
+      }
+    });
+  });
+  peer.on('error', (err) => {
+    if (err.type === 'unavailable-id') connectAsRed();
+    else if (err.type !== 'peer-unavailable') logMsg(`⚠️ Error de red P2P: ${err.type}.`);
+  });
+}
+
+function attachGameDataHandler(c) {
+  c.on('data', (d) => handleIncomingGameData(d));
+  c.on('close', () => {
+    if (isPaired) { logMsg('⚠️ Tu compañero se ha desconectado. La partida ha terminado.'); leaveTable(true); }
+  });
+}
+
+function updateConnectedHeader() {
+  const wName = myColor === 'w' ? getMyName() : rivalName, bName = myColor === 'b' ? getMyName() : rivalName;
+  const flipHint = myColor === 'b' ? `<div style="margin-top:6px; color:#fde68a; font-size:0.88rem;">💡 Juegas con <strong>🔴 Rojas</strong> (arriba). Pulsa <strong>🔄 Girar tablero</strong> para tenerlas más cerca de ti si quieres.</div>` : '';
+  document.getElementById('room-info').innerHTML = `🟢 <strong>En directo</strong> · ⚪ <strong>${wName}</strong> vs 🔴 <strong>${bName}</strong>${flipHint}`;
+}
+
+function handleIncomingGameData(data) {
+  if (!data || data.type === 'probe' || data.type === 'status') return;
+  if (data.id) { if (seenMsgs.has(data.id)) return; seenMsgs.add(data.id); }
+  const num = parseInt((roomCode || '').replace('mesa-', ''), 10);
+  if (data.type === 'join' && myColor === 'w') {
+    rivalName = data.name || 'Compañero'; isPaired = true;
+    if (num) { tableStates[num] = { status: 'busy', host: getMyName(), guest: rivalName, ts: Date.now() }; broadcastMyTable(num, false); renderTablesGrid(); }
+    sendGameData({ type: 'hello', name: getMyName() }); updateConnectedHeader();
+    document.getElementById('room-actions').innerHTML = getConnectedActionsHtml();
+    logMsg(`🤝 ¡${rivalName} se ha sentado contigo en Mesa ${num || ''}!`); renderBoard();
+  } else if (data.type === 'hello') {
+    rivalName = data.name || 'Compañero'; isPaired = true;
+    if (num) { tableStates[num] = { status: 'busy', host: rivalName, guest: getMyName(), ts: Date.now() }; renderTablesGrid(); }
+    updateConnectedHeader(); document.getElementById('room-actions').innerHTML = getConnectedActionsHtml();
+    logMsg(`👋 Conectado con <strong>${rivalName}</strong>.`); renderBoard();
+  } else if (data.type === 'move') {
+    applyMoveLocal(data.mv, true);
+  } else if (data.type === 'chat') {
+    logMsg(`💬 <strong>${escapeHtml(data.name)}:</strong> ${escapeHtml(data.text)}`);
+  } else if (data.type === 'draw_offer') {
+    if (confirm(`🤝 ${data.name || rivalName} propone dejar la partida en TABLAS.\n\n¿Aceptas?`)) {
+      sendGameData({ type: 'draw_accept', name: getMyName() });
+      logMsg('🤝 ¡TABLAS ACORDADAS!'); alert('🤝 Partida finalizada en TABLAS.'); leaveTable(true);
+    } else { sendGameData({ type: 'draw_decline', name: getMyName() }); logMsg('❌ Has rechazado las tablas.'); }
+  } else if (data.type === 'draw_accept') {
+    logMsg(`🤝 ¡${data.name || rivalName} aceptó las TABLAS!`); alert(`🤝 ${data.name || rivalName} aceptó dejarlo en TABLAS.`); leaveTable(true);
+  } else if (data.type === 'draw_decline') {
+    logMsg(`❌ ${data.name || rivalName} prefiere seguir jugando.`);
+  } else if (data.type === 'leave') {
+    logMsg(`🚪 ${data.name || rivalName} ha terminado la partida.`); alert(`🚪 ${data.name || rivalName} ha acabado y salido de la mesa.`); leaveTable(true);
+  } else if (data.type === 'full') {
+    alert('Esta mesa ya está ocupada. Elige otra mesa.'); scanTables();
+  }
+}
+
+function sendChat(text) { const clean = escapeHtml(text); logMsg(`💬 <strong>Tú:</strong> ${clean}`); sendGameData({ type: 'chat', name: getMyName(), text: clean }); }
+function sendFreeChat() { const inp = document.getElementById('chat-input'); const t = (inp.value || '').trim(); if (!t) return; inp.value = ''; sendChat(t); }
+
+function onSquareClick(r, c) {
+  if (myColor && turn !== myColor) return;
+  const mv = legalMoves.find(m => m.tr === r && m.tc === c);
+  if (mv) {
+    applyMoveLocal(mv, false);
+    sendGameData({ type: 'move', mv });
+    return;
+  }
+  if (mustContinueFrom && (r !== mustContinueFrom.r || c !== mustContinueFrom.c)) return;
+  if (pieceColor(board[r][c]) === turn && (!myColor || turn === myColor)) {
+    const all = getAllMoves(board, turn, mustContinueFrom);
+    const forThis = all.filter(m => m.fr === r && m.fc === c);
+    if (!forThis.length) { selected = null; legalMoves = []; renderBoard(); return; }
+    selected = { r, c }; legalMoves = forThis; renderBoard();
+  } else { selected = null; legalMoves = []; renderBoard(); }
+}
+
+function renderBoard() {
+  const el = document.getElementById('board'); el.innerHTML = '';
+  for (let i = 0; i < 64; i++) {
+    const r = boardFlipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8);
+    const c = boardFlipped ? 7 - (i % 8) : (i % 8);
+    const div = document.createElement('div');
+    div.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+    if (selected && selected.r === r && selected.c === c) div.classList.add('selected');
+    if (lastMove && ((lastMove.fr === r && lastMove.fc === c) || (lastMove.tr === r && lastMove.tc === c))) div.classList.add('last-move');
+    if (legalMoves.some(m => m.tr === r && m.tc === c)) div.classList.add('legal');
+    const p = board[r][c];
+    if (p) {
+      const sp = document.createElement('div');
+      sp.className = 'piece ' + (pieceColor(p) === 'w' ? 'piece-w' : 'piece-b');
+      sp.textContent = isKing(p) ? '👑' : '';
+      div.appendChild(sp);
+    }
+    div.onclick = () => onSquareClick(r, c);
+    el.appendChild(div);
+  }
+  const badge = document.getElementById('turn-badge');
+  const next = getAllMoves(board, turn);
+  if (!next.length) badge.textContent = turn === 'w' ? '🏆 ¡Ganan Rojas!' : '🏆 ¡Ganan Blancas!';
+  else {
+    const tStr = turn === 'w' ? 'Turno: Blancas' : 'Turno: Rojas';
+    const note = myColor ? (turn === myColor ? ' (¡TU TURNO!)' : ' (Espera al rival)') : '';
+    badge.textContent = tStr + note;
+  }
+}
+
+board = createBoard();
+renderBoard();
+renderTablesGrid();
+setTimeout(scanTables, 500);
+setInterval(() => { if (!isPaired) scanTables(); }, 10000);
+</script>
+</body>
+</html>

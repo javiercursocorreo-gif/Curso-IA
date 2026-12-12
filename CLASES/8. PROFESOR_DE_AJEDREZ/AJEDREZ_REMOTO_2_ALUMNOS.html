@@ -319,6 +319,40 @@ const tableStates = {};
 TABLES.forEach(n => tableStates[n] = { status: 'free', host: '', guest: '' });
 let scannerPeer = null;
 
+function getConnectedActionsHtml() {
+  const flipBtn = myColor === 'b'
+    ? `<button class="btn btn-gold" onclick="boardFlipped=!boardFlipped; renderBoard()">🔄 Girar tablero (Negras más cerca)</button>`
+    : '';
+  return `
+    ${flipBtn}
+    <button class="btn" onclick="proposeDraw()">🤝 Dejarlo en Tablas</button>
+    <button class="btn" style="background:#991b1b; border-color:#ef4444; color:#fff;" onclick="leaveTable()">🚪 Acabar y Salir</button>
+  `;
+}
+
+function proposeDraw() {
+  if (!isPaired) { alert('Todavía no hay una partida en curso con un compañero.'); return; }
+  logMsg('🤝 Has propuesto dejar la partida en Tablas. Esperando respuesta...');
+  sendGameData({ type: 'draw_offer', name: getMyName() });
+}
+
+function leaveTable(silent) {
+  const num = parseInt((roomCode || '').replace('mesa-', ''), 10);
+  if (!silent && isPaired) sendGameData({ type: 'leave', name: getMyName() });
+  if (num) {
+    tableStates[num] = { status: 'free', host: '', guest: '', ts: Date.now() };
+    broadcastMyTable(num, true);
+  }
+  if (conn) { try { conn.close(); } catch (e) {} }
+  if (peer) { try { peer.destroy(); } catch (e) {} }
+  conn = null; peer = null; roomCode = null; myColor = null; isPaired = false;
+  G = createInitialState(); lastMove = null; selectedSq = null; legalMovesForSelected = [];
+  document.getElementById('room-status-box').style.display = 'none';
+  if (!silent) logMsg('🚪 Partida finalizada y desconectada. Mesa libre.');
+  renderTablesGrid();
+  renderBoard();
+}
+
 function renderTablesGrid() {
   const el = document.getElementById('tables-grid');
   const banner = document.getElementById('waiting-banner');
@@ -498,10 +532,7 @@ function joinTable(num) {
     if (peer) { try { peer.destroy(); } catch (e) {} }
     myColor = 'b'; boardFlipped = false;
     document.getElementById('room-info').innerHTML = `Compañero encontrado en <strong>Mesa ${num}</strong>. Conectando como <strong>⚫ Negras (${getMyName()})</strong>...`;
-    document.getElementById('room-actions').innerHTML = `
-      <button class="btn btn-gold" onclick="boardFlipped=!boardFlipped; renderBoard()">🔄 Girar tablero (tener Negras más cerca)</button>
-      <button class="btn" onclick="resetRemoteGame()">🔄 Nueva Partida</button>
-    `;
+    document.getElementById('room-actions').innerHTML = getConnectedActionsHtml();
     // Aviso inmediato por canal local si están en el mismo navegador
     sendGameData({ type: 'join', name: getMyName() });
     peer = new Peer(PEER_OPTS);
@@ -533,7 +564,7 @@ function joinTable(num) {
     renderTablesGrid();
     document.getElementById('room-info').innerHTML = `Sentado en <strong>Mesa ${num}</strong> como <strong>⚪ Blancas (${getMyName()})</strong>. Tu nombre ya es visible para tus compañeros...`;
     document.getElementById('room-actions').innerHTML = `
-      <button class="btn" onclick="resetRemoteGame()">🔄 Reiniciar tablero</button>
+      <button class="btn" style="background:#991b1b; border-color:#ef4444; color:#fff;" onclick="leaveTable()">🚪 Salir de la Mesa</button>
     `;
     logMsg(`✅ Sentado en Mesa ${num} como ${getMyName()}. Esperando compañero...`);
     renderBoard();
@@ -567,6 +598,12 @@ function joinTable(num) {
 
 function attachGameDataHandler(c) {
   c.on('data', (data) => handleIncomingGameData(data));
+  c.on('close', () => {
+    if (isPaired) {
+      logMsg('⚠️ Tu compañero se ha desconectado (o se ha cerrado su navegador). La partida ha terminado.');
+      leaveTable(true);
+    }
+  });
 }
 
 function handleIncomingGameData(data) {
@@ -586,7 +623,7 @@ function handleIncomingGameData(data) {
     }
     sendGameData({ type: 'hello', name: getMyName() });
     updateConnectedHeader();
-    document.getElementById('room-actions').innerHTML = `<button class="btn" onclick="resetRemoteGame()">🔄 Nueva Partida</button>`;
+    document.getElementById('room-actions').innerHTML = getConnectedActionsHtml();
     logMsg(`🤝 ¡${rivalName} se ha sentado contigo en Mesa ${num || ''}!`);
     renderBoard();
     return;
@@ -606,8 +643,30 @@ function handleIncomingGameData(data) {
       renderTablesGrid();
     }
     updateConnectedHeader();
+    document.getElementById('room-actions').innerHTML = getConnectedActionsHtml();
     logMsg(`👋 Conectado con <strong>${rivalName}</strong>.`);
     renderBoard();
+  } else if (data.type === 'draw_offer') {
+    const ok = confirm(`🤝 ${data.name || rivalName} propone dejar la partida en TABLAS.\n\n¿Aceptas dejarlo en empate?`);
+    if (ok) {
+      sendGameData({ type: 'draw_accept', name: getMyName() });
+      logMsg('🤝 ¡TABLAS ACORDADAS! Empate amistoso.');
+      alert('🤝 Partida finalizada en TABLAS.');
+      leaveTable(true);
+    } else {
+      sendGameData({ type: 'draw_decline', name: getMyName() });
+      logMsg('❌ Has rechazado las tablas. Sigue la partida.');
+    }
+  } else if (data.type === 'draw_accept') {
+    logMsg(`🤝 ¡${data.name || rivalName} aceptó las TABLAS! Empate amistoso.`);
+    alert(`🤝 ${data.name || rivalName} aceptó dejarlo en TABLAS.`);
+    leaveTable(true);
+  } else if (data.type === 'draw_decline') {
+    logMsg(`❌ ${data.name || rivalName} prefiere seguir jugando.`);
+  } else if (data.type === 'leave') {
+    logMsg(`🚪 ${data.name || rivalName} ha acabado y salido de la partida.`);
+    alert(`🚪 ${data.name || rivalName} ha terminado la partida.`);
+    leaveTable(true);
   } else if (data.type === 'move') {
     const m = getLegalMoves(G).find(mv => mv.from === data.from && mv.to === data.to);
     if (m) {

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Damas contra la Máquina · Curso de IA</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+    --light-sq: #f1e3c6; --dark-sq: #7c4d2b;
+    --accent: #38bdf8; --green: #22c55e; --gold: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 16px; }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  h1 { font-size: 1.55rem; }
+  header p { color: var(--muted); font-size: 0.92rem; }
+  .main-grid { display: grid; grid-template-columns: minmax(320px, 540px) 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border-radius: 14px; padding: 16px; border: 1px solid rgba(255,255,255,0.1); }
+  .guide-green { margin-bottom: 10px; padding: 10px 14px; background: rgba(34,197,94,0.16); border: 2px solid #22c55e; border-radius: 10px; font-size: 0.94rem; line-height: 1.45; }
+  .board-wrap { width: 100%; aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border: 3px solid #475569; border-radius: 8px; overflow: hidden; user-select: none; }
+  .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .sq.light { background: var(--light-sq); }
+  .sq.dark  { background: var(--dark-sq); }
+  .sq.selected { box-shadow: inset 0 0 0 4px #38bdf8; }
+  .sq.last-move { box-shadow: inset 0 0 0 4px rgba(245, 158, 11, 0.75); }
+  .sq.legal::after { content: ''; width: 38%; height: 38%; border-radius: 50%; background: rgba(34, 197, 94, 0.92); box-shadow: 0 0 0 4px rgba(34,197,94,0.35); position: absolute; z-index: 5; }
+  .piece {
+    width: 78%; height: 78%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(18px, 3vw, 28px); font-weight: 900; box-shadow: 0 4px 8px rgba(0,0,0,0.45), inset 0 3px 5px rgba(255,255,255,0.35);
+    transition: transform 0.12s ease;
+  }
+  .piece-w { background: radial-gradient(circle at 32% 30%, #ffffff, #e2e8f0 68%, #94a3b8); border: 3px solid #cbd5e1; color: #b45309; }
+  .piece-b { background: radial-gradient(circle at 32% 30%, #ef4444, #b91c1c 68%, #7f1d1d); border: 3px solid #fca5a5; color: #fde047; }
+  .status-pill { background: #0f172a; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; border: 1px solid rgba(255,255,255,0.12); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .btn { background: #334155; color: #fff; border: 1px solid rgba(255,255,255,0.18); padding: 9px 14px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+  .btn:hover { background: #475569; }
+  .btn-green { background: #15803d; border-color: #22c55e; }
+  .btn-blue  { background: #0284c7; border-color: #38bdf8; }
+  .btn-gold  { background: #b45309; border-color: #f59e0b; }
+  .box { background: #0f172a; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .box h3 { font-size: 1rem; color: #38bdf8; margin-bottom: 8px; }
+  .box p, .box li { font-size: 0.92rem; color: #e2e8f0; line-height: 1.5; }
+  .box ul { padding-left: 18px; }
+  .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .score-card { background: #1e293b; border-radius: 10px; padding: 10px 12px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+  .score-num { font-size: 1.45rem; font-weight: 900; color: #38bdf8; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>🔴⚪ Damas contra la Máquina</h1>
+      <p>Juegas con las fichas <strong>Blancas (abajo)</strong> frente a la Máquina con fichas <strong>Rojas (arriba)</strong></p>
+    </div>
+    <a href="MAPA_DAMAS_CON_IA.html" class="btn">← Volver al Mapa de Damas</a>
+  </header>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="guide-green">
+        👆 <strong>CÓMO MOVER UNA FICHA:</strong> <strong>1)</strong> Toca tu ficha blanca ➔ aparecerán <strong>círculos verdes</strong> indicando dónde puedes colocarla. <strong>2)</strong> Pincha en el <strong>círculo verde</strong> que elijas.
+      </div>
+      <div id="board" class="board-wrap"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;">
+        <span id="turn-badge" class="status-pill">Turno: Blancas (Tú)</span>
+        <button class="btn" onclick="boardFlipped=!boardFlipped; renderBoard()">🔄 Girar tablero</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="box">
+        <h3>📖 Objetivo, Reglas y Cómo conseguir la Dama (👑)</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Capturar todas las fichas del rival (o dejarle sin movimientos posibles).</li>
+          <li><strong>Movimiento normal:</strong> Las fichas se mueven <strong>1 casilla en diagonal hacia adelante</strong> por las casillas oscuras.</li>
+          <li><strong>Cómo comer:</strong> Si hay una ficha rival delante en diagonal con una casilla vacía detrás, <strong>saltas por encima</strong> para comerla. Si desde la nueva casilla puedes volver a saltar otra, ¡sigues comiendo en el mismo turno!</li>
+          <li><strong>Cómo conseguir la Dama (👑):</strong> Cuando una ficha tuya llega hasta la <strong>última fila del rival</strong>, se corona automáticamente en <strong>Dama (👑)</strong> y ya puede moverse y comer en diagonal <strong>tanto hacia adelante como hacia atrás</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3>📊 Marcador y Controles</h3>
+        <div class="score-grid">
+          <div class="score-card">
+            <div>⚪ Tus fichas vivas</div>
+            <div class="score-num" id="cnt-w">12</div>
+          </div>
+          <div class="score-card">
+            <div>🔴 Fichas Máquina</div>
+            <div class="score-num" id="cnt-b" style="color:#f87171;">12</div>
+          </div>
+        </div>
+        <div id="msg-box" style="padding:10px 12px; background:#1e293b; border-radius:8px; font-size:0.93rem; color:#fde68a; margin-bottom:10px;">
+          Empiezas tú con Blancas. Toca cualquier ficha blanca de tu primera fila.
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="startNewGame()">🔄 Nueva Partida</button>
+          <button class="btn" onclick="undoMove()">↩️ Deshacer</button>
+        </div>
+        <div class="btn-row">
+          <button id="lvl-1" class="btn btn-green" onclick="setLevel(1)">Nivel: Fácil</button>
+          <button id="lvl-2" class="btn" onclick="setLevel(2)">Nivel: Medio</button>
+          <button id="lvl-3" class="btn" onclick="setLevel(3)">Nivel: Difícil</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Representación: null, 'w' (peón blanco), 'W' (dama blanca), 'b' (peón rojo), 'B' (dama roja)
+let board = [], turn = 'w', selected = null, legalMoves = [], lastMove = null;
+let boardFlipped = false, historyStack = [], aiLevel = 1, mustContinueFrom = null;
+
+function createBoard() {
+  const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) b[r][c] = 'b';
+  for (let r = 5; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) b[r][c] = 'w';
+  return b;
+}
+function cloneBoard(b) { return b.map(row => row.slice()); }
+function pieceColor(p) { return p ? p.toLowerCase() : null; }
+function isKing(p) { return p === 'W' || p === 'B'; }
+
+function getMovesForPiece(b, r, c) {
+  const p = b[r][c];
+  if (!p) return { steps: [], jumps: [] };
+  const col = pieceColor(p);
+  const opp = col === 'w' ? 'b' : 'w';
+  const dirs = isKing(p) ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (col === 'w' ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
+  const steps = [], jumps = [];
+  for (const [dr, dc] of dirs) {
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+      if (!b[nr][nc]) steps.push({ fr: r, fc: c, tr: nr, tc: nc, cap: null });
+      else if (pieceColor(b[nr][nc]) === opp) {
+        const jr = nr + dr, jc = nc + dc;
+        if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && !b[jr][jc]) {
+          jumps.push({ fr: r, fc: c, tr: jr, tc: jc, cap: [nr, nc] });
+        }
+      }
+    }
+  }
+  return { steps, jumps };
+}
+
+function getAllMoves(b, col, onlyFrom = null) {
+  let allJumps = [], allSteps = [];
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      if (onlyFrom && (r !== onlyFrom.r || c !== onlyFrom.c)) continue;
+      if (pieceColor(b[r][c]) === col) {
+        const { steps, jumps } = getMovesForPiece(b, r, c);
+        allJumps.push(...jumps);
+        allSteps.push(...steps);
+      }
+    }
+  }
+  return allJumps.length ? allJumps : allSteps;
+}
+
+function applyMoveOn(b, m) {
+  const nb = cloneBoard(b);
+  let p = nb[m.fr][m.fc];
+  nb[m.fr][m.fc] = null;
+  if (m.cap) nb[m.cap[0]][m.cap[1]] = null;
+  let promoted = false;
+  if (p === 'w' && m.tr === 0) { p = 'W'; promoted = true; }
+  if (p === 'b' && m.tr === 7) { p = 'B'; promoted = true; }
+  nb[m.tr][m.tc] = p;
+  return { board: nb, promoted };
+}
+
+function setMsg(t) { document.getElementById('msg-box').innerHTML = t; }
+function setLevel(lvl) {
+  aiLevel = lvl;
+  [1,2,3].forEach(i => document.getElementById('lvl-' + i).className = 'btn' + (i === lvl ? ' btn-green' : ''));
+}
+
+function startNewGame() {
+  board = createBoard(); turn = 'w'; selected = null; legalMoves = []; lastMove = null;
+  historyStack = []; mustContinueFrom = null;
+  setMsg('Empiezas tú con Blancas. Toca cualquier ficha blanca para ver sus círculos verdes.');
+  renderBoard();
+}
+
+function undoMove() {
+  if (!historyStack.length) return;
+  const prev = historyStack.pop();
+  board = prev.board; turn = prev.turn; lastMove = prev.lastMove;
+  selected = null; legalMoves = []; mustContinueFrom = null;
+  setMsg('Jugada deshecha. Es tu turno con Blancas.');
+  renderBoard();
+}
+
+function onSquareClick(r, c) {
+  if (turn !== 'w') return;
+  const mv = legalMoves.find(m => m.tr === r && m.tc === c);
+  if (mv) { executeMove(mv); return; }
+
+  if (mustContinueFrom && (r !== mustContinueFrom.r || c !== mustContinueFrom.c)) {
+    setMsg('⚡ ¡Captura múltiple! Sigue saltando con la misma ficha.');
+    return;
+  }
+  if (pieceColor(board[r][c]) === 'w') {
+    const all = getAllMoves(board, 'w', mustContinueFrom);
+    const forThis = all.filter(m => m.fr === r && m.fc === c);
+    if (!forThis.length) {
+      if (all.some(m => m.cap)) setMsg('⚡ Tienes una captura obligatoria disponible con otra ficha.');
+      else setMsg('Esa ficha no puede moverse ahora. Toca otra ficha blanca.');
+      selected = null; legalMoves = []; renderBoard(); return;
+    }
+    selected = { r, c };
+    legalMoves = forThis;
+    renderBoard();
+  } else {
+    selected = null; legalMoves = []; renderBoard();
+  }
+}
+
+function executeMove(mv) {
+  if (turn === 'w' && !mustContinueFrom) {
+    historyStack.push({ board: cloneBoard(board), turn, lastMove });
+  }
+  const { board: nb, promoted } = applyMoveOn(board, mv);
+  board = nb; lastMove = mv; selected = null; legalMoves = [];
+
+  if (mv.cap && !promoted) {
+    const moreJumps = getMovesForPiece(board, mv.tr, mv.tc).jumps;
+    if (moreJumps.length) {
+      mustContinueFrom = { r: mv.tr, c: mv.tc };
+      if (turn === 'w') {
+        selected = { r: mv.tr, c: mv.tc };
+        legalMoves = moreJumps;
+        setMsg('🔥 ¡Bien! Puedes seguir comiendo con esa misma ficha. Pincha el círculo verde.');
+        renderBoard();
+        return;
+      } else {
+        renderBoard();
+        setTimeout(() => executeMove(moreJumps[0]), 450);
+        return;
+      }
+    }
+  }
+
+  mustContinueFrom = null;
+  if (promoted) setMsg(turn === 'w' ? '👑 ¡CORONACIÓN! Tu ficha se ha convertido en DAMA (ya puede moverse y comer hacia atrás).' : '👑 La Máquina ha coronado una Dama.');
+  turn = (turn === 'w') ? 'b' : 'w';
+  renderBoard();
+
+  const nextMoves = getAllMoves(board, turn);
+  if (!nextMoves.length) {
+    setMsg(turn === 'b' ? '🏆 ¡HAS GANADO LA PARTIDA! Enhorabuena.' : '🤖 La Máquina ha ganado. Pulsa «Nueva Partida» para la revancha.');
+    document.getElementById('turn-badge').textContent = turn === 'b' ? '🏆 ¡Ganaste!' : '🤖 Ganó la Máquina';
+    return;
+  }
+
+  if (turn === 'b') {
+    setMsg('🤖 La Máquina está pensando...');
+    setTimeout(makeAIMove, 420);
+  } else if (!promoted) {
+    setMsg('Tu turno con Blancas. Toca una ficha y elige un círculo verde.');
+  }
+}
+
+function evalBoard(b) {
+  let s = 0;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const p = b[r][c];
+    if (p === 'b') s += 10 + r * 0.4;
+    else if (p === 'B') s += 18;
+    else if (p === 'w') s -= 10 + (7 - r) * 0.4;
+    else if (p === 'W') s -= 18;
+  }
+  return s;
+}
+
+function minimax(b, depth, maximizing) {
+  const moves = getAllMoves(b, maximizing ? 'b' : 'w');
+  if (depth === 0 || !moves.length) return evalBoard(b);
+  if (maximizing) {
+    let best = -9999;
+    for (const m of moves) best = Math.max(best, minimax(applyMoveOn(b, m).board, depth - 1, false));
+    return best;
+  } else {
+    let best = 9999;
+    for (const m of moves) best = Math.min(best, minimax(applyMoveOn(b, m).board, depth - 1, true));
+    return best;
+  }
+}
+
+function makeAIMove() {
+  const moves = getAllMoves(board, 'b');
+  if (!moves.length) return;
+  let chosen = moves[0];
+  if (aiLevel === 1) {
+    chosen = moves[Math.floor(Math.random() * moves.length)];
+  } else {
+    const depth = aiLevel === 2 ? 2 : 3;
+    let bestScore = -99999;
+    for (const m of moves) {
+      const sc = minimax(applyMoveOn(board, m).board, depth - 1, false) + Math.random() * 0.4;
+      if (sc > bestScore) { bestScore = sc; chosen = m; }
+    }
+  }
+  executeMove(chosen);
+}
+
+function renderBoard() {
+  const el = document.getElementById('board');
+  el.innerHTML = '';
+  let cw = 0, cb = 0;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    if (pieceColor(board[r][c]) === 'w') cw++;
+    if (pieceColor(board[r][c]) === 'b') cb++;
+  }
+  document.getElementById('cnt-w').textContent = cw;
+  document.getElementById('cnt-b').textContent = cb;
+
+  for (let i = 0; i < 64; i++) {
+    const r = boardFlipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8);
+    const c = boardFlipped ? 7 - (i % 8) : (i % 8);
+    const div = document.createElement('div');
+    div.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+    if (selected && selected.r === r && selected.c === c) div.classList.add('selected');
+    if (lastMove && ((lastMove.fr === r && lastMove.fc === c) || (lastMove.tr === r && lastMove.tc === c))) div.classList.add('last-move');
+    if (legalMoves.some(m => m.tr === r && m.tc === c)) div.classList.add('legal');
+
+    const p = board[r][c];
+    if (p) {
+      const sp = document.createElement('div');
+      sp.className = 'piece ' + (pieceColor(p) === 'w' ? 'piece-w' : 'piece-b');
+      sp.textContent = isKing(p) ? '👑' : '';
+      div.appendChild(sp);
+    }
+    div.onclick = () => onSquareClick(r, c);
+    el.appendChild(div);
+  }
+  document.getElementById('turn-badge').textContent = turn === 'w' ? 'Turno: Blancas (Tú)' : 'Turno: Rojas (Máquina)';
+}
+
+startNewGame();
+</script>
+</body>
+</html>
