@@ -79,7 +79,10 @@
   <div class="main-grid">
     <div class="card">
       <div id="board" class="board-wrap"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div style="margin-top:8px; padding:8px 12px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); border-radius:8px; font-size:0.88rem; color:#e2e8f0;">
+        👆 <strong>Cómo mover una pieza:</strong> 1) Toca tu pieza para ver sus casillas permitidas. 2) Pincha en el <strong>círculo verde</strong> que elijas.
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
         <span id="turn-badge" class="status-pill">Sin conectar · Tablero listo</span>
         <button class="btn" onclick="boardFlipped=!boardFlipped; renderBoard()">🔄 Girar tablero</button>
       </div>
@@ -125,7 +128,8 @@ const UNICODE = { wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙', bK
 const FILES = ['a','b','c','d','e','f','g','h'];
 let voiceEnabled = false, boardFlipped = false;
 let selectedSq = null, legalMovesForSelected = [], lastMove = null;
-let myColor = null; // 'w', 'b', o null (modo local/WhatsApp)
+let myColor = null; // 'w', 'b', o null
+let isPaired = false;
 let peer = null, conn = null, roomCode = null;
 let G = null;
 
@@ -318,7 +322,7 @@ function renderTablesGrid() {
 
   const waitingTables = TABLES.filter(n => tableStates[n].status === 'waiting' && roomCode !== 'mesa-' + n);
   if (banner) {
-    if (waitingTables.length && (!conn || !conn.open)) {
+    if (waitingTables.length && !isPaired) {
       banner.style.display = 'block';
       banner.innerHTML = waitingTables.map(n =>
         `<button class="btn" style="width:100%; background:#d97706; border-color:#fbbf24; color:#fff; font-size:0.98rem; padding:11px; margin-bottom:6px;" onclick="joinTable(${n})">🟡 <strong>${tableStates[n].host}</strong> está esperando en <strong>Mesa ${n}</strong> — Pulsa aquí para jugar con él</button>`
@@ -333,7 +337,7 @@ function renderTablesGrid() {
     const st = tableStates[n];
     let bg = '#064e3b', border = '#22c55e', label = '🟢 Libre · Sentarme';
     if (st.status === 'waiting') { bg = '#78350f'; border = '#f59e0b'; label = `🟡 Esperando: ${st.host}`; }
-    else if (st.status === 'busy') { bg = '#7f1d1d'; border = '#ef4444'; label = `🔴 ${st.host} vs ${st.guest}`; }
+    else if (st.status === 'busy') { bg = '#7f1d1d'; border = '#ef4444'; label = `🔴 Jugando: ${st.host} vs ${st.guest}`; }
     const active = (roomCode === 'mesa-' + n) ? 'box-shadow:0 0 0 2px #38bdf8;' : '';
     return `<button class="btn" style="background:${bg}; border-color:${border}; text-align:left; padding:10px; ${active}" onclick="joinTable(${n})">
       <div style="font-weight:800; font-size:0.98rem;">Mesa ${n}</div>
@@ -367,7 +371,7 @@ if (localBus) {
     } else if (m.type === 'who') {
       if (roomCode && myColor === 'w') {
         const num = parseInt(roomCode.replace('mesa-', ''), 10);
-        localBus.postMessage({ type: 'status', table: num, host: getMyName(), guest: rivalName, busy: !!(conn && conn.open) });
+        localBus.postMessage({ type: 'status', table: num, host: getMyName(), guest: rivalName, busy: isPaired });
       }
     } else if (m.room && m.room === roomCode) {
       handleIncomingGameData(m);
@@ -386,7 +390,7 @@ function sendGameData(payload) {
 function broadcastMyTable(num, leaving) {
   if (!localBus) return;
   if (leaving) localBus.postMessage({ type: 'status', table: num, host: '', guest: '', busy: false });
-  else localBus.postMessage({ type: 'status', table: num, host: getMyName(), guest: rivalName, busy: !!(conn && conn.open) });
+  else localBus.postMessage({ type: 'status', table: num, host: getMyName(), guest: rivalName, busy: isPaired });
 }
 
 function ensureScannerPeer(cb) {
@@ -405,7 +409,7 @@ function scanTables() {
   const nextStates = {};
   TABLES.forEach(n => {
     if (roomCode === 'mesa-' + n) {
-      nextStates[n] = { status: (conn && conn.open) ? 'busy' : 'waiting', host: myColor === 'w' ? getMyName() : rivalName, guest: myColor === 'w' ? rivalName : getMyName() };
+      nextStates[n] = { status: isPaired ? 'busy' : 'waiting', host: myColor === 'w' ? getMyName() : rivalName, guest: myColor === 'w' ? rivalName : getMyName(), ts: Date.now() };
     } else {
       nextStates[n] = { status: 'free', host: '', guest: '' };
     }
@@ -471,6 +475,7 @@ function joinTable(num) {
 
   if (peer) { try { peer.destroy(); } catch (e) {} }
   conn = null;
+  isPaired = false;
   roomCode = 'mesa-' + num;
   const peerId = 'cursoia-ajedrez-' + roomCode;
   document.getElementById('room-status-box').style.display = 'block';
@@ -564,6 +569,7 @@ function handleIncomingGameData(data) {
   if (data.type === 'join' && myColor === 'w') {
     const num = parseInt((roomCode || '').replace('mesa-', ''), 10);
     rivalName = data.name || 'Compañero';
+    isPaired = true;
     if (num) {
       tableStates[num] = { status: 'busy', host: getMyName(), guest: rivalName, ts: Date.now() };
       broadcastMyTable(num, false);
@@ -573,7 +579,6 @@ function handleIncomingGameData(data) {
     updateConnectedHeader();
     document.getElementById('room-actions').innerHTML = `<button class="btn" onclick="resetRemoteGame()">🔄 Nueva Partida</button>`;
     logMsg(`🤝 ¡${rivalName} se ha sentado contigo en Mesa ${num || ''}!`);
-    speak(`${rivalName} se ha sentado contigo. Empiezan las blancas.`);
     renderBoard();
     return;
   }
@@ -584,10 +589,15 @@ function handleIncomingGameData(data) {
     return;
   }
   if (data.type === 'hello') {
+    const num = parseInt((roomCode || '').replace('mesa-', ''), 10);
     rivalName = data.name || 'Compañero';
+    isPaired = true;
+    if (num) {
+      tableStates[num] = { status: 'busy', host: rivalName, guest: getMyName(), ts: Date.now() };
+      renderTablesGrid();
+    }
     updateConnectedHeader();
     logMsg(`👋 Conectado con <strong>${rivalName}</strong>.`);
-    speak(`Conectado con ${rivalName}. Empiezan las blancas.`);
     renderBoard();
   } else if (data.type === 'move') {
     const m = getLegalMoves(G).find(mv => mv.from === data.from && mv.to === data.to);
