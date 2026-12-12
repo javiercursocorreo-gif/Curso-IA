@@ -149,7 +149,7 @@ function getMovesForPiece(b, r, c) {
   return { steps, jumps };
 }
 
-function getAllMoves(b, col, onlyFrom = null) {
+function getAllMoves(b, col, onlyFrom = null, forceCapture = false) {
   let allJumps = [], allSteps = [];
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 8; c++) {
@@ -161,7 +161,9 @@ function getAllMoves(b, col, onlyFrom = null) {
       }
     }
   }
-  return allJumps.length ? allJumps : allSteps;
+  if (onlyFrom) return allJumps;
+  if (forceCapture && allJumps.length) return allJumps;
+  return [...allJumps, ...allSteps];
 }
 
 function applyMoveOn(b, m) {
@@ -208,11 +210,10 @@ function onSquareClick(r, c) {
     return;
   }
   if (pieceColor(board[r][c]) === 'w') {
-    const all = getAllMoves(board, 'w', mustContinueFrom);
+    const all = getAllMoves(board, 'w', mustContinueFrom, false);
     const forThis = all.filter(m => m.fr === r && m.fc === c);
     if (!forThis.length) {
-      if (all.some(m => m.cap)) setMsg('⚡ Tienes una captura obligatoria disponible con otra ficha.');
-      else setMsg('Esa ficha no puede moverse ahora. Toca otra ficha blanca.');
+      setMsg('Esa ficha está bloqueada. Toca otra ficha blanca.');
       selected = null; legalMoves = []; renderBoard(); return;
     }
     selected = { r, c };
@@ -295,7 +296,7 @@ function minimax(b, depth, maximizing) {
 }
 
 function makeAIMove() {
-  const moves = getAllMoves(board, 'b');
+  const moves = getAllMoves(board, 'b', null, true);
   if (!moves.length) return;
   let chosen = moves[0];
   if (aiLevel === 1) {
@@ -322,6 +323,7 @@ function renderBoard() {
   document.getElementById('cnt-w').textContent = cw;
   document.getElementById('cnt-b').textContent = cb;
 
+  const whiteJumps = (turn === 'w') ? getAllMoves(board, 'w', mustContinueFrom, true).filter(m => m.cap) : [];
   for (let i = 0; i < 64; i++) {
     const r = boardFlipped ? 7 - Math.floor(i / 8) : Math.floor(i / 8);
     const c = boardFlipped ? 7 - (i % 8) : (i % 8);
@@ -335,6 +337,7 @@ function renderBoard() {
     if (p) {
       const sp = document.createElement('div');
       sp.className = 'piece ' + (pieceColor(p) === 'w' ? 'piece-w' : 'piece-b');
+      if (whiteJumps.some(m => m.fr === r && m.fc === c)) sp.style.boxShadow = '0 0 0 4px #f59e0b, 0 4px 8px rgba(0,0,0,0.45)';
       sp.textContent = isKing(p) ? '👑' : '';
       div.appendChild(sp);
     }
