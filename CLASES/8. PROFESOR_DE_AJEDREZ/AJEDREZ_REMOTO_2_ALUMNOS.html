@@ -71,8 +71,8 @@
 <div class="container">
   <header>
     <div>
-      <h1>🌐 Partida de Ajedrez en Remoto (2 Alumnos)</h1>
-      <p>Juega en directo desde casa sin registro: crea una mesa o introduce el código de 4 cifras de tu compañero</p>
+      <h1>🌐 Partida de Ajedrez en Remoto (Mesas del Club)</h1>
+      <p>Escribe tu nombre y elige una mesa libre o únete a un compañero que esté esperando (sin códigos ni WhatsApp)</p>
     </div>
     <button id="btn-voice" class="btn btn-blue" onclick="toggleVoice()">🔊 Voz: ACTIVADA</button>
   </header>
@@ -88,15 +88,14 @@
 
     <div class="card">
       <div class="box" id="lobby-box">
-        <h3>1. Identifícate (solo tu nombre de pila)</h3>
-        <input type="text" id="player-name" placeholder="Tu nombre (ej: Pepe)" value="">
-        <div class="btn-row">
-          <button class="btn btn-green" onclick="createRoom()">♟️ Crear Mesa (Juego con Blancas)</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;">1. Tu nombre y Mesas disponibles</h3>
+          <button class="btn" style="padding:6px 10px; font-size:0.84rem;" onclick="scanTables()">🔄 Actualizar Mesas</button>
         </div>
-        <div style="margin: 12px 0 6px; color:#94a3b8; font-weight:700;">— O únete a la mesa de un compañero —</div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <input type="text" id="join-code" placeholder="Código de 4 cifras (ej: 4821)" style="margin:0; flex:1;">
-          <button class="btn btn-blue" onclick="joinRoom()">🤝 Unirse (Negras)</button>
+        <input type="text" id="player-name" placeholder="Escribe tu nombre (ej: Pepe)" value="">
+        <div id="tables-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;"></div>
+        <div style="margin-top:8px; font-size:0.85rem; color:#94a3b8;">
+          Si ves a un compañero en amarillo (<strong>Esperando</strong>), pulsa su mesa y entras a jugar al instante. Si entras en una verde (<strong>Libre</strong>), coges Blancas y apareces esperando.
         </div>
       </div>
 
@@ -298,75 +297,172 @@ function getLegalMoves(state) { return genPseudoMoves(state, state.turn).filter(
 // CONEXIÓN EN DIRECTO (PEERJS WEBRTC) + PLAN B WHATSAPP
 // ============================================================================
 function getMyName() {
-  return (document.getElementById('player-name').value || '').trim() || (myColor === 'w' ? 'Jugador Blancas' : 'Jugador Negras');
+  return (document.getElementById('player-name').value || '').trim() || (myColor === 'w' ? 'Blancas' : 'Negras');
 }
 
-function createRoom() {
-  if (typeof Peer === 'undefined') { alert('Sin conexión a PeerJS; usa el botón de WhatsApp.'); return; }
-  myColor = 'w'; boardFlipped = false;
-  roomCode = String(Math.floor(1000 + Math.random() * 9000));
+function normalizeRoom(raw) {
+  return (raw || '').trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+let rivalName = 'Compañero';
+const TABLES = [1, 2, 3, 4, 5, 6];
+const tableStates = {};
+TABLES.forEach(n => tableStates[n] = { status: 'free', host: '', guest: '' });
+let scannerPeer = null;
+
+function renderTablesGrid() {
+  const el = document.getElementById('tables-grid');
+  if (!el) return;
+  el.innerHTML = TABLES.map(n => {
+    const st = tableStates[n];
+    let bg = '#064e3b', border = '#22c55e', label = '🟢 Libre · Sentarme';
+    if (st.status === 'waiting') { bg = '#78350f'; border = '#f59e0b'; label = `🟡 Esperando: ${st.host}`; }
+    else if (st.status === 'busy') { bg = '#7f1d1d'; border = '#ef4444'; label = `🔴 ${st.host} vs ${st.guest}`; }
+    const active = (roomCode === 'mesa-' + n) ? 'box-shadow:0 0 0 2px #38bdf8;' : '';
+    return `<button class="btn" style="background:${bg}; border-color:${border}; text-align:left; padding:10px; ${active}" onclick="joinTable(${n})">
+      <div style="font-weight:800; font-size:0.98rem;">Mesa ${n}</div>
+      <div style="font-size:0.82rem; color:#f1f5f9; margin-top:2px;">${label}</div>
+    </button>`;
+  }).join('');
+}
+
+function scanTables() {
+  if (typeof Peer === 'undefined') { renderTablesGrid(); return; }
+  if (scannerPeer) { try { scannerPeer.destroy(); } catch (e) {} }
+  TABLES.forEach(n => {
+    if (roomCode === 'mesa-' + n) {
+      tableStates[n] = { status: (conn && conn.open) ? 'busy' : 'waiting', host: myColor === 'w' ? getMyName() : rivalName, guest: myColor === 'w' ? rivalName : getMyName() };
+    } else {
+      tableStates[n] = { status: 'free', host: '', guest: '' };
+    }
+  });
+  renderTablesGrid();
+
+  scannerPeer = new Peer();
+  scannerPeer.on('open', () => {
+    TABLES.forEach(n => {
+      if (roomCode === 'mesa-' + n) return;
+      const pid = 'cursoia-ajedrez-mesa-' + n;
+      const c = scannerPeer.connect(pid, { reliable: true });
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { try { c.close(); } catch (e) {} } }, 2200);
+      c.on('open', () => { c.send({ type: 'probe' }); });
+      c.on('data', (d) => {
+        if (d && d.type === 'status') {
+          done = true; clearTimeout(timer);
+          tableStates[n] = { status: d.busy ? 'busy' : 'waiting', host: d.host || 'Alumno', guest: d.guest || 'Compañero' };
+          renderTablesGrid();
+          try { c.close(); } catch (e) {}
+        }
+      });
+    });
+  });
+}
+
+function joinTable(num) {
+  if (typeof Peer === 'undefined') { alert('Sin conexión a internet para mesas en directo.'); return; }
+  const myNameInput = (document.getElementById('player-name').value || '').trim();
+  if (!myNameInput) { alert('Escribe primero tu nombre arriba (ej: Pepe) para que tu compañero te vea en la mesa.'); document.getElementById('player-name').focus(); return; }
+
+  if (peer) { try { peer.destroy(); } catch (e) {} }
+  conn = null;
+  roomCode = 'mesa-' + num;
   const peerId = 'cursoia-ajedrez-' + roomCode;
   document.getElementById('room-status-box').style.display = 'block';
   document.getElementById('code-display').style.display = 'block';
-  document.getElementById('code-display').textContent = roomCode;
-  document.getElementById('room-info').innerHTML = `Conectando mesa <strong>${roomCode}</strong>...`;
+  document.getElementById('code-display').style.fontSize = '1.35rem';
+  document.getElementById('code-display').style.letterSpacing = '2px';
+  document.getElementById('code-display').textContent = 'MESA ' + num;
+  document.getElementById('room-info').innerHTML = `Entrando en <strong>Mesa ${num}</strong>...`;
 
+  // Intentar sentarse como anfitrión (Blancas)
+  myColor = 'w'; boardFlipped = false;
   peer = new Peer(peerId);
   peer.on('open', () => {
-    document.getElementById('room-info').innerHTML = `Mesa abierta. Comparte este código con tu compañero (tú llevas <strong>Blancas</strong>):`;
+    tableStates[num] = { status: 'waiting', host: getMyName(), guest: '' };
+    renderTablesGrid();
+    document.getElementById('room-info').innerHTML = `Sentado en <strong>Mesa ${num}</strong> como <strong>⚪ Blancas (${getMyName()})</strong>. Tu nombre ya es visible para tus compañeros...`;
     document.getElementById('room-actions').innerHTML = `
-      <button class="btn btn-green" onclick="copyInviteLink()">📲 Copiar enlace para WhatsApp</button>
       <button class="btn" onclick="resetRemoteGame()">🔄 Reiniciar tablero</button>
     `;
-    logMsg(`✅ Mesa ${roomCode} creada. Esperando al compañero...`);
+    logMsg(`✅ Sentado en Mesa ${num} como ${getMyName()}. Esperando compañero...`);
     renderBoard();
   });
+
   peer.on('connection', (c) => {
-    conn = c;
-    setupConn();
+    c.on('data', (d) => {
+      if (d && d.type === 'probe') {
+        c.send({ type: 'status', host: getMyName(), guest: rivalName, busy: !!(conn && conn.open) });
+        return;
+      }
+      if (d && d.type === 'join') {
+        if (conn && conn.open) {
+          c.send({ type: 'full' }); setTimeout(() => c.close(), 300);
+          return;
+        }
+        conn = c;
+        rivalName = d.name || 'Compañero';
+        tableStates[num] = { status: 'busy', host: getMyName(), guest: rivalName };
+        renderTablesGrid();
+        conn.send({ type: 'hello', name: getMyName() });
+        updateConnectedHeader();
+        document.getElementById('room-actions').innerHTML = `<button class="btn" onclick="resetRemoteGame()">🔄 Nueva Partida</button>`;
+        logMsg(`🤝 ¡${rivalName} se ha sentado contigo en Mesa ${num}!`);
+        speak(`${rivalName} se ha sentado contigo. Empiezan las blancas.`);
+        renderBoard();
+        attachGameDataHandler(conn);
+      }
+    });
   });
+
   peer.on('error', (err) => {
-    logMsg(`⚠️ Error de red P2P: ${err.type}. Puedes usar «Enviar jugada por WhatsApp».`);
+    if (err.type === 'unavailable-id') {
+      // Ya hay alguien sentado en esa mesa: entrar como Negras
+      try { peer.destroy(); } catch (e) {}
+      myColor = 'b'; boardFlipped = true;
+      document.getElementById('room-info').innerHTML = `Compañero encontrado en <strong>Mesa ${num}</strong>. Sentándote como <strong>⚫ Negras (${getMyName()})</strong>...`;
+      peer = new Peer();
+      peer.on('open', () => {
+        conn = peer.connect(peerId, { reliable: true });
+        conn.on('open', () => {
+          conn.send({ type: 'join', name: getMyName() });
+          document.getElementById('room-actions').innerHTML = `<button class="btn" onclick="resetRemoteGame()">🔄 Nueva Partida</button>`;
+          logMsg(`🤝 Conectando a Mesa ${num}...`);
+          renderBoard();
+        });
+        attachGameDataHandler(conn);
+      });
+      peer.on('error', (e2) => {
+        logMsg(`⚠️ Error al conectar a la mesa (${e2.type}).`);
+      });
+    } else {
+      logMsg(`⚠️ Error de red P2P: ${err.type}.`);
+    }
   });
 }
 
-function joinRoom() {
-  if (typeof Peer === 'undefined') { alert('Sin conexión a PeerJS; usa el botón de WhatsApp.'); return; }
-  const code = (document.getElementById('join-code').value || '').trim();
-  if (!code) { alert('Escribe el código de 4 cifras de tu compañero.'); return; }
-  myColor = 'b'; boardFlipped = true; roomCode = code;
-  document.getElementById('room-status-box').style.display = 'block';
-  document.getElementById('room-info').innerHTML = `Conectando a la mesa <strong>${code}</strong> (llevas <strong>Negras</strong>)...`;
-
-  peer = new Peer();
-  peer.on('open', () => {
-    conn = peer.connect('cursoia-ajedrez-' + code);
-    setupConn();
-  });
-  peer.on('error', (err) => {
-    logMsg(`⚠️ No se pudo conectar a la mesa ${code} (${err.type}).`);
-  });
-}
-
-function setupConn() {
-  conn.on('open', () => {
-    conn.send({ type: 'hello', name: getMyName() });
-    document.getElementById('room-info').innerHTML = `🟢 <strong>Conectado en directo</strong> en mesa <strong>${roomCode}</strong> (${myColor==='w'?'Blancas':'Negras'}).`;
-    document.getElementById('room-actions').innerHTML = `<button class="btn" onclick="resetRemoteGame()">🔄 Nueva Partida</button>`;
-    logMsg(`🤝 ¡Conexión en directo establecida!`);
-    speak('Conexión establecida. Empiezan las blancas.');
-    renderBoard();
-  });
-  conn.on('data', (data) => {
+function attachGameDataHandler(c) {
+  c.on('data', (data) => {
+    if (!data || data.type === 'probe' || data.type === 'join') return;
+    if (data.type === 'full') {
+      alert('Esta mesa ya está ocupada por 2 jugadores. Elige otra mesa verde o amarilla.');
+      logMsg('⚠️ Mesa completa (ya hay 2 jugadores).');
+      scanTables();
+      return;
+    }
     if (data.type === 'hello') {
-      logMsg(`👋 Se ha unido <strong>${data.name}</strong>.`);
-      speak(`${data.name} se ha unido a la partida.`);
+      rivalName = data.name || 'Compañero';
+      updateConnectedHeader();
+      logMsg(`👋 Conectado con <strong>${rivalName}</strong>.`);
+      speak(`Conectado con ${rivalName}. Empiezan las blancas.`);
     } else if (data.type === 'move') {
       const m = getLegalMoves(G).find(mv => mv.from === data.from && mv.to === data.to);
       if (m) {
         G = applyMove(G, m); lastMove = m; selectedSq = null; legalMovesForSelected = [];
-        logMsg(`♟️ Rival movió ${idxToAlgebraic(m.from)} ➔ ${idxToAlgebraic(m.to)}`);
-        speak(`Tu compañero movió a ${idxToAlgebraic(m.to)}. Tu turno.`);
+        logMsg(`♟️ ${rivalName} movió ${idxToAlgebraic(m.from)} ➔ ${idxToAlgebraic(m.to)}`);
+        speak(`${rivalName} movió a ${idxToAlgebraic(m.to)}. Tu turno.`);
         renderBoard();
       }
     } else if (data.type === 'chat') {
@@ -380,10 +476,20 @@ function setupConn() {
   });
 }
 
+renderTablesGrid();
+setTimeout(scanTables, 500);
+setInterval(() => { if (!conn || !conn.open) scanTables(); }, 10000);
+
+function updateConnectedHeader() {
+  const wName = myColor === 'w' ? getMyName() : rivalName;
+  const bName = myColor === 'b' ? getMyName() : rivalName;
+  document.getElementById('room-info').innerHTML = `🟢 <strong>En directo</strong> · ⚪ <strong>${wName}</strong> vs ⚫ <strong>${bName}</strong>`;
+}
+
 function copyInviteLink() {
-  const url = `${location.origin}${location.pathname}?mesa=${roomCode}`;
-  navigator.clipboard.writeText(`¡Juguemos al ajedrez! Entra aquí y escribe tu nombre (la mesa ${roomCode} ya va puesta): ${url}`);
-  logMsg('📋 Enlace copiado al portapapeles. Pégalo en WhatsApp.');
+  const url = `${location.origin}${location.pathname}?sala=${encodeURIComponent(roomCode)}`;
+  navigator.clipboard.writeText(`¡Juguemos al ajedrez! Entra aquí, pon tu nombre y pulsa Entrar (sala "${roomCode}"): ${url}`);
+  logMsg('📋 Enlace copiado al portapapeles.');
 }
 
 function shareWhatsAppState() {
@@ -462,13 +568,9 @@ function onSquareClick(sq) {
   }
 }
 
-// Inicialización desde URL (?mesa=XXXX o ?fen=...)
+// Inicialización desde URL (?fen=...)
 const params = new URLSearchParams(location.search);
 G = createInitialState(params.get('fen') || undefined);
-if (params.get('mesa')) {
-  document.getElementById('join-code').value = params.get('mesa');
-  logMsg(`🔗 Mesa ${params.get('mesa')} lista. Escribe tu nombre y pulsa «Unirse».`);
-}
 renderBoard();
 </script>
 </body>
