@@ -506,15 +506,18 @@ function joinTable(num) {
     if (err.type === 'unavailable-id') {
       // Ya hay alguien sentado en esa mesa: entrar como Negras
       try { peer.destroy(); } catch (e) {}
-      myColor = 'b'; boardFlipped = true;
+      myColor = 'b'; boardFlipped = false;
       document.getElementById('room-info').innerHTML = `Compañero encontrado en <strong>Mesa ${num}</strong>. Sentándote como <strong>⚫ Negras (${getMyName()})</strong>...`;
       peer = new Peer();
       peer.on('open', () => {
         conn = peer.connect(peerId, { reliable: true });
         conn.on('open', () => {
           conn.send({ type: 'join', name: getMyName() });
-          document.getElementById('room-actions').innerHTML = `<button class="btn" onclick="resetRemoteGame()">🔄 Nueva Partida</button>`;
-          logMsg(`🤝 Conectando a Mesa ${num}...`);
+          document.getElementById('room-actions').innerHTML = `
+            <button class="btn btn-gold" onclick="boardFlipped=!boardFlipped; renderBoard()">🔄 Girar tablero (tener Negras más cerca)</button>
+            <button class="btn" onclick="resetRemoteGame()">🔄 Nueva Partida</button>
+          `;
+          logMsg(`⚫ Juegas con Negras (están arriba). Pulsa «🔄 Girar tablero» para tener las negras más cerca de ti si quieres.`);
           renderBoard();
         });
         attachGameDataHandler(conn);
@@ -568,7 +571,10 @@ setInterval(() => { if (!conn || !conn.open) scanTables(); }, 10000);
 function updateConnectedHeader() {
   const wName = myColor === 'w' ? getMyName() : rivalName;
   const bName = myColor === 'b' ? getMyName() : rivalName;
-  document.getElementById('room-info').innerHTML = `🟢 <strong>En directo</strong> · ⚪ <strong>${wName}</strong> vs ⚫ <strong>${bName}</strong>`;
+  const flipHint = myColor === 'b'
+    ? `<div style="margin-top:6px; color:#fde68a; font-size:0.88rem;">💡 Juegas con <strong>⚫ Negras</strong> (arriba). Pulsa <strong>🔄 Girar tablero</strong> para tener las negras más cerca de ti si quieres.</div>`
+    : '';
+  document.getElementById('room-info').innerHTML = `🟢 <strong>En directo</strong> · ⚪ <strong>${wName}</strong> vs ⚫ <strong>${bName}</strong>${flipHint}`;
 }
 
 function copyInviteLink() {
