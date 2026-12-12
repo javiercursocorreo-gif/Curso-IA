@@ -151,11 +151,11 @@
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="setMode('play', this)">⚔️ 1. Jugar con Profesor</button>
-    <button class="tab-btn" onclick="setMode('walkthrough', this)">🎬 2. Partida hasta el Mate</button>
-    <button class="tab-btn" onclick="setMode('tactics', this)">🎯 3. Mates Sencillos</button>
-    <button class="tab-btn" onclick="setMode('openings', this)">📚 4. 2 Aperturas Distintas</button>
-    <button class="tab-btn" onclick="setMode('cheat', this)">🏆 5. Chuleta Torneo</button>
+    <button class="tab-btn active" onclick="setMode('rules', this)">📖 1. Reglas Básicas</button>
+    <button class="tab-btn" onclick="setMode('openings', this)">♟️ 2. 5 Arranques Tipo</button>
+    <button class="tab-btn" onclick="setMode('play', this)">⚔️ 3. Jugar con Profesor</button>
+    <button class="tab-btn" onclick="setMode('tactics', this)">🎯 4. Mates Sencillos</button>
+    <button class="tab-btn" onclick="setMode('walkthrough', this)">🎬 5. Partida hasta el Mate</button>
   </div>
 
   <div class="main-grid">
@@ -444,8 +444,13 @@ function computeTreeAdvice() {
     treeAlertDanger = false; treeAlert = "Todas tus piezas están seguras.";
   }
 
-  // 2. Jugada recomendada (1 sola, clara)
-  const m = findBestMove(G, 2, 0);
+  // 2. Jugada recomendada (1 sola, clara; en jugada 1 siempre peon central, nunca caballo)
+  let m = null;
+  if (G.moveList.length === 0) {
+    m = getLegalMoves(G).find(mv => mv.from === algebraicToIdx('e2') && mv.to === algebraicToIdx('e4')) || findBestMove(G, 2, 0);
+  } else {
+    m = findBestMove(G, 2, 0);
+  }
   recommendedMoveObj = m;
   if (!m) { treeAdvice = "Partida terminada."; hintMove = null; return; }
   hintMove = { from: m.from, to: m.to };
@@ -613,25 +618,125 @@ function loadSimple(idx) {
 // ============================================================================
 // MODO 4: 2 APERTURAS DISTINTAS (PEÓN DE REY VS PEÓN DE DAMA)
 // ============================================================================
+// ============================================================================
+// PESTAÑA 1: REGLAS BÁSICAS DE ORO (CON ENROQUE Y CORONACIÓN VISUAL)
+// ============================================================================
+const BASIC_RULES = [
+  {
+    title: "1. Domina el Centro (Peón e4 o d4)",
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    demo: { from: "e2", to: "e4" },
+    text: "Regla de Oro 1: Empieza siempre sacando un peón central (el del Rey e2-e4 o el de la Dama d2-d4). El centro es el corazón del tablero: desde ahí tus piezas controlan muchas más casillas. Nunca empieces moviendo peones de los bordes."
+  },
+  {
+    title: "2. Saca Caballos y Alfiles hacia el Centro",
+    fen: "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+    demo: { from: "g1", to: "f3" },
+    text: "Regla de Oro 2: Tras el primer peón, saca tus Caballos (f3 y c3) y luego tus Alfiles hacia el centro. Recuerda el refrán: 'Caballo en el borde, caballo triste'. Cuanto antes saques tus piezas menores, antes dominas la partida."
+  },
+  {
+    title: "3. ¿Qué es el ENROQUE? (Protege al Rey)",
+    fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    demo: { from: "e1", to: "g1" },
+    text: "El ENROQUE es la única jugada donde mueves DOS piezas a la vez: el Rey da 2 pasos hacia la Torre (e1 a g1) y la Torre salta por encima del Rey (h1 a f1). Sirve para esconder al Rey en un refugio seguro y activar la Torre. Condiciones: ni el Rey ni esa Torre se han movido antes, no hay piezas en medio y el Rey no está en jaque."
+  },
+  {
+    title: "4. CORONACIÓN: Un Peón se convierte en Dama",
+    fen: "4k3/4P3/8/8/8/8/8/4K3 w - - 0 1",
+    demo: { from: "e7", to: "e8" },
+    text: "Si un humilde peón logra cruzar todo el tablero y llegar hasta la última fila enemiga (fila 8 para blancas, fila 1 para negras), ¡se transforma automáticamente en una DAMA nueva! Por eso en el final de la partida un solo peón puede darte la victoria."
+  },
+  {
+    title: "5. No repitas pieza ni saques la Dama pronto",
+    fen: "rnbqkbnr/pppp1ppp/8/4p3/4P3/5Q2/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+    demo: null,
+    text: "Reglas de Oro 4 y 5: No muevas dos veces la misma pieza al principio si aún tienes piezas dormidas en la primera fila, y NO saques la Dama en las primeras jugadas: el rival la perseguirá con caballos y peones ganando tiempo mientras saca todo su ejército."
+  },
+  {
+    title: "6. Valor de las Piezas y Chuleta Rápida",
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    demo: null,
+    text: "Valor aproximado: Peón = 1 · Caballo = 3 · Alfil = 3 · Torre = 5 · Dama = 9 · Rey = Infinito. Antes de mover pregúntate siempre: 1) ¿Me dan jaque? 2) ¿Hay alguna pieza rival sin defensa? 3) ¿Queda protegida mi pieza? 4) ¿Ya he enrocado?"
+  }
+];
+let curRule = 0;
+
+function loadBasicRule(idx) {
+  curRule = idx;
+  const r = BASIC_RULES[idx];
+  G = createInitialState(r.fen);
+  selectedSq = null; legalMovesForSelected = []; lastMove = null;
+  hintMove = r.demo ? { from: algebraicToIdx(r.demo.from), to: algebraicToIdx(r.demo.to) } : null;
+  speak(r.text);
+  renderAll();
+}
+
+function playBasicRuleDemo() {
+  const r = BASIC_RULES[curRule];
+  if (!r.demo) return;
+  G = createInitialState(r.fen);
+  const mv = getLegalMoves(G).find(m => m.from === algebraicToIdx(r.demo.from) && m.to === algebraicToIdx(r.demo.to));
+  if (mv) {
+    G = applyMove(G, mv);
+    lastMove = mv;
+    hintMove = null;
+    renderAll();
+  }
+}
+
+// ============================================================================
+// PESTAÑA 2: 5 ARRANQUES TIPO (SECUENCIAS GUIADAS PARA MEMORIZAR)
+// ============================================================================
 const OPENINGS = [
   {
-    title: "1. Con Peón de Rey (e4) · Apertura Italiana",
+    title: "1. Apertura Italiana (e4 · Cf3 · Ac4 · Enroque)",
     fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
     steps: [
       { from: "e2", to: "e4", say: "Paso 1: Peón de Rey al centro (e2 a e4).", reply: ["e7","e5"] },
-      { from: "g1", to: "f3", say: "Paso 2: Caballo a f3 atacando su peón.", reply: ["b8","c6"] },
-      { from: "f1", to: "c4", say: "Paso 3: Alfil a c4 apuntando a su punto débil (f7).", reply: ["f8","c5"] },
+      { from: "g1", to: "f3", say: "Paso 2: Saca el Caballo a f3 atacando su peón central.", reply: ["b8","c6"] },
+      { from: "f1", to: "c4", say: "Paso 3: Saca el Alfil a c4 apuntando a su punto débil (f7).", reply: ["f8","c5"] },
       { from: "e1", to: "g1", say: "Paso 4: Enroca en corto (e1 a g1) para proteger al Rey.", reply: null }
     ]
   },
   {
-    title: "2. Con Peón de Dama (d4) · Sistema Londres",
+    title: "2. Los Cuatro Caballos (e4 · Cf3 · Cc3 · Ab5)",
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    steps: [
+      { from: "e2", to: "e4", say: "Paso 1: Peón al centro (e2 a e4).", reply: ["e7","e5"] },
+      { from: "g1", to: "f3", say: "Paso 2: Primer Caballo al centro (g1 a f3).", reply: ["b8","c6"] },
+      { from: "b1", to: "c3", say: "Paso 3: Segundo Caballo al centro (b1 a c3), cumpliendo la regla de sacar ambos caballos.", reply: ["g8","f6"] },
+      { from: "f1", to: "b5", say: "Paso 4: Ahora saca el Alfil a b5 presionando su caballo.", reply: null }
+    ]
+  },
+  {
+    title: "3. Apertura Española (e4 · Cf3 · Ab5 · Enroque)",
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    steps: [
+      { from: "e2", to: "e4", say: "Paso 1: Peón de Rey al centro (e2 a e4).", reply: ["e7","e5"] },
+      { from: "g1", to: "f3", say: "Paso 2: Caballo a f3 atacando su peón.", reply: ["b8","c6"] },
+      { from: "f1", to: "b5", say: "Paso 3: Alfil a b5 (Apertura Española), presionando el caballo que defiende su centro.", reply: ["a7","a6"] },
+      { from: "b5", to: "a4", say: "Paso 4: Retira el Alfil a a4 manteniendo la presión.", reply: ["g8","f6"] },
+      { from: "e1", to: "g1", say: "Paso 5: Enroca en corto (e1 a g1) para asegurar al Rey.", reply: null }
+    ]
+  },
+  {
+    title: "4. Sistema Londres (d4 · Af4 · e3 · Cf3)",
     fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
     steps: [
       { from: "d2", to: "d4", say: "Paso 1: Peón de Dama al centro (d2 a d4).", reply: ["d7","d5"] },
-      { from: "c1", to: "f4", say: "Paso 2: Saca el Alfil a f4 antes de cerrar con e3.", reply: ["g8","f6"] },
-      { from: "e2", to: "e3", say: "Paso 3: Refuerza el centro con el peón en e3.", reply: ["e7","e6"] },
+      { from: "c1", to: "f4", say: "Paso 2: Saca el Alfil a f4 antes de cerrar la diagonal con e3.", reply: ["g8","f6"] },
+      { from: "e2", to: "e3", say: "Paso 3: Refuerza el centro formando una pirámide sólida con e3.", reply: ["e7","e6"] },
       { from: "g1", to: "f3", say: "Paso 4: Saca el Caballo a f3 y prepara el enroque.", reply: null }
+    ]
+  },
+  {
+    title: "5. Apertura Escocesa (e4 · Cf3 · d4 · abrir el centro)",
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    steps: [
+      { from: "e2", to: "e4", say: "Paso 1: Peón de Rey al centro (e2 a e4).", reply: ["e7","e5"] },
+      { from: "g1", to: "f3", say: "Paso 2: Caballo a f3 atacando su peón.", reply: ["b8","c6"] },
+      { from: "d2", to: "d4", say: "Paso 3: Golpe central inmediato con d2 a d4 para abrir líneas a tus dos alfiles.", reply: ["e5","d4"] },
+      { from: "f3", to: "d4", say: "Paso 4: Recaptura con el Caballo en d4 dominando todo el centro.", reply: null }
     ]
   }
 ];
@@ -655,7 +760,8 @@ function setMode(mode, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   selectedSq = null; legalMovesForSelected = []; hintMove = null; lastMove = null;
-  if (mode === 'play') startNewGame();
+  if (mode === 'rules') loadBasicRule(curRule);
+  else if (mode === 'play') startNewGame();
   else if (mode === 'walkthrough') loadWalkthrough(0);
   else if (mode === 'tactics') loadSimple(curSimple);
   else if (mode === 'openings') loadOpening(curOpening);
@@ -697,7 +803,7 @@ function renderBoard() {
     }
 
     div.onclick = () => onSquareClick(sq);
-    if (p && p[0] === G.turn && currentMode !== 'walkthrough' && currentMode !== 'cheat') {
+    if (p && p[0] === G.turn && currentMode !== 'walkthrough' && currentMode !== 'rules') {
       div.draggable = true;
       div.ondragstart = (e) => { selectedSq = sq; legalMovesForSelected = getLegalMoves(G).filter(m => m.from === sq); e.dataTransfer.setData('text/plain', String(sq)); };
     }
@@ -720,7 +826,7 @@ function renderBoard() {
 }
 
 function onSquareClick(sq) {
-  if (currentMode === 'cheat' || currentMode === 'walkthrough') return;
+  if (currentMode === 'rules' || currentMode === 'walkthrough') return;
   const move = legalMovesForSelected.find(m => m.to === sq);
   if (move) { handlePlayerMove(move); return; }
   const p = G.board[sq];
@@ -844,32 +950,43 @@ function renderSidePanel() {
     `;
   } else if (currentMode === 'openings') {
     const op = OPENINGS[curOpening], st = op.steps[curStep];
-    const msg = st ? st.say : "✅ ¡Apertura completada!";
+    const msg = st ? st.say : "✅ ¡Arranque completado! Ya puedes repetirlo o probar el siguiente.";
+    const autoMv = st ? getLegalMoves(G).find(m => m.from === algebraicToIdx(st.from) && m.to === algebraicToIdx(st.to)) : null;
     p.innerHTML = `
       <div class="lesson-list">
         ${OPENINGS.map((o, i) => `<button class="lesson-item ${i===curOpening?'active':''}" onclick="loadOpening(${i})">${o.title}</button>`).join('')}
       </div>
       <div class="tree-node action">
-        <div class="node-label">📚 Paso ${Math.min(curStep+1, op.steps.length)} de ${op.steps.length}</div>
+        <div class="node-label">♟️ Paso ${Math.min(curStep+1, op.steps.length)} de ${op.steps.length}</div>
         <div>${msg}</div>
       </div>
       <div class="btn-row">
+        ${autoMv ? `<button class="btn btn-green" onclick="handlePlayerMove(getLegalMoves(G).find(m => m.from === algebraicToIdx('${st.from}') && m.to === algebraicToIdx('${st.to}')))">▶️ Hacer este paso</button>` : ''}
         <button class="btn btn-primary" onclick="loadOpening(${curOpening})">🔄 Repetir</button>
+        <button class="btn btn-gold" onclick="loadOpening(${(curOpening+1)%OPENINGS.length})">Siguiente Arranque ➡️</button>
       </div>
     `;
   } else {
+    const r = BASIC_RULES[curRule];
     p.innerHTML = `
-      <div class="rule-card"><h3>1. ¿Me da JAQUE o amenaza mate?</h3><p>Mira siempre si tu Rey está seguro antes de atacar.</p></div>
-      <div class="rule-card"><h3>2. ¿Ha dejado algo SIN DEFENSA?</h3><p>Comprueba si puedes capturar una pieza gratis.</p></div>
-      <div class="rule-card"><h3>3. ¿Mi pieza queda defendida?</h3><p>No muevas a una casilla donde te la coman gratis.</p></div>
-      <div class="rule-card"><h3>4. ¿Ya he ENROCADO?</h3><p>Pon al Rey a salvo antes de la jugada 10.</p></div>
-      <div class="rule-card"><h3>5. ¿Están jugando MIS TORRES?</h3><p>Saca tus torres al centro cuando se abran líneas.</p></div>
-      <button class="btn btn-primary" onclick="speak('Uno: me da jaque. Dos: hay algo sin defensa. Tres: mi pieza queda defendida. Cuatro: ya he enrocado. Cinco: juegan mis torres.')">🔊 Escuchar Chuleta</button>
+      <div class="lesson-list">
+        ${BASIC_RULES.map((item, i) => `<button class="lesson-item ${i===curRule?'active':''}" onclick="loadBasicRule(${i})">${item.title}</button>`).join('')}
+      </div>
+      <div class="tree-node action">
+        <div class="node-label">📖 ${r.title}</div>
+        <div style="font-size:1.02rem; line-height:1.5;">${r.text}</div>
+      </div>
+      <div class="btn-row">
+        ${r.demo ? `<button class="btn btn-green" onclick="playBasicRuleDemo()">▶️ Ver movimiento en el tablero</button>` : ''}
+        <button class="btn btn-primary" onclick="loadBasicRule(${curRule})">🔊 Escuchar de nuevo</button>
+        <button class="btn btn-gold" onclick="loadBasicRule(${(curRule+1)%BASIC_RULES.length})">Siguiente Regla ➡️</button>
+      </div>
     `;
   }
 }
 
-startNewGame();
+currentMode = 'rules';
+loadBasicRule(0);
 </script>
 </body>
 </html>
