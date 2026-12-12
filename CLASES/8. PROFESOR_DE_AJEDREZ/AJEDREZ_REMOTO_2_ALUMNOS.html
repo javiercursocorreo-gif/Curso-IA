@@ -93,6 +93,7 @@
           <button class="btn" style="padding:6px 10px; font-size:0.84rem;" onclick="scanTables()">🔄 Actualizar Mesas</button>
         </div>
         <input type="text" id="player-name" placeholder="Escribe tu nombre (ej: Pepe)" value="">
+        <div id="waiting-banner" style="display:none; margin-top:8px;"></div>
         <div id="tables-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;"></div>
         <div style="margin-top:8px; font-size:0.85rem; color:#94a3b8;">
           Si ves a un compañero en amarillo (<strong>Esperando</strong>), pulsa su mesa y entras a jugar al instante. Si entras en una verde (<strong>Libre</strong>), coges Blancas y apareces esperando.
@@ -314,7 +315,22 @@ let scannerPeer = null;
 
 function renderTablesGrid() {
   const el = document.getElementById('tables-grid');
+  const banner = document.getElementById('waiting-banner');
   if (!el) return;
+
+  const waitingTables = TABLES.filter(n => tableStates[n].status === 'waiting' && roomCode !== 'mesa-' + n);
+  if (banner) {
+    if (waitingTables.length && (!conn || !conn.open)) {
+      banner.style.display = 'block';
+      banner.innerHTML = waitingTables.map(n =>
+        `<button class="btn" style="width:100%; background:#d97706; border-color:#fbbf24; color:#fff; font-size:0.98rem; padding:11px; margin-bottom:6px;" onclick="joinTable(${n})">🟡 <strong>${tableStates[n].host}</strong> está esperando en <strong>Mesa ${n}</strong> — Pulsa aquí para jugar con él</button>`
+      ).join('');
+    } else {
+      banner.style.display = 'none';
+      banner.innerHTML = '';
+    }
+  }
+
   el.innerHTML = TABLES.map(n => {
     const st = tableStates[n];
     let bg = '#064e3b', border = '#22c55e', label = '🟢 Libre · Sentarme';
@@ -328,43 +344,75 @@ function renderTablesGrid() {
   }).join('');
 }
 
+let isScanning = false;
 function scanTables() {
-  if (typeof Peer === 'undefined') { renderTablesGrid(); return; }
+  if (typeof Peer === 'undefined' || isScanning) { renderTablesGrid(); return; }
+  isScanning = true;
   if (scannerPeer) { try { scannerPeer.destroy(); } catch (e) {} }
+
+  const nextStates = {};
   TABLES.forEach(n => {
     if (roomCode === 'mesa-' + n) {
-      tableStates[n] = { status: (conn && conn.open) ? 'busy' : 'waiting', host: myColor === 'w' ? getMyName() : rivalName, guest: myColor === 'w' ? rivalName : getMyName() };
+      nextStates[n] = { status: (conn && conn.open) ? 'busy' : 'waiting', host: myColor === 'w' ? getMyName() : rivalName, guest: myColor === 'w' ? rivalName : getMyName() };
     } else {
-      tableStates[n] = { status: 'free', host: '', guest: '' };
+      nextStates[n] = { status: 'free', host: '', guest: '' };
     }
   });
-  renderTablesGrid();
 
   scannerPeer = new Peer();
+  scannerPeer.on('error', () => {}); // Silenciar peer-unavailable de mesas vacías
   scannerPeer.on('open', () => {
+    let pending = TABLES.filter(n => roomCode !== 'mesa-' + n).length;
+    const finishOne = () => {
+      pending--;
+      if (pending <= 0) {
+        TABLES.forEach(n => tableStates[n] = nextStates[n]);
+        renderTablesGrid();
+        isScanning = false;
+      }
+    };
+    if (pending === 0) { isScanning = false; renderTablesGrid(); return; }
+
     TABLES.forEach(n => {
       if (roomCode === 'mesa-' + n) return;
       const pid = 'cursoia-ajedrez-mesa-' + n;
       const c = scannerPeer.connect(pid, { reliable: true });
       let done = false;
-      const timer = setTimeout(() => { if (!done) { try { c.close(); } catch (e) {} } }, 2200);
+      const timer = setTimeout(() => {
+        if (!done) { done = true; try { c.close(); } catch (e) {} finishOne(); }
+      }, 2800);
       c.on('open', () => { c.send({ type: 'probe' }); });
       c.on('data', (d) => {
-        if (d && d.type === 'status') {
+        if (d && d.type === 'status' && !done) {
           done = true; clearTimeout(timer);
-          tableStates[n] = { status: d.busy ? 'busy' : 'waiting', host: d.host || 'Alumno', guest: d.guest || 'Compañero' };
+          nextStates[n] = { status: d.busy ? 'busy' : 'waiting', host: d.host || 'Alumno', guest: d.guest || 'Compañero' };
+          tableStates[n] = nextStates[n];
           renderTablesGrid();
           try { c.close(); } catch (e) {}
+          finishOne();
         }
+      });
+      c.on('error', () => {
+        if (!done) { done = true; clearTimeout(timer); finishOne(); }
       });
     });
   });
+  setTimeout(() => { isScanning = false; }, 3500);
 }
 
 function joinTable(num) {
   if (typeof Peer === 'undefined') { alert('Sin conexión a internet para mesas en directo.'); return; }
   const myNameInput = (document.getElementById('player-name').value || '').trim();
   if (!myNameInput) { alert('Escribe primero tu nombre arriba (ej: Pepe) para que tu compañero te vea en la mesa.'); document.getElementById('player-name').focus(); return; }
+
+  // Si pulsa una mesa vacía pero ya hay alguien esperando en otra, avisar para no quedarse solos
+  if (tableStates[num].status === 'free') {
+    const otherWaiting = TABLES.find(n => n !== num && tableStates[n].status === 'waiting');
+    if (otherWaiting) {
+      const goWith = confirm(`¡Ojo! ${tableStates[otherWaiting].host} ya está esperando en Mesa ${otherWaiting}.\n\nPulsa Aceptar para jugar con él en Mesa ${otherWaiting}, o Cancelar para abrir Mesa ${num} aparte.`);
+      if (goWith) num = otherWaiting;
+    }
+  }
 
   if (peer) { try { peer.destroy(); } catch (e) {} }
   conn = null;
@@ -437,7 +485,7 @@ function joinTable(num) {
       peer.on('error', (e2) => {
         logMsg(`⚠️ Error al conectar a la mesa (${e2.type}).`);
       });
-    } else {
+    } else if (err.type !== 'peer-unavailable') {
       logMsg(`⚠️ Error de red P2P: ${err.type}.`);
     }
   });
