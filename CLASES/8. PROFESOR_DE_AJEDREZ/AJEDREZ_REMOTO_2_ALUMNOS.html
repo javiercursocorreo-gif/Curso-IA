@@ -351,7 +351,7 @@ if (localBus) {
     if (!m) return;
     if (m.type === 'status' && m.table) {
       if (roomCode !== 'mesa-' + m.table) {
-        tableStates[m.table] = { status: m.busy ? 'busy' : (m.host ? 'waiting' : 'free'), host: m.host || '', guest: m.guest || '' };
+        tableStates[m.table] = { status: m.busy ? 'busy' : (m.host ? 'waiting' : 'free'), host: m.host || '', guest: m.guest || '', ts: Date.now() };
         renderTablesGrid();
       }
     } else if (m.type === 'who') {
@@ -396,9 +396,12 @@ function scanTables() {
     const finishOne = () => {
       pending--;
       if (pending <= 0) {
+        const now = Date.now();
         TABLES.forEach(n => {
-          if (nextStates[n].status !== 'free' || tableStates[n].status === 'free') tableStates[n] = nextStates[n];
-          else tableStates[n] = nextStates[n];
+          const cur = tableStates[n];
+          const fresh = cur && cur.ts && (now - cur.ts < 15000) && cur.status !== 'free';
+          if (nextStates[n].status !== 'free') tableStates[n] = nextStates[n];
+          else if (!fresh) tableStates[n] = nextStates[n];
         });
         renderTablesGrid();
         isScanning = false;
@@ -417,7 +420,7 @@ function scanTables() {
       c.on('data', (d) => {
         if (d && d.type === 'status' && !done) {
           done = true; clearTimeout(timer);
-          nextStates[n] = { status: d.busy ? 'busy' : 'waiting', host: d.host || 'Alumno', guest: d.guest || 'Compañero' };
+          nextStates[n] = { status: d.busy ? 'busy' : 'waiting', host: d.host || 'Alumno', guest: d.guest || 'Compañero', ts: Date.now() };
           tableStates[n] = nextStates[n];
           renderTablesGrid();
           try { c.close(); } catch (e) {}
