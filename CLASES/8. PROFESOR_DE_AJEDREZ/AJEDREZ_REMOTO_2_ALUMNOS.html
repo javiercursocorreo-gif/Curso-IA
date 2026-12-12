@@ -344,10 +344,43 @@ function renderTablesGrid() {
 }
 
 let isScanning = false;
+const localBus = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('cursoia-ajedrez-mesas') : null;
+if (localBus) {
+  localBus.onmessage = (ev) => {
+    const m = ev.data;
+    if (!m) return;
+    if (m.type === 'status' && m.table) {
+      if (roomCode !== 'mesa-' + m.table) {
+        tableStates[m.table] = { status: m.busy ? 'busy' : (m.host ? 'waiting' : 'free'), host: m.host || '', guest: m.guest || '' };
+        renderTablesGrid();
+      }
+    } else if (m.type === 'who') {
+      if (roomCode && myColor === 'w') {
+        const num = parseInt(roomCode.replace('mesa-', ''), 10);
+        localBus.postMessage({ type: 'status', table: num, host: getMyName(), guest: rivalName, busy: !!(conn && conn.open) });
+      }
+    }
+  };
+}
+
+function broadcastMyTable(num, leaving) {
+  if (!localBus) return;
+  if (leaving) localBus.postMessage({ type: 'status', table: num, host: '', guest: '', busy: false });
+  else localBus.postMessage({ type: 'status', table: num, host: getMyName(), guest: rivalName, busy: !!(conn && conn.open) });
+}
+
+function ensureScannerPeer(cb) {
+  if (scannerPeer && !scannerPeer.destroyed && scannerPeer.open) { cb(); return; }
+  if (scannerPeer && !scannerPeer.destroyed) { scannerPeer.once('open', cb); return; }
+  scannerPeer = new Peer();
+  scannerPeer.on('error', () => {});
+  scannerPeer.on('open', cb);
+}
+
 function scanTables() {
+  if (localBus) localBus.postMessage({ type: 'who' });
   if (typeof Peer === 'undefined' || isScanning) { renderTablesGrid(); return; }
   isScanning = true;
-  if (scannerPeer) { try { scannerPeer.destroy(); } catch (e) {} }
 
   const nextStates = {};
   TABLES.forEach(n => {
@@ -358,14 +391,15 @@ function scanTables() {
     }
   });
 
-  scannerPeer = new Peer();
-  scannerPeer.on('error', () => {}); // Silenciar peer-unavailable de mesas vacías
-  scannerPeer.on('open', () => {
+  ensureScannerPeer(() => {
     let pending = TABLES.filter(n => roomCode !== 'mesa-' + n).length;
     const finishOne = () => {
       pending--;
       if (pending <= 0) {
-        TABLES.forEach(n => tableStates[n] = nextStates[n]);
+        TABLES.forEach(n => {
+          if (nextStates[n].status !== 'free' || tableStates[n].status === 'free') tableStates[n] = nextStates[n];
+          else tableStates[n] = nextStates[n];
+        });
         renderTablesGrid();
         isScanning = false;
       }
@@ -379,8 +413,7 @@ function scanTables() {
       let done = false;
       const timer = setTimeout(() => {
         if (!done) { done = true; try { c.close(); } catch (e) {} finishOne(); }
-      }, 2800);
-      c.on('open', () => { c.send({ type: 'probe' }); });
+      }, 4500);
       c.on('data', (d) => {
         if (d && d.type === 'status' && !done) {
           done = true; clearTimeout(timer);
@@ -396,7 +429,7 @@ function scanTables() {
       });
     });
   });
-  setTimeout(() => { isScanning = false; }, 3500);
+  setTimeout(() => { isScanning = false; }, 5000);
 }
 
 function joinTable(num) {
@@ -429,6 +462,7 @@ function joinTable(num) {
   peer = new Peer(peerId);
   peer.on('open', () => {
     tableStates[num] = { status: 'waiting', host: getMyName(), guest: '' };
+    broadcastMyTable(num, false);
     renderTablesGrid();
     document.getElementById('room-info').innerHTML = `Sentado en <strong>Mesa ${num}</strong> como <strong>⚪ Blancas (${getMyName()})</strong>. Tu nombre ya es visible para tus compañeros...`;
     document.getElementById('room-actions').innerHTML = `
@@ -439,11 +473,11 @@ function joinTable(num) {
   });
 
   peer.on('connection', (c) => {
+    c.on('open', () => {
+      // Responder automáticamente con el estado de esta mesa nada más abrirse la conexión
+      c.send({ type: 'status', host: getMyName(), guest: rivalName, busy: !!(conn && conn.open) });
+    });
     c.on('data', (d) => {
-      if (d && d.type === 'probe') {
-        c.send({ type: 'status', host: getMyName(), guest: rivalName, busy: !!(conn && conn.open) });
-        return;
-      }
       if (d && d.type === 'join') {
         if (conn && conn.open) {
           c.send({ type: 'full' }); setTimeout(() => c.close(), 300);
@@ -452,6 +486,7 @@ function joinTable(num) {
         conn = c;
         rivalName = d.name || 'Compañero';
         tableStates[num] = { status: 'busy', host: getMyName(), guest: rivalName };
+        broadcastMyTable(num, false);
         renderTablesGrid();
         conn.send({ type: 'hello', name: getMyName() });
         updateConnectedHeader();
