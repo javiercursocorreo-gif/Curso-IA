@@ -110,11 +110,15 @@
       </div>
 
       <div class="box">
-        <h3>3. Saludos rápidos</h3>
+        <h3>3. Chat en directo y Saludos rápidos</h3>
         <div class="btn-row">
           <button class="btn" onclick="sendChat('👋 ¡Hola! Listo para jugar')">👋 ¡Hola!</button>
           <button class="btn" onclick="sendChat('👍 ¡Buena jugada!')">👍 ¡Buena jugada!</button>
           <button class="btn" onclick="sendChat('☕ Dame un segundo')">☕ Un segundo</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <input type="text" id="chat-input" placeholder="Escribe un mensaje a tu compañero..." style="flex:1; margin:0;" onkeydown="if(event.key==='Enter') sendFreeChat()">
+          <button class="btn btn-blue" onclick="sendFreeChat()">Enviar ➤</button>
         </div>
       </div>
 
@@ -641,9 +645,22 @@ function copyInviteLink() {
   logMsg('📋 Enlace copiado al portapapeles.');
 }
 
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function sendChat(text) {
-  logMsg(`💬 <strong>Tú:</strong> ${text}`);
-  sendGameData({ type: 'chat', name: getMyName(), text });
+  const clean = escapeHtml(text);
+  logMsg(`💬 <strong>Tú:</strong> ${clean}`);
+  sendGameData({ type: 'chat', name: getMyName(), text: clean });
+}
+
+function sendFreeChat() {
+  const inp = document.getElementById('chat-input');
+  const txt = (inp.value || '').trim();
+  if (!txt) return;
+  inp.value = '';
+  sendChat(txt);
 }
 
 function resetRemoteGame() {
