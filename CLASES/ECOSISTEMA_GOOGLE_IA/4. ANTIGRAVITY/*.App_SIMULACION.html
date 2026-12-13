@@ -1,0 +1,3190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa Dinámico de Gestión del Proyecto con IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-space: #060B18;
+      --bg-panel: rgba(13, 22, 45, 0.88);
+      --border-soft: rgba(255, 255, 255, 0.14);
+      --cyan: #00F2FE;
+      --blue: #38BDF8;
+      --green: #34D399;
+      --orange: #FB923C;
+      --yellow: #FBBF24;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-space);
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 10% 40%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(52, 211, 153, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    header {
+      padding: 18px 24px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(6, 11, 24, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .header-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+      animation: pulseDot 1.4s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.35; }
+    }
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #FFFFFF, #E2E8F0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header-quick-info {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    @media (max-width: 920px) {
+      .header-quick-info { display: none; }
+    }
+    .badge-stat {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-stat b { color: var(--green); }
+
+    
+    /* --- VIEW SWITCHER IN HEADER --- */
+    .view-switch-box {
+      display: inline-flex;
+      background: rgba(13, 22, 45, 0.95);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      border-radius: 9999px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .view-switch-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 18px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.25s ease;
+    }
+    .view-switch-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .view-switch-btn.active {
+      background: linear-gradient(135deg, #0284c7 0%, #00F2FE 100%);
+      color: #041026;
+      font-weight: 800;
+      box-shadow: 0 2px 14px rgba(0, 242, 254, 0.5);
+    }
+
+    /* --- VISTA 2: EL TALLER DEL AGENTE IA STYLES --- */
+    .agent-stage-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 24px 30px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .agent-concept-card {
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.12) 0%, rgba(56, 189, 248, 0.12) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .agent-concept-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .agent-concept-badge {
+      background: rgba(168, 85, 247, 0.25);
+      color: #c084fc;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .agent-concept-p {
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+    .agent-concept-p b {
+      color: var(--cyan);
+    }
+
+    .agent-dual-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 1024px) {
+      .agent-dual-grid { grid-template-columns: 1fr; }
+    }
+
+    /* COLUMNA IZQUIERDA: DIAGRAMA DE FLUJO DEL AGENTE */
+    .agent-flow-box {
+      background: rgba(13, 22, 45, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .agent-flow-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+    }
+    .agent-flow-header h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .agent-nodes-chain {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .agent-node-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .agent-node-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--cyan);
+      transform: translateX(4px);
+    }
+    .agent-node-card.active-step {
+      background: rgba(0, 242, 254, 0.12);
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+      transform: translateX(6px);
+    }
+    .agent-node-card.active-step .agent-node-badge {
+      background: var(--cyan);
+      color: #041026;
+      font-weight: 800;
+    }
+
+    .agent-node-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .agent-node-icon {
+      font-size: 1.4rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .agent-node-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .agent-node-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .agent-node-badge {
+      font-size: 0.70rem;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    .agent-chain-arrow {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.25);
+      font-size: 0.85rem;
+      line-height: 0.8;
+    }
+
+    /* COLUMNA DERECHA: CONSOLA EN VIVO / MONITOR DE PENSAMIENTO */
+    .agent-terminal-box {
+      background: #080d1a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    .agent-terminal-bar {
+      background: rgba(13, 22, 45, 0.98);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .agent-terminal-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .terminal-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .agent-terminal-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: #94a3b8;
+    }
+    .agent-terminal-content {
+      padding: 16px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.80rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+      flex: 1;
+      overflow-y: auto;
+      max-height: 380px;
+      background: #040814;
+    }
+    .term-prompt { color: #f59e0b; font-weight: 700; }
+    .term-agent { color: #38bdf8; font-weight: 700; }
+    .term-tool { color: #34d399; font-weight: 700; }
+    .term-success { color: #4ade80; font-weight: 700; }
+    .term-meta { color: #94a3b8; }
+    .term-rule { color: #c084fc; }
+
+    /* STEP CHIPS AGENT */
+    .agent-step-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+
+    /* CONTROLS BAR */
+    .controls-panel {
+      padding: 12px 24px;
+      background: rgba(13, 22, 45, 0.8);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 90;
+    }
+    .playback-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-main {
+      background: linear-gradient(135deg, #0084FF, #00F2FE);
+      color: #041026;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 10px 22px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 18px rgba(0, 242, 254, 0.45);
+    }
+    .btn-main:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(0, 242, 254, 0.7);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* STEP CHIPS */
+    .step-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0;
+      max-width: 100%;
+    }
+    .step-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .step-chip .step-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .step-chip:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+    .step-chip.active {
+      background: rgba(0, 242, 254, 0.18);
+      border-color: var(--cyan);
+      color: #FFFFFF;
+      box-shadow: 0 0 16px rgba(0, 242, 254, 0.4);
+    }
+    .step-chip.active .step-num {
+      background: var(--cyan);
+      color: #060B18;
+    }
+
+    /* SPEED SELECTOR */
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 3px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+    }
+    .speed-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .speed-btn.active {
+      background: var(--blue);
+      color: #060B18;
+    }
+
+    /* MAIN STAGE */
+    .stage-container {
+      flex: 1;
+      padding: 22px;
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+    }
+
+    /* DIAGRAM BOARD */
+    .diagram-board {
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, rgba(20, 32, 65, 0.6) 0%, rgba(10, 17, 36, 0.9) 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 30px;
+      min-height: 640px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 36px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    /* SVG CONNECTION OVERLAY (IMPORTANT: pointer-events: none) */
+    #flowSvg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* ZONA CLOUD (ARRIBA) */
+    .cloud-zone {
+      position: relative;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 290px 310px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .cloud-zone { grid-template-columns: 1fr; }
+    }
+
+    /* ZONA "MI PC" (ABAJO - Bounding Box como en el boceto a mano) */
+    .pc-zone {
+      position: relative;
+      z-index: 20;
+      background: rgba(14, 25, 52, 0.65);
+      border: 2px dashed rgba(56, 189, 248, 0.6);
+      border-radius: 20px;
+      padding: 30px 24px 24px;
+      box-shadow: inset 0 0 50px rgba(56, 189, 248, 0.08), 0 10px 30px rgba(0,0,0,0.4);
+      display: grid;
+      grid-template-columns: 190px 300px 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    @media (max-width: 1050px) {
+      .pc-zone { grid-template-columns: 1fr; }
+    }
+
+    .pc-tag {
+      position: absolute;
+      bottom: 12px;
+      left: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .pc-tag::before {
+      content: '💻';
+      font-size: 1rem;
+    }
+
+    /* NODE CARDS GENERAL (CLICKS TOTALMENTE HABILITADOS) */
+    .node-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      user-select: none;
+      z-index: 25;
+    }
+    .node-card:hover {
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+    }
+    .node-card.active-source {
+      border-color: var(--cyan) !important;
+      animation: cardPulseSource 1.6s infinite ease-in-out !important;
+    }
+    .node-card.active-target {
+      border-color: var(--green) !important;
+      animation: cardPulseTarget 1.6s infinite ease-in-out !important;
+    }
+    @keyframes cardPulseSource {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(0, 242, 254, 0.4); }
+      50% { transform: scale(1.025); box-shadow: 0 0 35px rgba(0, 242, 254, 0.8); }
+    }
+    @keyframes cardPulseTarget {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(52, 211, 153, 0.4); }
+      50% { transform: scale(1.025); box-shadow: 0 0 35px rgba(52, 211, 153, 0.8); }
+    }
+
+    .node-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .node-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .node-title-box h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.3px;
+    }
+    .node-title-box span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      display: block;
+    }
+    .node-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* CARD CUSTOMIZATIONS */
+    .card-github { border-top: 3px solid #F43F5E; }
+    .card-github .node-icon { background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.35); }
+
+    .card-classroom { border-top: 3px solid #10B981; }
+    .card-classroom .node-icon { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); }
+
+    .alumnos-stack { display: flex; flex-direction: column; gap: 8px; z-index: 25; }
+    .alumno-chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .alumno-chip:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .alumno-chip.active-target {
+      border-color: var(--green) !important;
+      animation: cardPulseTarget 1.6s infinite ease-in-out !important;
+    }
+    .alumno-chip .info { display: flex; align-items: center; gap: 10px; }
+    .alumno-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366F1, #A855F7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .alumno-name { font-size: 0.85rem; font-weight: 700; color: #F1F5F9; }
+    .alumno-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .dots-separator {
+      text-align: center;
+      color: var(--text-dim);
+      font-weight: 900;
+      font-size: 1.1rem;
+      letter-spacing: 4px;
+      line-height: 0.8;
+      padding: 2px 0;
+    }
+
+    .card-profesor { border-left: 3px solid var(--orange); }
+    .card-profesor .node-icon { background: rgba(251, 146, 60, 0.15); border: 1px solid rgba(251, 146, 60, 0.35); }
+
+    .pc-center-column { display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 25; }
+    .card-urls { border-top: 3px solid var(--yellow); background: rgba(16, 26, 54, 0.9); }
+    .card-urls .node-icon { background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    .card-antigravity {
+      border: 2px solid rgba(0, 242, 254, 0.5);
+      background: linear-gradient(145deg, rgba(8, 25, 58, 0.95), rgba(12, 18, 42, 0.98));
+      box-shadow: 0 10px 30px rgba(0, 242, 254, 0.2);
+    }
+    .card-antigravity .node-icon {
+      background: linear-gradient(135deg, #0084FF, #00F2FE);
+      color: #041026;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+    .card-antigravity h3 { color: var(--cyan); }
+
+    .folders-cluster {
+      position: relative;
+      padding: 6px 0 6px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 25;
+    }
+    .folder-card {
+      background: rgba(18, 29, 60, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .folder-card:hover {
+      transform: translateX(6px);
+      border-color: var(--blue);
+      background: rgba(24, 40, 80, 0.98);
+    }
+    .folder-card.active-target {
+      border-color: var(--green) !important;
+      animation: cardPulseTarget 1.6s infinite ease-in-out !important;
+      transform: translateX(6px);
+    }
+
+    .folder-info { display: flex; align-items: center; gap: 12px; }
+    .folder-icon { font-size: 1.3rem; }
+    .folder-title { font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 700; color: #F8FAFC; }
+    .folder-sub { font-size: 0.72rem; color: var(--text-muted); }
+    .folder-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .folder-ia { border-left: 4px solid #A855F7; margin-left: 20px; }
+    .folder-comun { border-left: 4px solid #00F2FE; margin-left: 10px; }
+    .folder-robotica { border-left: 4px solid #FB923C; margin-left: 0px; }
+
+    /* BOTTOM EXPLANATION BANNER */
+    .explain-banner {
+      background: rgba(13, 22, 45, 0.92);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      z-index: 30;
+    }
+    @media (max-width: 850px) {
+      .explain-banner { flex-direction: column; align-items: flex-start; }
+    }
+    .explain-left { display: flex; align-items: flex-start; gap: 16px; }
+    .explain-step-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(0, 242, 254, 0.15);
+      border: 1px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(0, 242, 254, 0.25);
+    }
+    .explain-texts h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .explain-texts h4 span.tag-phase {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--blue);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .explain-texts p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 800px;
+    }
+    .explain-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .explain-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #CBD5E1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .explain-nav-btns { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn-nav {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-nav:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* --- VISTAS 1 Y 2: INTRODUCCIÓN A AGENTES Y ANTIGRAVITY --- */
+    .concepts-stage-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 24px 30px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .concepts-hero-box {
+      background: linear-gradient(135deg, rgba(13, 22, 45, 0.95), rgba(6, 11, 24, 0.95));
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      border-radius: 16px;
+      padding: 22px 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .concepts-hero-box h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .concepts-hero-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .concepts-loop-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 18px 0 10px 0;
+    }
+    @media (max-width: 900px) {
+      .concepts-loop-flow { grid-template-columns: 1fr 1fr; }
+    }
+    .concepts-step-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+    .concepts-step-pill:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0, 242, 254, 0.2);
+    }
+    .concepts-step-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+    .concepts-step-txt h4 {
+      font-size: 0.88rem;
+      color: #fff;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .concepts-step-txt span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .loop-refeed-badge {
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px dashed rgba(0, 242, 254, 0.45);
+      border-radius: 8px;
+      padding: 8px 14px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .grid-4-concepts-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .grid-4-concepts-cards { grid-template-columns: 1fr; }
+    }
+    .card-agent-concept {
+      background: rgba(13, 22, 45, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card-agent-concept:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+    }
+    .card-agent-concept::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+    }
+    .card-c-percibir::before { background: var(--blue); }
+    .card-c-razonar::before { background: #c084fc; }
+    .card-c-actuar::before { background: var(--green); }
+    .card-c-aprender::before { background: var(--yellow); }
+
+    .card-concept-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-concept-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .card-agent-concept h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.18rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-concept-def {
+      font-size: 0.88rem;
+      color: #f1f5f9;
+      line-height: 1.5;
+      background: rgba(0, 0, 0, 0.35);
+      border-left: 3px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+    .card-concept-examples {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.48;
+    }
+    .card-concept-examples strong {
+      color: var(--cyan);
+    }
+
+    .comp-box-agent {
+      background: rgba(13, 22, 45, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .comp-box-agent h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      color: #fff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .comp-grid-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .comp-grid-dual { grid-template-columns: 1fr; }
+    }
+    .comp-column {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .comp-column h4 {
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .comp-column ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .comp-column ul li::before {
+      content: '• ';
+      color: var(--cyan);
+      font-weight: bold;
+    }
+
+    .nav-view-
+    /* --- VISTA 3: TALLER PRÁCTICO EN TU PORTÁTIL (ESTILOS) --- */
+    .workshop-stage-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 24px 30px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .workshop-hero-box {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(13, 22, 45, 0.95));
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 16px;
+      padding: 22px 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .workshop-hero-box h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .workshop-hero-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .workshop-steps-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .workshop-card {
+      background: rgba(13, 22, 45, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .workshop-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.18);
+    }
+    .workshop-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .workshop-step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 242, 254, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .workshop-card h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.18rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .workshop-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .workshop-modes-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    @media (max-width: 768px) {
+      .workshop-modes-dual { grid-template-columns: 1fr; }
+    }
+    .mode-subcard {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .mode-subcard h4 {
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-subcard p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .workshop-prompt-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .workshop-prompt-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .workshop-prompt-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-copy-prompt {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(147, 51, 234, 0.45));
+      border: 1px solid #c084fc;
+      color: #e9d5ff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.80rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-copy-prompt:hover {
+      background: rgba(168, 85, 247, 0.45);
+      filter: brightness(1.15);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+    }
+    .workshop-result-badge {
+      font-size: 0.78rem;
+      color: #34d399;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0 6px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 8px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-nav-view {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(2, 132, 199, 0.4));
+      border: 1px solid var(--cyan);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-nav-view:hover {
+      filter: brightness(1.2);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0, 242, 254, 0.4);
+    }
+    .btn-nav-view-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+    }
+    .btn-nav-view-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: none;
+    }
+
+    
+    /* --- VISTA 3: TALLER PRÁCTICO EN TU PORTÁTIL (ESTILOS) --- */
+    .workshop-stage-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 24px 30px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .workshop-hero-box {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(13, 22, 45, 0.95));
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 16px;
+      padding: 22px 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .workshop-hero-box h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .workshop-hero-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .workshop-steps-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .workshop-card {
+      background: rgba(13, 22, 45, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .workshop-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.18);
+    }
+    .workshop-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .workshop-step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 242, 254, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .workshop-card h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.18rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .workshop-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .workshop-modes-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    @media (max-width: 768px) {
+      .workshop-modes-dual { grid-template-columns: 1fr; }
+    }
+    .mode-subcard {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .mode-subcard h4 {
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-subcard p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .workshop-prompt-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .workshop-prompt-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .workshop-prompt-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-copy-prompt {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(147, 51, 234, 0.45));
+      border: 1px solid #c084fc;
+      color: #e9d5ff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.80rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-copy-prompt:hover {
+      background: rgba(168, 85, 247, 0.45);
+      filter: brightness(1.15);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+    }
+    .workshop-result-badge {
+      font-size: 0.78rem;
+      color: #34d399;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* --- VISTA 6: GEMINI CHAT VS ANTIGRAVITY AGÉNTICO --- */
+    .vs-stage-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 24px 40px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .vs-hero-box {
+      background: radial-gradient(circle at 50% 0%, rgba(192, 132, 252, 0.15) 0%, rgba(15, 23, 42, 0.92) 80%);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 20px;
+      padding: 26px 32px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+    .vs-hero-box h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .vs-hero-box p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.6;
+      max-width: 1100px;
+    }
+    .vs-case-card {
+      background: rgba(13, 22, 45, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 18px;
+      padding: 22px 28px;
+      position: relative;
+    }
+    .vs-case-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .vs-case-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #FBBF24;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vs-case-tag {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #FBBF24;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .vs-case-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .vs-case-grid { grid-template-columns: 1fr; }
+    }
+    .vs-case-side {
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vs-case-side.gemini {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .vs-case-side.antigravity {
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .vs-side-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vs-side-quote {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin: 4px 0;
+      line-height: 1.45;
+    }
+    .vs-case-side.gemini .vs-side-quote {
+      background: rgba(0, 0, 0, 0.4);
+      color: #fca5a5;
+      border-left: 3px solid #ef4444;
+    }
+    .vs-case-side.antigravity .vs-side-quote {
+      background: rgba(0, 0, 0, 0.4);
+      color: #86efac;
+      border-left: 3px solid #22c55e;
+    }
+    .vs-side-analysis {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .vs-pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 980px) {
+      .vs-pillars-grid { grid-template-columns: 1fr; }
+    }
+    .vs-pillar-card {
+      background: rgba(13, 22, 45, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.25s ease;
+    }
+    .vs-pillar-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      box-shadow: 0 10px 30px rgba(0, 242, 254, 0.2);
+    }
+    .vs-pillar-icon {
+      font-size: 2rem;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+    .vs-pillar-card h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+    .vs-pillar-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .vs-table-wrapper {
+      background: rgba(13, 22, 45, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 24px;
+      overflow-x: auto;
+    }
+    .vs-table-wrapper h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      color: #fff;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .vs-table th {
+      text-align: left;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.8px;
+    }
+    .vs-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      vertical-align: middle;
+      line-height: 1.45;
+    }
+    .vs-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .vs-badge-agent {
+      background: rgba(52, 211, 153, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 20px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border-soft);
+      background: rgba(6, 11, 24, 0.95);
+      margin-top: auto;
+    }
+  
+    /* ========================================================================= */
+    /* ESTILOS DE LA VISTA 4: ELEPHANT - GOLDFISH MODEL (DOBLE VERIFICACIÓN)     */
+    /* ========================================================================= */
+    .goldfish-hero-box {
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.18), rgba(13, 22, 45, 0.95) 70%, rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(251, 146, 60, 0.5);
+      border-radius: 16px;
+      padding: 24px 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .goldfish-hero-box h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .goldfish-dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    @media (max-width: 900px) {
+      .goldfish-dual-grid { grid-template-columns: 1fr; }
+    }
+    .goldfish-card {
+      background: rgba(13, 22, 45, 0.88);
+      border-radius: 14px;
+      padding: 22px;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .goldfish-card.elephant-card {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, rgba(13, 22, 45, 0.9) 100%);
+    }
+    .goldfish-card.fish-card {
+      border-color: rgba(251, 146, 60, 0.5);
+      background: linear-gradient(180deg, rgba(251, 146, 60, 0.08) 0%, rgba(13, 22, 45, 0.9) 100%);
+    }
+    .goldfish-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+    .badge-elephant { background: rgba(56, 189, 248, 0.2); color: var(--blue); border: 1px solid var(--blue); }
+    .badge-fish { background: rgba(251, 146, 60, 0.2); color: var(--orange); border: 1px solid var(--orange); }
+
+    .goldfish-flow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 22px;
+    }
+    @media (max-width: 800px) {
+      .goldfish-flow-steps { grid-template-columns: 1fr 1fr; }
+    }
+    .goldfish-step-item {
+      background: rgba(13, 22, 45, 0.8);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .goldfish-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      font-weight: 700;
+      color: #fff;
+      font-size: 0.85rem;
+    }
+    .goldfish-step-item.active .goldfish-step-num {
+      background: var(--orange);
+      color: #000;
+      box-shadow: 0 0 12px var(--orange);
+    }
+    .goldfish-sim-console {
+      background: #040813;
+      border: 1px solid rgba(251, 146, 60, 0.4);
+      border-radius: 12px;
+      padding: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      margin-top: 18px;
+      min-height: 180px;
+      line-height: 1.6;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-titles">
+      <div class="header-tag">
+        <span class="live-dot"></span>
+        Simulación en Vivo de la Arquitectura
+      </div>
+      <h1>Mapa Dinámico de Gestión del Proyecto con IA</h1>
+    </div>
+        <!-- SELECTOR DE VISTAS (5 VISTAS PROGRESIVAS: CONCEPTO + COMPARATIVA + CONTROL + TALLER PC + FLUJO CLASSROOM) -->
+    <div class="view-switch-box">
+      <button class="view-switch-btn active" id="btnViewConcepts" onclick="switchMainView('concepts')">
+        👁️ Vista 1: ¿Qué es un Agente?
+      </button>
+      <button class="view-switch-btn" id="btnViewVs" onclick="switchMainView('vs')">
+        ⚖️ Vista 2: Gemini vs Antigravity
+      </button>
+      <button class="view-switch-btn" id="btnViewAntigravity" onclick="switchMainView('antigravity')">
+        ⚡ Vista 3: Control de Ficheros
+      </button>
+      <button class="view-switch-btn" id="btnViewMacro" onclick="switchMainView('macro')">
+        🗺️ Vista 4: Flujo a Classroom
+      </button>
+    </div>
+
+    <div class="header-quick-info">
+      <div class="badge-stat">Profesor + Antigravity: <b>Equipo de Dos</b></div>
+      <div class="badge-stat">Servidores: <b>0 € de Coste</b></div>
+      <div class="badge-stat">Google Drive: <b>0 MB Gastados</b></div>
+    </div>
+
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- VISTA 1: ¿QUÉ ES UN AGENTE DE IA? (CICLO FUNCIONAL EN 4 FASES)            -->
+  <!-- ========================================================================= -->
+  <div id="viewConceptsContainer">
+    <div class="concepts-stage-container">
+      
+      <!-- HERO CARD -->
+      <div class="concepts-hero-box">
+        <h2>🤖 ¿Qué es un Agente de Inteligencia Artificial?</h2>
+        <p>A diferencia de un modelo de lenguaje convencional que únicamente responde con texto a preguntas aisladas, un <b>Agente de IA</b> es un sistema computacional autónomo dotado de capacidad para percibir su entorno, tomar decisiones lógicas, accionar herramientas externas reales y aprender de sus propios resultados en un ciclo de retroalimentación continuo.</p>
+        
+        <!-- BUCLE EN FLOWCHART -->
+        <div class="concepts-loop-flow">
+          <div class="concepts-step-pill">
+            <div class="concepts-step-icon">👁️</div>
+            <div class="concepts-step-txt">
+              <h4>1. Percibir</h4>
+              <span>Observar el Entorno</span>
+            </div>
+          </div>
+          <div class="concepts-step-pill">
+            <div class="concepts-step-icon">🧠</div>
+            <div class="concepts-step-txt">
+              <h4>2. Razonar</h4>
+              <span>Planificar y Decidir</span>
+            </div>
+          </div>
+          <div class="concepts-step-pill">
+            <div class="concepts-step-icon">🛠️</div>
+            <div class="concepts-step-txt">
+              <h4>3. Actuar</h4>
+              <span>Ejecutar Herramientas</span>
+            </div>
+          </div>
+          <div class="concepts-step-pill">
+            <div class="concepts-step-icon">💾</div>
+            <div class="concepts-step-txt">
+              <h4>4. Aprender</h4>
+              <span>Memoria y Corrección</span>
+            </div>
+          </div>
+        </div>
+        <div class="loop-refeed-badge">
+          🔄 <b>Bucle Continuo de Autocorrección:</b> El resultado de la acción se evalúa, se aprende y se convierte en la nueva percepción del siguiente ciclo.
+        </div>
+      </div>
+
+      <!-- LOS 4 PRINCIPIOS FUNDAMENTALES -->
+      <div class="grid-4-concepts-cards">
+        <!-- 1. PERCIBIR -->
+        <div class="card-agent-concept card-c-percibir">
+          <div class="card-concept-head">
+            <span class="card-concept-badge" style="background:rgba(56, 189, 248, 0.2); color:var(--blue);">Fase 1 • Entrada</span>
+            <span style="font-size:1.4rem;">👁️</span>
+          </div>
+          <h3>PERCIBIR (o Percepción / Observar)</h3>
+          <div class="card-concept-def">
+            Recibe información de su entorno (sensores, preguntas del usuario, documentos, APIs o estados del sistema).
+          </div>
+          <div class="card-concept-examples">
+            <strong>¿Cómo se aplica en este curso?:</strong> El agente lee los prompts pedagógicos del profesor, inspecciona la estructura de carpetas en iCloud Drive, consulta telemetría espacial o el estado de la terminal.
+          </div>
+        </div>
+
+        <!-- 2. RAZONAR -->
+        <div class="card-agent-concept card-c-razonar">
+          <div class="card-concept-head">
+            <span class="card-concept-badge" style="background:rgba(192, 132, 252, 0.2); color:#c084fc;">Fase 2 • Cognición</span>
+            <span style="font-size:1.4rem;">🧠</span>
+          </div>
+          <h3>RAZONAR (o Pensar / Planificar)</h3>
+          <div class="card-concept-def">
+            Analiza el objetivo, evalúa opciones lógicas y desglosa la tarea en una secuencia ordenada de pasos.
+          </div>
+          <div class="card-concept-examples">
+            <strong>¿Cómo se aplica en este curso?:</strong> Diseña la arquitectura web, selecciona librerías óptimas (Three.js sin Babylon.js), adapta la UI para personas mayores y programa la secuencia ordenada de pasos.
+          </div>
+        </div>
+
+        <!-- 3. ACTUAR -->
+        <div class="card-agent-concept card-c-actuar">
+          <div class="card-concept-head">
+            <span class="card-concept-badge" style="background:rgba(52, 211, 153, 0.2); color:var(--green);">Fase 3 • Intervención</span>
+            <span style="font-size:1.4rem;">🛠️</span>
+          </div>
+          <h3>ACTUAR (o Acción / Ejecutar)</h3>
+          <div class="card-concept-def">
+            Utiliza herramientas externas (ejecutar código, buscar en la web, enviar comandos o modificar archivos) para cambiar el entorno.
+          </div>
+          <div class="card-concept-examples">
+            <strong>¿Cómo se aplica en este curso?:</strong> Modifica archivos directamente en tu ordenador o portátil (HTML5, Three.js, CSS), ejecuta scripts de terminal en un sandbox seguro, levanta servidores locales y compila bitácoras en Excel.
+          </div>
+        </div>
+
+        <!-- 4. APRENDER -->
+        <div class="card-agent-concept card-c-aprender">
+          <div class="card-concept-head">
+            <span class="card-concept-badge" style="background:rgba(251, 191, 36, 0.2); color:var(--yellow);">Fase 4 • Memoria</span>
+            <span style="font-size:1.4rem;">💾</span>
+          </div>
+          <h3>APRENDER (o Memoria / Reflexionar)</h3>
+          <div class="card-concept-def">
+            Evalúa el resultado de su acción, almacena lo aprendido en su contexto o base de datos y se autocorrige para el siguiente ciclo.
+          </div>
+          <div class="card-concept-examples">
+            <strong>¿Cómo se aplica en este curso?:</strong> Comprueba la ausencia de enlaces rotos, guarda el progreso en <code>ESTADO_GLOBAL_PROYECTOS.md</code> y memoriza directivas para no repetir errores en futuras sesiones.
+          </div>
+        </div>
+      </div>
+
+      <!-- CUADRO COMPARATIVO: CHATBOT VS AGENTE -->
+      <div class="comp-box-agent">
+        <h3>⚖️ Comparativa Didáctica: Chatbot Tradicional vs. Agente Autónomo</h3>
+        <div class="comp-grid-dual">
+          <div class="comp-column">
+            <h4 style="color:var(--text-muted);">💬 Chatbot Clásico (ChatGPT / Gemini básico)</h4>
+            <ul>
+              <li>Solo emite respuestas de texto en una caja de chat aislada.</li>
+              <li>No puede tocar tus archivos ni ver las carpetas del ordenador.</li>
+              <li>Si el código tiene un fallo, el usuario debe copiarlo, probarlo y depurarlo a mano.</li>
+              <li>Olvida el estado de la tarea en cuanto la ventana se cierra o satura.</li>
+            </ul>
+          </div>
+          <div class="comp-column" style="border-color:rgba(0, 242, 254, 0.4); background:rgba(0, 242, 254, 0.05);">
+            <h4 style="color:var(--cyan);">🚀 Agente Autónomo (Antigravity)</h4>
+            <ul>
+              <li>Tiene «ojos y manos» sobre el sistema de archivos y las herramientas del sistema operativo.</li>
+              <li>Crea, edita y sincroniza aplicaciones web completas en segundo plano.</li>
+              <li>Autocomprueba y verifica que los botones y simuladores funcionen antes de entregar la tarea.</li>
+              <li>Mantiene memoria persistente mediante documentos vivos de conocimiento (<code>AGENTS.md</code> y <code>GEMINI.md</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER DE NAVEGACIÓN -->
+      <div class="nav-view-footer">
+        <span style="font-size:0.82rem; color:var(--text-dim);">Fase 1 de 5 • Introducción al Ciclo del Agente</span>
+        <button class="btn-nav-view" onclick="switchMainView('vs')">
+          Siguiente: Vista 2 • Gemini Chat vs Antigravity Agéntico ➔
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- VISTA 2: GEMINI CHAT VS ANTIGRAVITY AGÉNTICO (PODER DE RAZONAMIENTO)       -->
+  <!-- ========================================================================= -->
+  <div id="viewVsContainer" style="display: none;">
+    <div class="vs-stage-container">
+
+      <!-- HERO BOX -->
+      <div class="vs-hero-box">
+        <div class="agent-concept-badge" style="display: inline-block; margin-bottom: 10px; background: rgba(192, 132, 252, 0.25); color: #c084fc;">
+          ⚖️ FILOSOFÍA Y PODER DE CÓMPUTO
+        </div>
+        <h2>Gemini Chat vs Antigravity Agéntico: ¿Por qué razonan de forma diferente?</h2>
+        <p>
+          Muchas personas piensan que todas las inteligencias artificiales responden igual. Sin embargo, existe un abismo técnico entre una <b>IA conversacional de chat</b> (diseñada para responder rápido en una pestaña web con promedios estadísticos) y una <b>IA Agéntica con motor de razonamiento</b> (diseñada para evaluar variables de ingeniería física, deliberar internamente y ejecutar herramientas en tu sistema).
+        </p>
+      </div>
+
+      <!-- CASO REAL DE ESTUDIO: EL DILEMA DEL IMAC 2017 -->
+      <div class="vs-case-card">
+        <div class="vs-case-header">
+          <div class="vs-case-title">
+            <span>🔬 Caso Real de Estudio: «¿Es mejor apagar o dejar en reposo un iMac Intel de 2017 con macOS Ventura?»</span>
+          </div>
+          <span class="vs-case-tag">Demostración Práctica</span>
+        </div>
+
+        <div class="vs-case-grid">
+          <!-- LADO GEMINI CHAT -->
+          <div class="vs-case-side gemini">
+            <div class="vs-side-title" style="color: #f87171;">
+              <span>💬 Gemini Chat (Web / Navegador)</span>
+            </div>
+            <div class="vs-side-quote">
+              «Es mejor dejarlo siempre en reposo y apagarlo solo 1 vez a la semana para mantenimiento de copias y conveniencia.»
+            </div>
+            <div class="vs-side-analysis">
+              ❌ <b>Por qué falla en este caso:</b> Responde por impulso buscando la recomendación oficial genérica que Apple diseñó para equipos nuevos con chips <b>Apple Silicon (M1/M2/M3)</b>. No tiene en cuenta que un chip <b>Intel de 2017</b> disipa mucho calor en reposo con Power Nap, ni que la fuente de alta tensión está encerrada dentro del chasis de aluminio sufriendo fatiga térmica tras 9 años de uso continuo.
+            </div>
+          </div>
+
+          <!-- LADO ANTIGRAVITY -->
+          <div class="vs-case-side antigravity">
+            <div class="vs-side-title" style="color: #4ade80;">
+              <span>🧠 Antigravity (IA Agéntica con Razonamiento)</span>
+            </div>
+            <div class="vs-side-quote">
+              «En tu iMac Intel de 2017 con macOS Ventura es mucho mejor APAGARLO por las noches para proteger la fuente y limpiar la RAM.»
+            </div>
+            <div class="vs-side-analysis">
+              ✅ <b>Por qué acierta con precisión:</b> Activa una fase previa de deliberación (<i>Chain of Thought</i>). Descompone las variables físicas: microprocesador Intel Kaby Lake (calor residual continuo), fuente interna pegada a la pantalla (condensadores con 9 años de fatiga), saturación de memoria swap en macOS Ventura y desgaste de discos mecánicos. Prioriza la <b>durabilidad del hardware real</b> sobre la teoría comercial.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRES PILARES DEL RAZONAMIENTO AGÉNTICO -->
+      <div class="vs-pillars-grid">
+        <div class="vs-pillar-card">
+          <span class="vs-pillar-icon">🧠</span>
+          <h4>1. Deliberación Previa (Chain of Thought)</h4>
+          <p>
+            El chat web genera palabras de inmediato buscando agradar al usuario. Antigravity cuenta con una fase de <b>pensamiento reflexivo oculto</b> donde analiza hipótesis, descarta respuestas superficiales y simula consecuencias antes de emitir la solución.
+          </p>
+        </div>
+
+        <div class="vs-pillar-card">
+          <span class="vs-pillar-icon">🛠️</span>
+          <h4>2. Herramientas Reales y Conexión al Sistema</h4>
+          <p>
+            El chat web vive encerrado en una página de internet sin poder tocar nada. Antigravity tiene <b>manos reales</b>: lee archivos locales, compila PDFs, corrige código fuente, comprueba la terminal y verifica que todo funcione en la práctica.
+          </p>
+        </div>
+
+        <div class="vs-pillar-card">
+          <span class="vs-pillar-icon">📜</span>
+          <h4>3. Protocolos de Rigor (AGENTS.md / GEMINI.md)</h4>
+          <p>
+            Cada conversación de un chat convencional empieza desde cero y tiende a improvisar. Antigravity obedece reglas permanentes de <b>rigor científico, comprobación obligatoria de fuentes y cero alucinaciones</b> grabadas en el proyecto.
+          </p>
+        </div>
+      </div>
+
+      <!-- TABLA COMPARATIVA COMPLETA -->
+      <div class="vs-table-wrapper">
+        <h3>📊 Cuadro Comparativo Detallado: Gemini Chat vs Antigravity Agéntico</h3>
+        <table class="vs-table">
+          <thead>
+            <tr>
+              <th style="width: 22%;">Dimensión</th>
+              <th style="width: 39%;">Gemini Chat (Web / Navegador)</th>
+              <th style="width: 39%;">Antigravity (IA Agéntica de Razonamiento)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Propósito Principal</strong></td>
+              <td>Asistente conversacional de consulta rápida y texto general.</td>
+              <td><span class="vs-badge-agent">Ingeniería</span> Agente de resolución de problemas complejos y desarrollo de software.</td>
+            </tr>
+            <tr>
+              <td><strong>Proceso Mental</strong></td>
+              <td>Inmediato (escribe palabra por palabra según probabilidad estadística).</td>
+              <td><strong>Pensamiento reflexivo profundo</strong> (<i>Chain of Thought</i>) previo a la respuesta.</td>
+            </tr>
+            <tr>
+              <td><strong>Criterio Técnico</strong></td>
+              <td>Respuestas genéricas estándar de manual comercial o internet.</td>
+              <td><strong>Contextualizado a tu caso exacto</strong> (analiza procesador, año, calor y sistema operativo).</td>
+            </tr>
+            <tr>
+              <td><strong>Capacidad de Acción</strong></td>
+              <td>Solo texto en pantalla: el usuario debe copiar, pegar y programar a mano.</td>
+              <td><strong>Ejecución real autónoma:</strong> edita ficheros, compila documentos, ejecuta terminal y sube a GitHub.</td>
+            </tr>
+            <tr>
+              <td><strong>Memoria y Reglas</strong></td>
+              <td>Efímera: olvida el contexto al cerrar la sesión o cambiar de chat.</td>
+              <td><strong>Persistente y acumulativa:</strong> lee <code>AGENTS.md</code>, <code>GEMINI.md</code> y bitácoras de trabajo vivas.</td>
+            </tr>
+            <tr>
+              <td><strong>Rigor y Verificación</strong></td>
+              <td>Puede especular o alucinar si no encuentra datos contrastados.</td>
+              <td><strong>Obligación de comprobación empírica:</strong> valida sintaxis, pruebas locales y autocomprobación estricta.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- BANNER DE NAVEGACIÓN -->
+      <div class="nav-view-footer">
+        <button class="btn-nav-view btn-nav-view-ghost" onclick="switchMainView('concepts')">
+          ⬅️ Anterior: Vista 1 • ¿Qué es un Agente?
+        </button>
+        <button class="btn-nav-view" onclick="switchMainView('antigravity')">
+          Siguiente: Vista 3 • Antigravity & Control de Ficheros ➔
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- VISTA 3: ANTIGRAVITY & ACCESO A FICHEROS                                  -->
+  <!-- ========================================================================= -->
+  <div id="viewAntigravityContainer" style="display: none;">
+    <div class="concepts-stage-container">
+      
+      <!-- HERO CARD -->
+      <div class="concepts-hero-box" style="border-color:rgba(52, 211, 153, 0.45);">
+        <h2>⚡ Antigravity: Agente de Código Autónomo con Acceso Real a Ficheros</h2>
+        <p>En este proyecto formativo no programamos simuladores copiando y pegando manualmente fragmentos de código sueltos. Utilizamos <b>Antigravity</b> (Google DeepMind), dotando a la inteligencia artificial de herramientas nativas para inspeccionar el disco duro de tu ordenador (PC / portátil), modificar archivos en caliente, ejecutar procesos del sistema y persistir su conocimiento a través de reglas vivas.</p>
+      </div>
+
+      <!-- 4 PILARES TECNOLÓGICOS -->
+      <div class="grid-4-concepts-cards">
+        <!-- 1. ACCESO DIRECTO -->
+        <div class="card-agent-concept card-c-actuar">
+          <div class="card-concept-head">
+            <span class="card-concept-badge" style="background:rgba(52, 211, 153, 0.2); color:var(--green);">Herramientas Nativa</span>
+            <span style="font-size:1.4rem;">📂</span>
+          </div>
+          <h3>1. Acceso y Modificación Quirúrgica de Ficheros</h3>
+          <div class="card-concept-def">
+            Antigravity dispone de herramientas para leer (<code>read_file</code>), editar porciones exactas sin romper el resto (<code>edit_file</code>) y crear nuevas aplicaciones (<code>write_file</code>).
+          </div>
+          <div class="card-concept-examples">
+            <strong>Impacto real:</strong> Permite editar este mismo simulador HTML5 o añadir pestañas en tiempo real dentro de iCloud Drive sin que el usuario tenga que copiar y pegar ni una sola línea.
+          </div>
+        </div>
+
+        <!-- 2. REGLAS MAESTRAS -->
+        <div class="card-agent-concept card-c-razonar">
+          <div class="card-concept-head">
+            <span class="card-concept-badge" style="background:rgba(192, 132, 252, 0.2); color:#c084fc;">Gobernanza Viva</span>
+            <span style="font-size:1.4rem;">📜</span>
+          </div>
+          <h3>2. Directivas Maestras: AGENTS.md y GEMINI.md</h3>
+          <div class="card-concept-def">
+            Archivos maestros de directivas en la raíz del proyecto que el agente consulta obligatoriamente antes de cada intervención.
+          </div>
+          <div class="card-concept-examples">
+            <strong>Leyes inquebrantables:</strong> Incluyen el <em>Protocolo Cero Submits</em> (cero ventanas de confirmación o pausas interactivas), estándares visuales (Three.js frente a Babylon.js, HUD flotante a la derecha) y entrega de comandos atómicos en la terminal.
+          </div>
+        </div>
+
+        <!-- 3. MEMORIA PERSISTENTE -->
+        <div class="card-agent-concept card-c-percibir">
+          <div class="card-concept-head">
+            <span class="card-concept-badge" style="background:rgba(56, 189, 248, 0.2); color:var(--blue);">Memoria Viva</span>
+            <span style="font-size:1.4rem;">🧠</span>
+          </div>
+          <h3>3. Memoria Persistente: ESTADO_GLOBAL_PROYECTOS.md</h3>
+          <div class="card-concept-def">
+            El archivo maestro donde el agente registra el estado y progreso de las 60 sesiones de IA, los 8 bloques de robótica y los contadores correlativos.
+          </div>
+          <div class="card-concept-examples">
+            <strong>Frase de Herencia Universal:</strong> Al reiniciar la ventana de chat, una única frase recupera el 100% del contexto del proyecto sin perder el hilo de las tareas en curso.
+          </div>
+        </div>
+
+        <!-- 4. AUTOMATIZACIÓN NATIVA -->
+        <div class="card-agent-concept card-c-aprender">
+          <div class="card-concept-head">
+            <span class="card-concept-badge" style="background:rgba(251, 191, 36, 0.2); color:var(--yellow);">Sistema Operativo (PC / Portátil)</span>
+            <span style="font-size:1.4rem;">🛠️</span>
+          </div>
+          <h3>4. Automatización Nativa del Sistema Operativo</h3>
+          <div class="card-concept-def">
+            Ejecución desatendida mediante Sandbox seguro sin requerir librerías externas pesadas ni configuraciones complejas.
+          </div>
+          <div class="card-concept-examples">
+            <strong>En la práctica:</strong> Controla Microsoft Excel mediante AppleScript (<code>osascript</code>) para evitar bloqueos, levanta servidores HTTP locales (<code>python3 -m http.server 8888</code>) para ver partituras en el iPad y publica cambios en GitHub Pages.
+          </div>
+        </div>
+      </div>
+
+      <!-- VALOR DIDÁCTICO -->
+      <div class="concepts-hero-box" style="background:rgba(13, 22, 45, 0.7); border-color:rgba(255, 255, 255, 0.12);">
+        <h3 style="color:#fff; font-size:1.05rem; margin-bottom:6px;">🎯 ¿Qué significa esto para el alumno y el profesor?</h3>
+        <p>El profesor y los alumnos pasan de ser meros codificadores manuales a convertirse en <b>Directores de Proyecto</b>: definen la visión, las reglas y los objetivos pedagógicos, mientras Antigravity se encarga de implementar, validar en caliente y desplegar la solución garantizada sin fallos.</p>
+      </div>
+
+      <!-- FOOTER DE NAVEGACIÓN -->
+      <div class="nav-view-footer">
+        <button class="btn-nav-view btn-nav-view-ghost" onclick="switchMainView('vs')">
+          ⬅️ Anterior: Vista 2 • Gemini vs Antigravity
+        </button>
+        <button class="btn-nav-view" onclick="switchMainView('goldfish')">
+          Siguiente: Vista 4 • El Elefante y el Pez (Auditoría) ➔
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- VISTA 3: FLUJO MACRO A CLASSROOM -->
+  
+  <!-- ========================================================================= -->
+  <!-- VISTA 4: TALLER PRÁCTICO EN TU PORTÁTIL (PASO A PASO EN CLASE)           -->
+  <!-- ========================================================================= -->
+  
+  <!-- ========================================================================= -->
+  <!-- VISTA 4: EL ELEFANTE Y EL PEZ DE COLORES (ELEPHANT-GOLDFISH MODEL)        -->
+  <!-- ========================================================================= -->
+  <div id="viewGoldfishContainer" style="display: none;">
+    <div class="workshop-stage-container">
+
+      <!-- HERO DE LA VISTA -->
+      <div class="goldfish-hero-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+          <div style="max-width: 820px;">
+            <h2>
+              <span>🐘</span> El Elefante y el Pez de Colores <span>🐠</span>
+            </h2>
+            <p style="margin-top:6px; color:#cbd5e1; font-size:0.95rem;">
+              <b>El modelo de Google para eliminar la "ceguera de contexto" y las alucinaciones en proyectos de IA:</b> 
+              ¿Cómo evitamos que la IA cometa fallos tontos cuando llevamos horas trabajando con ella? 
+              Dividiendo su cerebro en dos entidades con memorias opuestas que se auto-auditan.
+            </p>
+          </div>
+          <button class="nav-step-btn" style="background:linear-gradient(135deg, rgba(251,146,60,0.3), rgba(56,189,248,0.3)); border-color:var(--orange); color:#fff;" onclick="switchMainView('workshop')">
+            Siguiente: Vista 5 • Taller en tu Portátil ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 1: EL PROBLEMA REAL -->
+      <div class="workshop-card" style="border-color: rgba(239, 68, 68, 0.35); background: linear-gradient(180deg, rgba(239, 68, 68, 0.06) 0%, rgba(13, 22, 45, 0.9) 100%);">
+        <h3 style="color:#f87171; display:flex; align-items:center; gap:10px; font-size:1.15rem;">
+          ⚠️ El Gran Problema en Proyectos Largos: La "Ceguera de Contexto" (Context Drift)
+        </h3>
+        <p style="color:#cbd5e1; font-size:0.92rem; line-height:1.6; margin-top:8px;">
+          Cuando hablas durante horas o días con una IA en el mismo chat, el modelo acumula decenas de miles de palabras (tokens). 
+          Ocurre exactamente lo mismo que a los humanos: <b>empieza a dar cosas por supuestas</b>, se confía, adquiere "amor de padre" hacia el código que acaba de escribir y <b>es incapaz de ver sus propios fallos</b> (como un enlace que no funciona, un PDF que ocupa 3 páginas en vez de 1, o una regla de oro olvidada).
+        </p>
+      </div>
+
+      <!-- SECCIÓN 2: LAS DOS CARAS DEL SISTEMA -->
+      <div class="goldfish-dual-grid">
+        
+        <!-- TARJETA ELEFANTE -->
+        <div class="goldfish-card elephant-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:2rem;">🐘</div>
+            <span class="goldfish-badge badge-elephant">El Coordinador con Memoria</span>
+          </div>
+          <h3 style="color:#38bdf8; font-size:1.25rem;">El Elefante (Mucha Memoria)</h3>
+          <p style="color:#94a3b8; font-size:0.9rem; line-height:1.6;">
+            Es el <b>agente principal de Antigravity</b> que mantiene la conversación contigo. Tiene la memoria de un elefante:
+          </p>
+          <ul style="color:#cbd5e1; font-size:0.88rem; line-height:1.7; padding-left:18px;">
+            <li>🧠 <b>Memoria Total:</b> Conoce tu estilo, las sesiones pasadas, las reglas maestras de <code>AGENTS.md</code> y el calendario.</li>
+            <li>✍️ <b>Creador y Programador:</b> Escribe los simuladores 3D, compila las fichas PDF y diseña los scripts de Python.</li>
+            <li>⚠️ <b>Su talón de Aquiles:</b> Al haber escrito el archivo, sufre de sesgo cognitivo y no ve los pequeños errores de maquetación o sintaxis.</li>
+          </ul>
+        </div>
+
+        <!-- TARJETA GOLDFISH -->
+        <div class="goldfish-card fish-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:2rem;">🐠</div>
+            <span class="goldfish-badge badge-fish">El Auditor Imparcial Efímero</span>
+          </div>
+          <h3 style="color:#fb923c; font-size:1.25rem;">El Pez de Colores (Memoria Cero)</h3>
+          <p style="color:#94a3b8; font-size:0.9rem; line-height:1.6;">
+            Es un <b>subagente independiente</b> que nace en blanco para auditar con ojos completamente limpios:
+          </p>
+          <ul style="color:#cbd5e1; font-size:0.88rem; line-height:1.7; padding-left:18px;">
+            <li>🧼 <b>Cero Memoria Previa:</b> Nace con la mente virgen. No ha participado en la charla anterior y no tiene ningún apego al código.</li>
+            <li>🔍 <b>Auditoría Ciega:</b> Solo recibe el archivo recién creado y una lista de control estricta: <i>«¿Mide 1 página? ¿Hay enlaces rotos? ¿Las fuentes se solapan?»</i>.</li>
+            <li>💥 <b>Destrucción Inmediata (Kill):</b> En cuanto emite su veredicto (tarda 10 segundos), el sistema lo destruye. <b>Cero procesos zombis ni restos en memoria</b>.</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- SECCIÓN 3: EL FLUJO EN 4 PASOS -->
+      <div class="workshop-card" style="margin-top:16px;">
+        <h3 style="color:#fff; font-size:1.15rem; margin-bottom:12px; display:flex; align-items:center; gap:10px;">
+          <span>⚙️</span> El Ciclo Operativo de 4 Pasos en Cada Tarea
+        </h3>
+        
+        <div class="goldfish-flow-steps">
+          <div class="goldfish-step-item">
+            <div class="goldfish-step-num">1</div>
+            <b style="color:#38bdf8; font-size:0.92rem;">Plan del Elefante</b>
+            <span style="color:#94a3b8; font-size:0.8rem; line-height:1.4;">El agente principal debate contigo y redacta la solución.</span>
+          </div>
+          <div class="goldfish-step-item">
+            <div class="goldfish-step-num">2</div>
+            <b style="color:#38bdf8; font-size:0.92rem;">Construcción</b>
+            <span style="color:#94a3b8; font-size:0.8rem; line-height:1.4;">Genera el código HTML o compila la ficha PDF en disco.</span>
+          </div>
+          <div class="goldfish-step-item active">
+            <div class="goldfish-step-num">3</div>
+            <b style="color:#fb923c; font-size:0.92rem;">Auditoría del Pez</b>
+            <span style="color:#94a3b8; font-size:0.8rem; line-height:1.4;">Un subagente virgen revisa el archivo con lista de control ciega.</span>
+          </div>
+          <div class="goldfish-step-item">
+            <div class="goldfish-step-num">4</div>
+            <b style="color:#34d399; font-size:0.92rem;">Corrección & Purga</b>
+            <span style="color:#94a3b8; font-size:0.8rem; line-height:1.4;">Se corrigen fallos y el Pez se destruye de inmediato (Kill).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 4: SIMULADOR INTERACTIVO DE AUDITORÍA GOLDFISH -->
+      <div class="workshop-card" style="margin-top:16px; border-color:rgba(56,189,248,0.35);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 style="color:#38bdf8; font-size:1.15rem; display:flex; align-items:center; gap:10px;">
+              <span>🧪</span> Simulador Interactivo: Mira cómo el Pez audita un archivo en vivo
+            </h3>
+            <p style="color:#94a3b8; font-size:0.88rem; margin-top:4px;">
+              Pulsa el botón para ver la consola en tiempo real: nacimiento del subagente, análisis ciego y destrucción.
+            </p>
+          </div>
+          <button id="btnRunGoldfishDemo" onclick="runGoldfishSimulation()" style="background:linear-gradient(135deg, #ea580c, #f97316); color:#fff; border:none; border-radius:10px; padding:10px 18px; font-weight:700; font-size:0.9rem; cursor:pointer; box-shadow:0 4px 14px rgba(234,88,12,0.4);">
+            ▶ Iniciar Simulación Goldfish
+          </button>
+        </div>
+
+        <div id="goldfishConsole" class="goldfish-sim-console">
+          <span style="color:#64748b;">// Pulsa "Iniciar Simulación Goldfish" para ver el ciclo de vida efímero...</span>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 5: IMPACTO PARA EL ALUMNO SENIOR -->
+      <div class="workshop-card" style="border-color: rgba(52, 211, 153, 0.4); background: linear-gradient(180deg, rgba(52, 211, 153, 0.08) 0%, rgba(13, 22, 45, 0.9) 100%);">
+        <h3 style="color:#34d399; display:flex; align-items:center; gap:10px; font-size:1.15rem;">
+          🎯 La Garantía de Oro para el Alumno y el Profesor
+        </h3>
+        <p style="color:#cbd5e1; font-size:0.92rem; line-height:1.6; margin-top:8px;">
+          Nuestra regla número uno es: <b>«Cero trabajo de depuración para el usuario»</b>. El alumno sénior jamás debe probar un enlace roto ni encontrarse con un simulador que no arranca. El modelo Elephant-Goldfish garantiza que todo material pasa por una <b>doble aduana ciega e independiente</b> antes de que nadie haga clic en él.
+        </p>
+      </div>
+
+      <!-- NAVEGACIÓN INFERIOR -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; flex-wrap:wrap; gap:12px;">
+        <button class="nav-step-btn" onclick="switchMainView('antigravity')">
+          ⬅ Anterior: Vista 3 • Control de Ficheros
+        </button>
+        <button class="nav-step-btn" style="background:linear-gradient(135deg, rgba(251,146,60,0.3), rgba(56,189,248,0.3)); border-color:var(--orange); color:#fff;" onclick="switchMainView('workshop')">
+          Siguiente: Vista 5 • Taller en tu Portátil ➔
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- VISTA 5: FLUJO MACRO A CLASSROOM (VISIÓN GLOBAL MAESTRA) -->
+  <div id="viewMacroContainer" style="display: none;">
+  <!-- CONTROLS BAR -->
+  <div class="controls-panel">
+    <div class="playback-group">
+      <button class="btn-main" id="btnPlayPause" onclick="togglePlay()">
+        <span id="playIcon">⏸</span> <span id="playText">Pausar Simulación</span>
+      </button>
+      <button class="btn-ghost" onclick="resetFlow()">⟲ Reiniciar</button>
+    </div>
+
+    <!-- STEP SELECTOR CHIPS -->
+    <div class="step-chips">
+      <div class="step-chip active" id="chip-1" onclick="handleChipClick(1)">
+        <span class="step-num">1</span> Profesor ➔ Antigravity
+      </div>
+      <div class="step-chip" id="chip-2" onclick="handleChipClick(2)">
+        <span class="step-num">2</span> Carpetas Locales
+      </div>
+      <div class="step-chip" id="chip-3" onclick="handleChipClick(3)">
+        <span class="step-num">3</span> Push a GitHub
+      </div>
+      <div class="step-chip" id="chip-4" onclick="handleChipClick(4)">
+        <span class="step-num">4</span> URLs de GitHub (CSV)
+      </div>
+      <div class="step-chip" id="chip-5" onclick="handleChipClick(5)">
+        <span class="step-num">5</span> Publicar en Classroom
+      </div>
+      <div class="step-chip" id="chip-6" onclick="handleChipClick(6)">
+        <span class="step-num">6</span> Acceso Alumnos
+      </div>
+    </div>
+
+    <!-- SPEED SELECTOR -->
+    <div class="speed-group">
+      <span style="font-size: 0.72rem; color: var(--text-dim); margin-right: 4px;">Velocidad:</span>
+      <button class="speed-btn" onclick="setSpeed(0.5, this)">0.5x</button>
+      <button class="speed-btn active" onclick="setSpeed(1.0, this)">1x</button>
+      <button class="speed-btn" onclick="setSpeed(1.8, this)">2x</button>
+    </div>
+  </div>
+
+  <!-- MAIN STAGE -->
+  <div class="stage-container">
+
+    <!-- DIAGRAM BOARD -->
+    <div class="diagram-board" id="diagramBoard">
+      <!-- SVG CONNECTOR CANVAS -->
+      <svg id="flowSvg">
+        <defs>
+          <marker id="arrow-default" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="rgba(255, 255, 255, 0.25)" />
+          </marker>
+          <marker id="arrow-active" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#00F2FE" />
+          </marker>
+          <marker id="arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#34D399" />
+          </marker>
+        </defs>
+
+        <!-- Static Background Connector Paths -->
+        <path id="path-prof-anti" marker-end="url(#arrow-default)" />
+        <path id="path-anti-robotica" marker-end="url(#arrow-default)" />
+        <path id="path-anti-comun" marker-end="url(#arrow-default)" />
+        <path id="path-anti-ia" marker-end="url(#arrow-default)" />
+        <path id="path-anti-github" marker-end="url(#arrow-default)" />
+        <path id="path-anti-urls" marker-end="url(#arrow-default)" />
+        <path id="path-urls-classroom" marker-end="url(#arrow-default)" />
+        <path id="path-classroom-alumno1" marker-end="url(#arrow-default)" />
+        <path id="path-classroom-alumnon" marker-end="url(#arrow-default)" />
+        <path id="path-github-alumnos" marker-end="url(#arrow-green)" />
+
+        <!-- Dynamic Particles Layer -->
+        <g id="particlesLayer"></g>
+      </svg>
+
+      <!-- ZONA CLOUD (ARRIBA) -->
+      <div class="cloud-zone">
+        
+        <!-- NODO 1: GITHUB (Arriba Izquierda) -->
+        <div class="node-card card-github" id="node-github" onclick="handleNodeClick('github')">
+          <div class="node-header">
+            <div class="node-icon">🐙</div>
+            <div class="node-title-box">
+              <h3>GITHUB</h3>
+              <span>Repositorio & GitHub Pages</span>
+            </div>
+          </div>
+          <div class="node-desc">
+            Biblioteca permanente en la nube: aloja PDFs, simuladores 3D y vídeos a <b>0 €</b> de coste y <b>0 MB</b> en Drive.
+          </div>
+        </div>
+
+        <!-- NODO 2: CLASSROOM (Arriba Centro) -->
+        <div class="node-card card-classroom" id="node-classroom" onclick="handleNodeClick('classroom')">
+          <div class="node-header">
+            <div class="node-icon">🏫</div>
+            <div class="node-title-box">
+              <h3>CLASSROOM</h3>
+              <span>Google Classroom (Aula Virtual)</span>
+            </div>
+          </div>
+          <div class="node-desc">
+            El portal escolar seguro donde los alumnos ven las tareas ordenadas por temas con sus enlaces directos.
+          </div>
+        </div>
+
+        <!-- NODO 3: ALUMNOS (Arriba Derecha) -->
+        <div class="alumnos-stack" id="node-alumnos">
+          <div class="alumno-chip" id="chip-alumno-1" onclick="handleNodeClick('alumno1')">
+            <div class="info">
+              <div class="alumno-avatar">A1</div>
+              <div class="alumno-name">ALUMNO 1</div>
+            </div>
+            <div class="alumno-badge">Navegador Web</div>
+          </div>
+          <div class="dots-separator">⋮</div>
+          <div class="alumno-chip" id="chip-alumno-n" onclick="handleNodeClick('alumnon')">
+            <div class="info">
+              <div class="alumno-avatar" style="background: linear-gradient(135deg, #EC4899, #F43F5E);">AN</div>
+              <div class="alumno-name">ALUMNO N</div>
+            </div>
+            <div class="alumno-badge">Tablet / PC</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ZONA "MI PC" (ABAJO - Marco Bounding Box como en el boceto a mano) -->
+      <div class="pc-zone" id="pcZone">
+        <div class="pc-tag">MI PC (Entorno Local en tu Portátil)</div>
+
+        <!-- SUB-NODO: PROFESOR (Izquierda) -->
+        <div class="node-card card-profesor" id="node-profesor" onclick="handleNodeClick('profesor')">
+          <div class="node-header">
+            <div class="node-icon">👨‍🏫</div>
+            <div class="node-title-box">
+              <h3>Profesor</h3>
+              <span>Director Pedagógico</span>
+            </div>
+          </div>
+          <div class="node-desc">
+            Diseña los temas, aporta la empatía didáctica y guía a la IA con prompts precisos en lenguaje natural.
+          </div>
+        </div>
+
+        <!-- COLUMNA CENTRAL DENTRO DE MI PC: ANTIGRAVITY + URLS DE GITHUB -->
+        <div class="pc-center-column">
+          
+          <!-- URLS DE GITHUB (Justo encima de Antigravity como en el dibujo) -->
+          <div class="node-card card-urls" id="node-urls" onclick="handleNodeClick('urls')">
+            <div class="node-header">
+              <div class="node-icon">📋</div>
+              <div class="node-title-box">
+                <h3>URLS DE GITHUB</h3>
+                <span>Paneles CSV & Apps Script</span>
+              </div>
+            </div>
+            <div class="node-desc">
+              Tablas generadas con los títulos y enlaces web listos para volcar a Classroom con un solo clic.
+            </div>
+          </div>
+
+          <!-- ANTIGRAVITY (El Motor Central de IA) -->
+          <div class="node-card card-antigravity" id="node-antigravity" onclick="handleNodeClick('antigravity')">
+            <div class="node-header">
+              <div class="node-icon">⚡</div>
+              <div class="node-title-box">
+                <h3>Antigravity</h3>
+                <span>Copiloto de IA Avanzada</span>
+              </div>
+            </div>
+            <div class="node-desc">
+              Genera fichas PDF con ReportLab, programa simuladores en JS/HTML5 y sincroniza los repositorios con Git.
+            </div>
+          </div>
+
+        </div>
+
+        <!-- COLUMNA DERECHA DENTRO DE MI PC: 3 CARPETAS EN CAPAS (ROBÓTICA, COMÚN, IA) -->
+        <div class="folders-cluster" id="node-carpetas">
+          
+          <!-- 1. ROBOTICA (Frente) -->
+          <div class="folder-card folder-robotica" id="folder-robotica" onclick="handleNodeClick('robotica')">
+            <div class="folder-info">
+              <div class="folder-icon">🤖</div>
+              <div>
+                <div class="folder-title">ROBÓTICA</div>
+                <div class="folder-sub">CURSO-ROBOTICA-V2</div>
+              </div>
+            </div>
+            <div class="folder-meta">8 Bloques</div>
+          </div>
+
+          <!-- 2. COMUN (Centro) -->
+          <div class="folder-card folder-comun" id="folder-comun" onclick="handleNodeClick('comun')">
+            <div class="folder-info">
+              <div class="folder-icon">📦</div>
+              <div>
+                <div class="folder-title">COMÚN</div>
+                <div class="folder-sub">CURSO-ROBOTICA-IA-COMUN</div>
+              </div>
+            </div>
+            <div class="folder-meta">Nexo / Presentaciones</div>
+          </div>
+
+          <!-- 3. IA (Fondo) -->
+          <div class="folder-card folder-ia" id="folder-ia" onclick="handleNodeClick('ia')">
+            <div class="folder-info">
+              <div class="folder-icon">🧠</div>
+              <div>
+                <div class="folder-title">IA</div>
+                <div class="folder-sub">CURSO-IA</div>
+              </div>
+            </div>
+            <div class="folder-meta">60 Clases + Monográficos</div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- BOTTOM EXPLANATION BANNER -->
+    <div class="explain-banner" id="explainBanner">
+      <div class="explain-left">
+        <div class="explain-step-icon" id="bannerIcon">👨‍🏫</div>
+        <div class="explain-texts">
+          <h4 id="bannerTitle">
+            Paso 1: El Profesor Diseña la Clase
+            <span class="tag-phase" id="bannerTag">Fase Creativa</span>
+          </h4>
+          <p id="bannerDesc">
+            Tú aportas la visión pedagógica y los objetivos de aprendizaje adaptados para personas mayores. Le pides a Antigravity crear la ficha oficial y el simulador interactivo mediante prompts claros en tu PC.
+          </p>
+          <div class="explain-pills" id="bannerPills">
+            <span class="explain-pill">Entrada: Prompt en lenguaje natural</span>
+            <span class="explain-pill">Herramienta: Chat Antigravity</span>
+            <span class="explain-pill">Ubicación: MI PC</span>
+          </div>
+        </div>
+      </div>
+      <div class="explain-nav-btns">
+        <button class="btn-nav" onclick="prevStep()">◀ Anterior</button>
+        <button class="btn-nav" onclick="nextStep()">Siguiente ▶</button>
+      </div>
+    </div>
+
+    <!-- FOOTER DE NAVEGACIÓN VISTA 5 -->
+    <div class="nav-view-footer" style="margin-top: 24px;">
+      <button class="btn-nav-view btn-nav-view-ghost" onclick="switchMainView('workshop')">
+        ⬅️ Anterior: Vista 4 • Taller en tu Portátil
+      </button>
+      <button class="btn-nav-view" onclick="switchMainView('concepts')">
+        🔄 Volver al Inicio: Vista 1 • ¿Qué es un Agente?
+      </button>
+    </div>
+
+  </div>
+
+  </div>
+  <!-- FIN VISTA 5 -->
+
+  <!-- FOOTER -->
+  <footer>
+    Curso de Tecnología: Robótica e Inteligencia Artificial • Diseñado con el flujo <b>Profesor + Antigravity + GitHub + Classroom</b>
+  </footer>
+
+  <!-- JAVASCRIPT: MOTOR COMPATIBLE CON SAFARI, CHROME Y TODOS LOS NAVEGADORES -->
+  <script>
+    // --- ESTADO GLOBAL ---
+    var currentStep = 1;
+    var isPlaying = true;
+    var playTimer = null;
+    var speedMultiplier = 1.0;
+    var TOTAL_STEPS = 6;
+    var STEP_DURATION = 3500;
+
+    // --- DATOS EDUCATIVOS DE CADA PASO ---
+    var STEPS_DATA = {
+      1: {
+        title: "Paso 1: El Profesor Plantea la Misión Pedagógica",
+        tag: "Iniciación Pedagógica",
+        icon: "👨‍🏫",
+        sourceNodes: ["node-profesor"],
+        targetNodes: ["node-antigravity"],
+        activePaths: ["path-prof-anti"],
+        desc: "El profesor define el tema didáctico (ej. ¿cómo funciona un servomotor o una red neuronal?). En lugar de programarlo manualmente durante horas, transmite las pautas didácticas a Antigravity en lenguaje natural desde su ordenador o portátil.",
+        pills: ["Rol: Director Didáctico", "Medio: Prompts en lenguaje natural", "Destino: Antigravity en MI PC"]
+      },
+      2: {
+        title: "Paso 2: Antigravity Genera y Clasifica en Carpetas Locales",
+        tag: "Generación en MI PC",
+        icon: "⚡",
+        sourceNodes: ["node-antigravity"],
+        targetNodes: ["folder-robotica", "folder-comun", "folder-ia"],
+        activePaths: ["path-anti-robotica", "path-anti-comun", "path-anti-ia"],
+        desc: "Antigravity programa en bucle cerrado: redacta código HTML5/Three.js para simuladores, genera PDFs profesionales con ReportLab y clasifica cada archivo en las 3 carpetas locales sincronizadas con iCloud: ROBÓTICA, COMÚN e IA.",
+        pills: ["Python ReportLab", "HTML5 Canvas 3D", "Carpetas: ROBÓTICA / COMÚN / IA", "Almacenamiento: MI PC"]
+      },
+      3: {
+        title: "Paso 3: Antigravity Hace Push Directo a GitHub",
+        tag: "Sincronización a la Nube",
+        icon: "🚀",
+        sourceNodes: ["node-antigravity"],
+        targetNodes: ["node-github"],
+        activePaths: ["path-anti-github"],
+        desc: "Antigravity ejecuta automáticamente los comandos de Git ('git add', 'git commit', 'git push'). Todo el contenido local vuela a los servidores de GitHub y se publica inmediatamente en GitHub Pages a 0 € de coste de hosting.",
+        pills: ["Git Push Automático", "GitHub Pages Web Hosting", "Coste Servidores: 0 €", "Espacio Drive: 0 MB"]
+      },
+      4: {
+        title: "Paso 4: Antigravity Construye el Panel de URLs (CSV)",
+        tag: "Automatización de Enlaces",
+        icon: "📋",
+        sourceNodes: ["node-antigravity"],
+        targetNodes: ["node-urls"],
+        activePaths: ["path-anti-urls"],
+        desc: "Antigravity escanea los archivos subidos y extrae las URLs web públicas de GitHub en una tabla CSV estructurada (Título, Tema, Descripción, Enlace directo). Esto elimina la necesidad de copiar y pegar enlaces manualmente uno a uno.",
+        pills: ["Script: generate_multiple_csvs.py", "Archivo: 0.PANEL_CLASSROOM.csv", "Enlace Permanente Web"]
+      },
+      5: {
+        title: "Paso 5: Vuelco Automático a Google Classroom",
+        tag: "Distribución Escolar",
+        icon: "🏫",
+        sourceNodes: ["node-urls"],
+        targetNodes: ["node-classroom"],
+        activePaths: ["path-urls-classroom"],
+        desc: "Mediante el script automatizado de Google Apps Script ('publicarTodoConTemas'), el archivo CSV se lee y en menos de 10 segundos crea los 60 materiales en el aula virtual de Google Classroom, categorizados por temas y en modo borrador.",
+        pills: ["Google Apps Script", "Google Classroom API", "Borradores Listos para Publicar", "Cero Copiar/Pegar manual"]
+      },
+      6: {
+        title: "Paso 6: Los Alumnos Acceden con 1 Clic desde Cualquier Dispositivo",
+        tag: "Experiencia del Alumno",
+        icon: "🎓",
+        sourceNodes: ["node-classroom", "node-github"],
+        targetNodes: ["chip-alumno-1", "chip-alumno-n"],
+        activePaths: ["path-classroom-alumno1", "path-classroom-alumnon", "path-github-alumnos"],
+        desc: "Los alumnos sénior entran en Google Classroom en sus ordenadores o tablets. Hacen clic en la lección y los simuladores y PDFs se cargan al instante desde GitHub a máxima velocidad. ¡Cero instalaciones, cero contraseñas adicionales y cero complicaciones!",
+        pills: ["Cero Instalaciones de Software", "Velocidad Máxima", "Compatibilidad: PC / Portátil / Tablet", "Acceso Directo 1 Clic"]
+      }
+    };
+
+    // Mapeo directo: si el usuario hace clic en un bloque, salta al paso correspondiente
+    var NODE_STEP_MAP = {
+      profesor: 1,
+      antigravity: 2,
+      robotica: 2,
+      comun: 2,
+      ia: 2,
+      github: 3,
+      urls: 4,
+      classroom: 5,
+      alumno1: 6,
+      alumnon: 6
+    };
+
+    // --- RECALCULAR COORDENADAS DE LOS CABLES SVG ---
+    function updateConnections() {
+      try {
+        var board = document.getElementById('diagramBoard');
+        if (!board) return;
+        var boardRect = board.getBoundingClientRect();
+        if (boardRect.width <= 0 || boardRect.height <= 0) return;
+
+        var svg = document.getElementById('flowSvg');
+        if (svg) {
+          svg.setAttribute('viewBox', '0 0 ' + boardRect.width + ' ' + boardRect.height);
+          svg.setAttribute('width', boardRect.width);
+          svg.setAttribute('height', boardRect.height);
+        }
+
+        function getCenter(elemId) {
+          var el = document.getElementById(elemId);
+          if (!el) return { x: 0, y: 0, top: 0, bottom: 0, left: 0, right: 0 };
+          var rect = el.getBoundingClientRect();
+          return {
+            x: (rect.left + rect.width / 2) - boardRect.left,
+            y: (rect.top + rect.height / 2) - boardRect.top,
+            top: rect.top - boardRect.top,
+            bottom: rect.bottom - boardRect.top,
+            left: rect.left - boardRect.left,
+            right: rect.right - boardRect.left
+          };
+        }
+
+        var prof = getCenter('node-profesor');
+        var anti = getCenter('node-antigravity');
+        var urls = getCenter('node-urls');
+        var robotica = getCenter('folder-robotica');
+        var comun = getCenter('folder-comun');
+        var ia = getCenter('folder-ia');
+        var github = getCenter('node-github');
+        var classroom = getCenter('node-classroom');
+        var alumno1 = getCenter('chip-alumno-1');
+        var alumnon = getCenter('chip-alumno-n');
+
+        function setD(id, d) {
+          var p = document.getElementById(id);
+          if (p) p.setAttribute('d', d);
+        }
+
+        // 1. Profesor -> Antigravity
+        setD('path-prof-anti', 'M ' + prof.right + ' ' + prof.y + ' C ' + (prof.right + 35) + ' ' + prof.y + ', ' + (anti.left - 35) + ' ' + anti.y + ', ' + anti.left + ' ' + anti.y);
+
+        // 2. Antigravity -> Carpetas
+        setD('path-anti-robotica', 'M ' + anti.right + ' ' + anti.y + ' C ' + (anti.right + 35) + ' ' + anti.y + ', ' + (robotica.left - 30) + ' ' + robotica.y + ', ' + robotica.left + ' ' + robotica.y);
+        setD('path-anti-comun', 'M ' + anti.right + ' ' + anti.y + ' C ' + (anti.right + 45) + ' ' + anti.y + ', ' + (comun.left - 30) + ' ' + comun.y + ', ' + comun.left + ' ' + comun.y);
+        setD('path-anti-ia', 'M ' + anti.right + ' ' + anti.y + ' C ' + (anti.right + 55) + ' ' + anti.y + ', ' + (ia.left - 30) + ' ' + ia.y + ', ' + ia.left + ' ' + ia.y);
+
+        // 3. Antigravity -> GitHub
+        setD('path-anti-github', 'M ' + (anti.left + 25) + ' ' + anti.top + ' C ' + (anti.left - 60) + ' ' + (anti.top - 80) + ', ' + github.x + ' ' + (github.bottom + 60) + ', ' + github.x + ' ' + github.bottom);
+
+        // 4. Antigravity -> URLs
+        setD('path-anti-urls', 'M ' + anti.x + ' ' + anti.top + ' L ' + urls.x + ' ' + urls.bottom);
+
+        // 5. URLs -> Classroom
+        setD('path-urls-classroom', 'M ' + urls.x + ' ' + urls.top + ' C ' + urls.x + ' ' + (urls.top - 50) + ', ' + classroom.x + ' ' + (classroom.bottom + 50) + ', ' + classroom.x + ' ' + classroom.bottom);
+
+        // 6. Classroom -> Alumnos
+        setD('path-classroom-alumno1', 'M ' + classroom.right + ' ' + (classroom.top + 20) + ' C ' + (classroom.right + 40) + ' ' + (classroom.top + 20) + ', ' + (alumno1.left - 30) + ' ' + alumno1.y + ', ' + alumno1.left + ' ' + alumno1.y);
+        setD('path-classroom-alumnon', 'M ' + classroom.right + ' ' + (classroom.bottom - 20) + ' C ' + (classroom.right + 40) + ' ' + (classroom.bottom - 20) + ', ' + (alumnon.left - 30) + ' ' + alumnon.y + ', ' + alumnon.left + ' ' + alumnon.y);
+
+        // 7. GitHub -> Alumnos
+        setD('path-github-alumnos', 'M ' + github.right + ' ' + (github.top + 15) + ' C ' + (github.right + 180) + ' ' + (github.top - 30) + ', ' + (alumno1.right + 60) + ' ' + (alumno1.top - 20) + ', ' + alumno1.right + ' ' + alumno1.top);
+
+      } catch (err) {
+        console.error("Error en updateConnections:", err);
+      }
+    }
+
+    // --- ANIMACIÓN DE PARTÍCULAS Y CABLES (100% COMPATIBLE CON SAFARI Y CHROME) ---
+    var activeParticles = [];
+    var dashOffset = 0;
+    var animFrameId = null;
+
+    function clearParticles() {
+      activeParticles = [];
+      var layer = document.getElementById('particlesLayer');
+      if (layer) layer.innerHTML = '';
+    }
+
+    function createParticle(path, color, initialProgress) {
+      try {
+        var layer = document.getElementById('particlesLayer');
+        if (!layer || !path) return null;
+        var totalLen = path.getTotalLength();
+        if (!totalLen || totalLen <= 0) return null;
+
+        var circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', '6');
+        circle.setAttribute('fill', color);
+        circle.setAttribute('stroke', '#FFFFFF');
+        circle.setAttribute('stroke-width', '1.5');
+        circle.style.opacity = '0.95';
+        layer.appendChild(circle);
+
+        return {
+          element: circle,
+          path: path,
+          totalLen: totalLen,
+          progress: initialProgress,
+          speed: 0.004
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function spawnParticles(activePathIds) {
+      clearParticles();
+      activePathIds.forEach(function(id) {
+        var path = document.getElementById(id);
+        if (!path) return;
+        var color = id.indexOf('github-alumnos') !== -1 ? '#34D399' : '#00F2FE';
+        for (var i = 0; i < 3; i++) {
+          var p = createParticle(path, color, i / 3);
+          if (p) activeParticles.push(p);
+        }
+      });
+    }
+
+    // Bucle principal de animación continuo a 60 FPS
+    function animationLoop() {
+      dashOffset = (dashOffset - (0.8 * speedMultiplier)) % 32;
+
+      // 1. Mover los trazos punteados de los cables activos (Garantizado en Safari)
+      var activePaths = STEPS_DATA[currentStep] ? STEPS_DATA[currentStep].activePaths : [];
+      activePaths.forEach(function(id) {
+        var path = document.getElementById(id);
+        if (path) {
+          path.setAttribute('stroke-dashoffset', dashOffset);
+        }
+      });
+
+      // 2. Mover las partículas luminosas
+      for (var i = 0; i < activeParticles.length; i++) {
+        var p = activeParticles[i];
+        p.progress += (p.speed * speedMultiplier);
+        if (p.progress > 1) p.progress = 0;
+        try {
+          var pt = p.path.getPointAtLength(p.progress * p.totalLen);
+          p.element.setAttribute('cx', pt.x);
+          p.element.setAttribute('cy', pt.y);
+        } catch (e) {}
+      }
+
+      animFrameId = requestAnimationFrame(animationLoop);
+    }
+
+    // --- APLICAR PASO ACTIVO ---
+    function applyStep(stepNum) {
+      try {
+        currentStep = stepNum;
+        var data = STEPS_DATA[stepNum];
+        if (!data) return;
+
+        // 1. Actualizar Chips superiores
+        for (var i = 1; i <= TOTAL_STEPS; i++) {
+          var chip = document.getElementById('chip-' + i);
+          if (chip) {
+            if (i === stepNum) {
+              chip.classList.add('active');
+            } else {
+              chip.classList.remove('active');
+            }
+          }
+        }
+
+        // 2. Limpiar estilos previos en tarjetas
+        var cards = document.querySelectorAll('.node-card, .folder-card, .alumno-chip');
+        for (var c = 0; c < cards.length; c++) {
+          cards[c].classList.remove('active-source', 'active-target');
+        }
+
+        // 3. Activar emisor y receptor
+        if (data.sourceNodes) {
+          data.sourceNodes.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.add('active-source');
+          });
+        }
+        if (data.targetNodes) {
+          data.targetNodes.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.add('active-target');
+          });
+        }
+
+        // 4. Actualizar cables SVG
+        var allPaths = [
+          'path-prof-anti', 'path-anti-robotica', 'path-anti-comun', 'path-anti-ia',
+          'path-anti-github', 'path-anti-urls', 'path-urls-classroom',
+          'path-classroom-alumno1', 'path-classroom-alumnon', 'path-github-alumnos'
+        ];
+        allPaths.forEach(function(id) {
+          var path = document.getElementById(id);
+          if (!path) return;
+          var isActive = data.activePaths && data.activePaths.indexOf(id) !== -1;
+          if (isActive) {
+            var isGreen = id.indexOf('github-alumnos') !== -1;
+            path.setAttribute('stroke', isGreen ? '#34D399' : '#00F2FE');
+            path.setAttribute('stroke-width', '4');
+            path.setAttribute('stroke-dasharray', '10, 8');
+            path.setAttribute('fill', 'none');
+            path.setAttribute('opacity', '1');
+            path.setAttribute('marker-end', isGreen ? 'url(#arrow-green)' : 'url(#arrow-active)');
+          } else {
+            path.setAttribute('stroke', 'rgba(255, 255, 255, 0.14)');
+            path.setAttribute('stroke-width', '2');
+            path.setAttribute('stroke-dasharray', '5, 6');
+            path.setAttribute('stroke-dashoffset', '0');
+            path.setAttribute('fill', 'none');
+            path.setAttribute('opacity', '0.35');
+            path.setAttribute('marker-end', 'url(#arrow-default)');
+          }
+        });
+
+        // 5. Lanzar partículas
+        spawnParticles(data.activePaths);
+
+        // 6. Actualizar panel informativo
+        document.getElementById('bannerIcon').textContent = data.icon;
+        document.getElementById('bannerTitle').innerHTML = data.title + ' <span class="tag-phase">' + data.tag + '</span>';
+        document.getElementById('bannerDesc').textContent = data.desc;
+        
+        var pillsBox = document.getElementById('bannerPills');
+        pillsBox.innerHTML = '';
+        data.pills.forEach(function(text) {
+          var pill = document.createElement('span');
+          pill.className = 'explain-pill';
+          pill.textContent = text;
+          pillsBox.appendChild(pill);
+        });
+
+      } catch (e) {
+        console.error("Error en applyStep:", e);
+      }
+    }
+
+    // --- MANEJADORES DE CLIC INTERACTIVOS ---
+    function handleChipClick(stepNum) {
+      pauseFlow();
+      updateConnections();
+      applyStep(stepNum);
+    }
+
+    function handleNodeClick(nodeKey) {
+      pauseFlow();
+      var targetStep = NODE_STEP_MAP[nodeKey] || 1;
+      updateConnections();
+      applyStep(targetStep);
+
+      // Resaltar específicamente la tarjeta pinchada
+      var cards = document.querySelectorAll('.node-card, .folder-card, .alumno-chip');
+      for (var c = 0; c < cards.length; c++) {
+        cards[c].classList.remove('active-source', 'active-target');
+      }
+      var targetEl = document.getElementById('node-' + nodeKey) || 
+                     document.getElementById('folder-' + nodeKey) || 
+                     document.getElementById('chip-' + nodeKey);
+      if (targetEl) targetEl.classList.add('active-source');
+    }
+
+    // --- CONTROLES DE REPRODUCCIÓN ---
+    function togglePlay() {
+      if (isPlaying) {
+        pauseFlow();
+      } else {
+        startFlow();
+      }
+    }
+
+    function startFlow() {
+      isPlaying = true;
+      document.getElementById('playIcon').textContent = '⏸';
+      document.getElementById('playText').textContent = 'Pausar Simulación';
+      document.getElementById('btnPlayPause').style.background = 'linear-gradient(135deg, #F59E0B, #EF4444)';
+
+      clearInterval(playTimer);
+      playTimer = setInterval(function() {
+        var next = currentStep + 1;
+        if (next > TOTAL_STEPS) next = 1;
+        applyStep(next);
+      }, STEP_DURATION / speedMultiplier);
+    }
+
+    function pauseFlow() {
+      isPlaying = false;
+      document.getElementById('playIcon').textContent = '▶';
+      document.getElementById('playText').textContent = 'Reanudar Simulación';
+      document.getElementById('btnPlayPause').style.background = 'linear-gradient(135deg, #0084FF, #00F2FE)';
+      clearInterval(playTimer);
+    }
+
+    function resetFlow() {
+      pauseFlow();
+      applyStep(1);
+    }
+
+    function nextStep() {
+      pauseFlow();
+      var next = currentStep + 1;
+      if (next > TOTAL_STEPS) next = 1;
+      applyStep(next);
+    }
+
+    function prevStep() {
+      pauseFlow();
+      var prev = currentStep - 1;
+      if (prev < 1) prev = TOTAL_STEPS;
+      applyStep(prev);
+    }
+
+    function setSpeed(speed, btn) {
+      speedMultiplier = speed;
+      var btns = document.querySelectorAll('.speed-btn');
+      for (var b = 0; b < btns.length; b++) btns[b].classList.remove('active');
+      btn.classList.add('active');
+
+      if (isPlaying) {
+        clearInterval(playTimer);
+        playTimer = setInterval(function() {
+          var next = currentStep + 1;
+          if (next > TOTAL_STEPS) next = 1;
+          applyStep(next);
+        }, STEP_DURATION / speedMultiplier);
+      }
+    }
+
+    
+    // --- CONMUTADOR DE VISTAS (5 VISTAS: CONCEPTOS, ANTIGRAVITY, WORKSHOP, MACRO FLUX, AGENTE TALLER) ---
+    var activeMainView = 'concepts';
+
+    function switchMainView(view) {
+      activeMainView = view;
+      var btnConcepts = document.getElementById('btnViewConcepts');
+      var btnVs = document.getElementById('btnViewVs');
+      var btnAnti = document.getElementById('btnViewAntigravity');
+      var btnMacro = document.getElementById('btnViewMacro');
+
+      var conceptsCont = document.getElementById('viewConceptsContainer');
+      var vsCont = document.getElementById('viewVsContainer');
+      var antiCont = document.getElementById('viewAntigravityContainer');
+      var macroCont = document.getElementById('viewMacroContainer');
+
+      [btnConcepts, btnVs, btnAnti, btnMacro].forEach(function(b) { if (b) b.classList.remove('active'); });
+      [conceptsCont, vsCont, antiCont, macroCont].forEach(function(c) { if (c) c.style.display = 'none'; });
+
+      pauseFlow();
+
+      if (view === 'concepts') {
+        if (btnConcepts) btnConcepts.classList.add('active');
+        if (conceptsCont) conceptsCont.style.display = 'block';
+      } else if (view === 'vs') {
+        if (btnVs) btnVs.classList.add('active');
+        if (vsCont) vsCont.style.display = 'block';
+      } else if (view === 'antigravity') {
+        if (btnAnti) btnAnti.classList.add('active');
+        if (antiCont) antiCont.style.display = 'block';
+      } else if (view === 'macro') {
+        if (btnMacro) btnMacro.classList.add('active');
+        if (macroCont) macroCont.style.display = 'block';
+        setTimeout(function() {
+          updateConnections();
+          applyStep(currentStep);
+          startFlow();
+        }, 80);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyTextPrompt(elemId, btn) {
+      var elem = document.getElementById(elemId);
+      if (!elem) return;
+      var text = elem.innerText;
+      navigator.clipboard.writeText(text).then(function() {
+        var old = btn.innerText;
+        btn.innerText = '✅ ¡Copiado!';
+        setTimeout(function() { btn.innerText = old; }, 2000);
+      });
+    }
+
+    
+    // --- SIMULADOR INTERACTIVO ELEPHANT - GOLDFISH ---
+    function runGoldfishSimulation() {
+      var consoleElem = document.getElementById('goldfishConsole');
+      var btn = document.getElementById('btnRunGoldfishDemo');
+      if (!consoleElem || !btn) return;
+
+      btn.disabled = true;
+      btn.innerText = '⏳ Ejecutando Auditoría...';
+      consoleElem.innerHTML = '<span style="color:#38bdf8;">[Paso 1: ELEFANTE]</span> Compilando recurso: <code>FICHA_SESION_07.pdf</code> (1024 KB)...<br>';
+
+      setTimeout(function() {
+        consoleElem.innerHTML += '<span style="color:#94a3b8;">[SISTEMA]</span> Invocando subagente Pez efímero: <code>invoke_subagent(Role="Goldfish Reviewer")</code>...<br>';
+        consoleElem.innerHTML += '<span style="color:#fb923c;">[Paso 2: PEZ GOLDFISH]</span> Subagente despierto. <b>Tokens de contexto previo: 0</b> (Mente 100% limpia).<br>';
+      }, 700);
+
+      setTimeout(function() {
+        consoleElem.innerHTML += '<span style="color:#fb923c;">[Paso 3: AUDITORÍA]</span> Inspeccionando reglas de oro en <code>FICHA_SESION_07.pdf</code>:<br>' +
+          '&nbsp;&nbsp;✔ Número de páginas: EXACTAMENTE 1 (Cumplido)<br>' +
+          '&nbsp;&nbsp;✔ Longitud de frases: &lt; 20 palabras adaptado a sénior (Cumplido)<br>' +
+          '&nbsp;&nbsp;✔ Cero código fuente visible para el alumno (Cumplido)<br>' +
+          '&nbsp;&nbsp;✔ Enlaces y parámetros canónicos: Validados al 100%<br>';
+      }, 1500);
+
+      setTimeout(function() {
+        consoleElem.innerHTML += '<span style="color:#34d399; font-weight:bold;">[VEREDICTO PEZ]</span> APROBADO: Cero errores encontrados. Listo para el alumno.<br>';
+        consoleElem.innerHTML += '<span style="color:#f43f5e;">[Paso 4: PURGA]</span> Ejecutando orden <code>manage_subagents(Action="kill")</code>...<br>';
+        consoleElem.innerHTML += '<span style="color:#a855f7;">✨ [SISTEMA]</span> Subagente destruido en 8.2 segundos. <b>Cero procesos zombis en RAM. Cero archivos fósiles.</b><br>';
+        btn.disabled = false;
+        btn.innerText = '⟲ Repetir Simulación';
+      }, 2500);
+    }
+
+    // --- INICIALIZACIÓN ---
+    function init() {
+      updateConnections();
+      applyStep(1);
+      switchMainView('concepts');
+      if (!animFrameId) animationLoop();
+    }
+
+    // Ejecutar de inmediato y con varios retardos para asegurar render de fuentes
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+
+    window.addEventListener('load', function() {
+      updateConnections();
+      applyStep(currentStep);
+    });
+
+    window.addEventListener('resize', function() {
+      updateConnections();
+      applyStep(currentStep);
+    });
+
+    setTimeout(function() { updateConnections(); applyStep(currentStep); }, 100);
+    setTimeout(function() { updateConnections(); applyStep(currentStep); }, 400);
+  </script>
+</body>
+</html>
