@@ -1,18 +1,18 @@
-# 🏗️ ARQUITECTURA ESTÁNDAR DE JUEGOS INTERACTIVOS Y REMOTOS (`CURSO-IA/CLASES/8. JUEGOS/`)
-*Versión: 1.0 | Consolidada: 12/12/2026 | Referencia probada: `1. AJEDREZ` y `2. DAMAS`*
+# 🏗️ ARQUITECTURA ESTÁNDAR DE JUEGOS INTERACTIVOS Y REMOTOS (`CURSO-IA/CLASES/JUEGOS/`)
+*Versión: 1.1 | Actualizada: 13/12/2026 | Referencia probada: `1. AJEDREZ` y `2. DAMAS`*
 
-> **Propósito:** Todo juego nuevo añadido a `CURSO-IA/CLASES/8. JUEGOS/` (del Juego 3 en adelante: Cuatro en Raya, Palabras Encadenadas, Veo Veo, Dominó, etc.) debe reutilizar **exactamente esta arquitectura probada**, evitando repetir errores de conexión, caché o usabilidad sénior.
+> **Propósito:** Todo juego nuevo añadido a `CURSO-IA/CLASES/JUEGOS/` (del Juego 3 en adelante: Cuatro en Raya, Palabras Encadenadas, Veo Veo, Dominó, etc.) debe reutilizar **exactamente esta arquitectura probada**, evitando repetir errores de conexión, caché o usabilidad sénior.
 
 ---
 
 ## 1. Estructura Oficial de Cada Juego (Del Juego 2 en adelante)
 *(Excepción: `1. AJEDREZ` se entrega como modelo de uso directo por su complejidad de motor).*
 
-Cada carpeta `CURSO-IA/CLASES/8. JUEGOS/X. NOMBRE_JUEGO/` contiene:
+Cada carpeta `CURSO-IA/CLASES/JUEGOS/X. NOMBRE_JUEGO/` contiene:
 1. **`MAPA_<JUEGO>.html`**:
    - Botón 1: **`📄 Ficha Guía & Prompt para crearlo tú mismo (PDF) ↗`** (Gemini Canvas en clase para 1 jugador + reto opcional en Antigravity para modo remoto).
-   - Botón 2: **`🤖 Jugar contra la Máquina (BKP Oficial) ↗`** (copia funcional garantizada).
-   - Botón 3 *(en juegos de 2 jugadores)*: **`🌐 Jugar en Remoto · 6 Mesas del Club (BKP Oficial) ↗`**.
+   - Botón 2: **`🤖 Jugar contra la Máquina (BKP Oficial) ↗`** + botón **`📥 Descargar HTML (sin Classroom)`** (`download="..."`) para guardar el juego en el ordenador y jugarlo con doble clic sin depender de Classroom.
+   - Botón 3 *(en juegos de 2 jugadores)*: **`🌐 Jugar en Remoto · 6 Mesas del Club (BKP Oficial) ↗`** + botón **`📥 Descargar HTML (sin Classroom)`** (`download="..."`).
    - **Cuadro informativo en el mapa (NO en el tablero):** «ℹ️ Reglas de las Partidas en Remoto (Tablas, Salir y Desconexiones)» explicando que si se corta internet o se cierra el navegador se avisa al rival, la mesa se libera y la partida en curso se pierde (pensado para sesiones en directo de 20–60 min, no varios días).
 2. **`FICHA_PROMPT_<JUEGO>.pdf`**:
    - Paso 1 (En clase · Gemini Canvas): Prompt sin código para crear el juego **contra la Máquina** directamente en vista previa interactiva.
