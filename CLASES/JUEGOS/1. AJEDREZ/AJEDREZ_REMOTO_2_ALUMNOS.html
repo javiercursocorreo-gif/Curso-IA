@@ -320,10 +320,29 @@ const tableStates = {};
 TABLES.forEach(n => tableStates[n] = { status: 'free', host: '', guest: '' });
 let scannerPeer = null;
 let joinRetryTimer = null;
+let heartbeatTimer = null;
+let lastPeerSeenTs = 0;
 let myTableNum = null;
 
 function stopJoinRetry() {
   if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; }
+}
+function stopHeartbeat() {
+  if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+}
+function startHeartbeat() {
+  stopHeartbeat();
+  lastPeerSeenTs = Date.now();
+  heartbeatTimer = setInterval(() => {
+    if (!isPaired) { stopHeartbeat(); return; }
+    if (Date.now() - lastPeerSeenTs > 6000) {
+      stopHeartbeat();
+      logMsg('⚠️ Tu compañero se ha desconectado (cerró la pestaña o perdió conexión). Mesa libre.');
+      leaveTable(true);
+      return;
+    }
+    sendGameData({ type: 'ping' });
+  }, 2000);
 }
 
 function getConnectedActionsHtml() {
@@ -345,6 +364,7 @@ function proposeDraw() {
 
 function leaveTable(silent) {
   stopJoinRetry();
+  stopHeartbeat();
   const num = myTableNum || parseInt((roomCode || '').replace('mesa-', ''), 10);
   if (!silent && isPaired) sendGameData({ type: 'leave', name: getMyName() });
   if (num) {
@@ -361,12 +381,21 @@ function leaveTable(silent) {
   renderBoard();
 }
 
-window.addEventListener('beforeunload', () => {
+function handleTabUnload() {
   stopJoinRetry();
+  stopHeartbeat();
+  if (isPaired) {
+    try { sendGameData({ type: 'leave', name: getMyName(), silentClose: true }); } catch (e) {}
+  }
+  if (myTableNum) {
+    try { broadcastMyTable(myTableNum, true); } catch (e) {}
+  }
   if (conn) { try { conn.close(); } catch (e) {} }
   if (peer) { try { peer.destroy(); } catch (e) {} }
   if (scannerPeer) { try { scannerPeer.destroy(); } catch (e) {} }
-});
+}
+window.addEventListener('pagehide', handleTabUnload);
+window.addEventListener('beforeunload', handleTabUnload);
 
 function renderTablesGrid() {
   const el = document.getElementById('tables-grid');
@@ -669,21 +698,34 @@ function attachGameDataHandler(c) {
   if (c._gameBound) return;
   c._gameBound = true;
   c.on('data', (data) => handleIncomingGameData(data));
-  c.on('close', () => {
+  const onDrop = () => {
     if (conn === c && isPaired) {
+      stopHeartbeat();
       logMsg('⚠️ Tu compañero se ha desconectado (o se ha cerrado su navegador). La partida ha terminado.');
       leaveTable(true);
     }
-  });
+  };
+  c.on('close', onDrop);
+  c.on('error', onDrop);
+  if (c.peerConnection) {
+    c.peerConnection.addEventListener('iceconnectionstatechange', () => {
+      const st = c.peerConnection && c.peerConnection.iceConnectionState;
+      if (st === 'failed' || st === 'closed') onDrop();
+    });
+  }
 }
 
 function handleIncomingGameData(data) {
   if (!data || data.type === 'probe' || data.type === 'status') return;
+  lastPeerSeenTs = Date.now();
+  if (data.type === 'ping') { sendGameData({ type: 'pong' }); return; }
+  if (data.type === 'pong') return;
   if (data.type === 'join' && myColor === 'w') {
     const num = myTableNum || parseInt((roomCode || '').replace('mesa-', ''), 10);
     const wasPaired = isPaired;
     rivalName = data.name || 'Compañero';
     isPaired = true;
+    startHeartbeat();
     if (num) {
       tableStates[num] = { status: 'busy', host: getMyName(), guest: rivalName, ts: Date.now() };
       broadcastMyTable(num, false);
@@ -717,6 +759,7 @@ function handleIncomingGameData(data) {
     const wasPaired = isPaired;
     rivalName = data.name || 'Compañero';
     isPaired = true;
+    startHeartbeat();
     if (num) {
       tableStates[num] = { status: 'busy', host: rivalName, guest: getMyName(), ts: Date.now() };
       renderTablesGrid();
@@ -745,8 +788,9 @@ function handleIncomingGameData(data) {
   } else if (data.type === 'draw_decline') {
     logMsg(`❌ ${data.name || rivalName} prefiere seguir jugando.`);
   } else if (data.type === 'leave') {
-    logMsg(`🚪 ${data.name || rivalName} ha acabado y salido de la partida.`);
-    alert(`🚪 ${data.name || rivalName} ha terminado la partida.`);
+    stopHeartbeat();
+    logMsg(`🚪 ${escapeHtml(data.name || rivalName)} ha salido o cerrado la pestaña. Mesa libre.`);
+    if (!data.silentClose) alert(`🚪 ${data.name || rivalName} ha terminado la partida.`);
     leaveTable(true);
   } else if (data.type === 'move') {
     const m = getLegalMoves(G).find(mv => mv.from === data.from && mv.to === data.to);

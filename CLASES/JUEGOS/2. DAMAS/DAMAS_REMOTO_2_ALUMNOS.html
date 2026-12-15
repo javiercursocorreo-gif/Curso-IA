@@ -213,8 +213,23 @@ if (localBus) {
   };
 }
 
-let joinRetryTimer = null, myTableNum = null;
+let joinRetryTimer = null, heartbeatTimer = null, lastPeerSeenTs = 0, myTableNum = null;
 function stopJoinRetry() { if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; } }
+function stopHeartbeat() { if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; } }
+function startHeartbeat() {
+  stopHeartbeat();
+  lastPeerSeenTs = Date.now();
+  heartbeatTimer = setInterval(() => {
+    if (!isPaired) { stopHeartbeat(); return; }
+    if (Date.now() - lastPeerSeenTs > 6000) {
+      stopHeartbeat();
+      logMsg('⚠️ Tu compañero se ha desconectado (cerró la pestaña o perdió conexión). Mesa libre.');
+      leaveTable(true);
+      return;
+    }
+    sendGameData({ type: 'ping' });
+  }, 2000);
+}
 
 function safeSend(c, payload) {
   if (!c) return;
@@ -251,6 +266,7 @@ function proposeDraw() {
 
 function leaveTable(silent) {
   stopJoinRetry();
+  stopHeartbeat();
   const num = myTableNum || parseInt((roomCode || '').replace('mesa-', ''), 10);
   if (!silent && isPaired) sendGameData({ type: 'leave', name: getMyName() });
   if (num) { tableStates[num] = { status: 'free', host: '', guest: '', ts: Date.now() }; broadcastMyTable(num, true); }
@@ -263,12 +279,17 @@ function leaveTable(silent) {
   renderTablesGrid(); renderBoard();
 }
 
-window.addEventListener('beforeunload', () => {
+function handleTabUnload() {
   stopJoinRetry();
+  stopHeartbeat();
+  if (isPaired) { try { sendGameData({ type: 'leave', name: getMyName(), silentClose: true }); } catch (e) {} }
+  if (myTableNum) { try { broadcastMyTable(myTableNum, true); } catch (e) {} }
   if (conn) { try { conn.close(); } catch (e) {} }
   if (peer) { try { peer.destroy(); } catch (e) {} }
   if (scannerPeer) { try { scannerPeer.destroy(); } catch (e) {} }
-});
+}
+window.addEventListener('pagehide', handleTabUnload);
+window.addEventListener('beforeunload', handleTabUnload);
 
 function renderTablesGrid() {
   const el = document.getElementById('tables-grid'), banner = document.getElementById('waiting-banner');
@@ -436,9 +457,17 @@ function attachGameDataHandler(c) {
   if (c._gameBound) return;
   c._gameBound = true;
   c.on('data', (d) => handleIncomingGameData(d));
-  c.on('close', () => {
-    if (conn === c && isPaired) { logMsg('⚠️ Tu compañero se ha desconectado. La partida ha terminado.'); leaveTable(true); }
-  });
+  const onDrop = () => {
+    if (conn === c && isPaired) { stopHeartbeat(); logMsg('⚠️ Tu compañero se ha desconectado. La partida ha terminado.'); leaveTable(true); }
+  };
+  c.on('close', onDrop);
+  c.on('error', onDrop);
+  if (c.peerConnection) {
+    c.peerConnection.addEventListener('iceconnectionstatechange', () => {
+      const st = c.peerConnection && c.peerConnection.iceConnectionState;
+      if (st === 'failed' || st === 'closed') onDrop();
+    });
+  }
 }
 
 function updateConnectedHeader() {
@@ -449,10 +478,13 @@ function updateConnectedHeader() {
 
 function handleIncomingGameData(data) {
   if (!data || data.type === 'probe' || data.type === 'status') return;
+  lastPeerSeenTs = Date.now();
+  if (data.type === 'ping') { sendGameData({ type: 'pong' }); return; }
+  if (data.type === 'pong') return;
   const num = myTableNum || parseInt((roomCode || '').replace('mesa-', ''), 10);
   if (data.type === 'join' && myColor === 'w') {
     const wasPaired = isPaired;
-    rivalName = data.name || 'Compañero'; isPaired = true;
+    rivalName = data.name || 'Compañero'; isPaired = true; startHeartbeat();
     if (num) { tableStates[num] = { status: 'busy', host: getMyName(), guest: rivalName, ts: Date.now() }; broadcastMyTable(num, false); renderTablesGrid(); }
     sendGameData({ type: 'hello', name: getMyName(), table: num });
     if (!wasPaired) {
@@ -466,7 +498,7 @@ function handleIncomingGameData(data) {
   if (data.type === 'hello') {
     stopJoinRetry();
     const wasPaired = isPaired;
-    rivalName = data.name || 'Compañero'; isPaired = true;
+    rivalName = data.name || 'Compañero'; isPaired = true; startHeartbeat();
     if (num) { tableStates[num] = { status: 'busy', host: rivalName, guest: getMyName(), ts: Date.now() }; renderTablesGrid(); }
     if (!wasPaired) {
       updateConnectedHeader(); document.getElementById('room-actions').innerHTML = getConnectedActionsHtml();
@@ -486,7 +518,10 @@ function handleIncomingGameData(data) {
   } else if (data.type === 'draw_decline') {
     logMsg(`❌ ${data.name || rivalName} prefiere seguir jugando.`);
   } else if (data.type === 'leave') {
-    logMsg(`🚪 ${data.name || rivalName} ha terminado la partida.`); alert(`🚪 ${data.name || rivalName} ha acabado y salido de la mesa.`); leaveTable(true);
+    stopHeartbeat();
+    logMsg(`🚪 ${escapeHtml(data.name || rivalName)} ha salido o cerrado la pestaña. Mesa libre.`);
+    if (!data.silentClose) alert(`🚪 ${data.name || rivalName} ha acabado y salido de la mesa.`);
+    leaveTable(true);
   } else if (data.type === 'full') {
     alert('Esta mesa ya está ocupada. Elige otra mesa.'); scanTables();
   }
