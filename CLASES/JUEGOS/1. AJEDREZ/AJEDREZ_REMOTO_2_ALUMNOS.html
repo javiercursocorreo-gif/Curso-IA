@@ -476,6 +476,16 @@ function safeSend(c, payload) {
   }
 }
 
+function sendAndClose(c, payload) {
+  if (!c) return;
+  const finish = () => {
+    try { c.send(payload); } catch (e) {}
+    setTimeout(() => { try { c.close(); } catch (e) {} }, 500);
+  };
+  if (c.open) finish();
+  else c.once('open', finish);
+}
+
 function sendGameData(payload) {
   payload.id = payload.id || makeMsgId();
   payload.room = roomCode;
@@ -519,15 +529,18 @@ function scanTables() {
       pending--;
       if (pending <= 0) {
         TABLES.forEach(n => {
-          if (roomCode !== 'mesa-' + n) tableStates[n] = nextStates[n];
+          if (roomCode !== 'mesa-' + n && nextStates[n] !== null) {
+            tableStates[n] = nextStates[n];
+          }
         });
         renderTablesGrid();
         isScanning = false;
       }
     };
 
-    // Escaneo escalonado (120 ms entre mesas) para no saturar PeerJS en el Wi-Fi del aula
+    // Escaneo escalonado (140 ms entre mesas) para no saturar PeerJS en el Wi-Fi del aula
     TABLES.forEach((n, idx) => {
+      nextStates[n] = null; // null = sin cambio si hay timeout transitorio (evita parpadeo amarillo->verde)
       setTimeout(() => {
         if (roomCode || isPaired) { finishOne(); return; }
         const pid = 'cursoia-ajedrez-mesa-' + n;
@@ -539,8 +552,17 @@ function scanTables() {
         }
         let done = false;
         const timer = setTimeout(() => {
-          if (!done) { done = true; try { c.close(); } catch (e) {} finishOne(); }
-        }, 3500);
+          if (!done) {
+            done = true;
+            try { c.close(); } catch (e) {}
+            // Solo marcar libre si lleva más de 45 s sin confirmarse (evita parpadeo intermitente)
+            const cur = tableStates[n];
+            if (!cur || !cur.ts || (Date.now() - cur.ts > 45000)) {
+              nextStates[n] = { status: 'free', host: '', guest: '', ts: Date.now() };
+            }
+            finishOne();
+          }
+        }, 4000);
         c.on('data', (d) => {
           if (d && d.type === 'status' && (!d.table || d.table === n) && !done) {
             done = true; clearTimeout(timer);
@@ -551,13 +573,19 @@ function scanTables() {
             finishOne();
           }
         });
-        c.on('error', () => {
-          if (!done) { done = true; clearTimeout(timer); finishOne(); }
+        c.on('error', (err) => {
+          if (!done) {
+            done = true; clearTimeout(timer);
+            if (err && err.type === 'peer-unavailable') {
+              nextStates[n] = { status: 'free', host: '', guest: '', ts: Date.now() };
+            }
+            finishOne();
+          }
         });
-      }, idx * 120);
+      }, idx * 140);
     });
   });
-  setTimeout(() => { isScanning = false; }, 5500);
+  setTimeout(() => { isScanning = false; }, 6500);
 }
 
 function joinTable(num) {
@@ -573,6 +601,7 @@ function joinTable(num) {
   if (roomCode === 'mesa-' + num) return;
 
   stopJoinRetry();
+  if (scannerPeer) { try { scannerPeer.destroy(); } catch (e) {} scannerPeer = null; isScanning = false; }
   if (peer) { try { peer.destroy(); } catch (e) {} }
   conn = null;
   isPaired = false;
@@ -605,10 +634,9 @@ function joinTable(num) {
     });
 
     peer.on('connection', (c) => {
-      // Conexión de escaneo: solo responde estado y cierra sin tocar la partida
+      // Conexión de escaneo: responde tras abrir y cierra sin tocar la partida
       if (c.metadata && c.metadata.role === 'scanner') {
-        safeSend(c, { type: 'status', table: num, host: getMyName(), guest: rivalName, busy: isPaired });
-        setTimeout(() => { try { c.close(); } catch (e) {} }, 350);
+        sendAndClose(c, { type: 'status', table: num, host: getMyName(), guest: rivalName, busy: isPaired });
         return;
       }
 
@@ -617,8 +645,7 @@ function joinTable(num) {
         if (!d) return;
         if (d.type === 'join') {
           if (isPaired && conn && conn.open && conn !== c) {
-            safeSend(c, { type: 'full', table: num });
-            setTimeout(() => { try { c.close(); } catch (e) {} }, 350);
+            sendAndClose(c, { type: 'full', table: num });
             return;
           }
           if (conn !== c) {

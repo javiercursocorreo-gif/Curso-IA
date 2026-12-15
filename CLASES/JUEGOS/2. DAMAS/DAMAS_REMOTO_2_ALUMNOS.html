@@ -237,6 +237,16 @@ function safeSend(c, payload) {
   else { c.once('open', () => { try { c.send(payload); } catch (e) {} }); }
 }
 
+function sendAndClose(c, payload) {
+  if (!c) return;
+  const finish = () => {
+    try { c.send(payload); } catch (e) {}
+    setTimeout(() => { try { c.close(); } catch (e) {} }, 500);
+  };
+  if (c.open) finish();
+  else c.once('open', finish);
+}
+
 function sendGameData(payload) {
   payload.id = payload.id || makeMsgId(); payload.room = roomCode; seenMsgs.add(payload.id);
   if (conn) safeSend(conn, payload);
@@ -341,18 +351,26 @@ function scanTables() {
     const finishOne = () => {
       pending--;
       if (pending <= 0) {
-        TABLES.forEach(n => { if (roomCode !== 'mesa-' + n) tableStates[n] = nextStates[n]; });
+        TABLES.forEach(n => { if (roomCode !== 'mesa-' + n && nextStates[n] !== null) tableStates[n] = nextStates[n]; });
         renderTablesGrid(); isScanning = false;
       }
     };
     TABLES.forEach((n, idx) => {
+      nextStates[n] = null;
       setTimeout(() => {
         if (roomCode || isPaired) { finishOne(); return; }
         let c;
         try { c = scannerPeer.connect('cursoia-damas-mesa-' + n, { metadata: { role: 'scanner', table: n } }); }
         catch (e) { finishOne(); return; }
         let done = false;
-        const timer = setTimeout(() => { if (!done) { done = true; try { c.close(); } catch (e) {} finishOne(); } }, 3500);
+        const timer = setTimeout(() => {
+          if (!done) {
+            done = true; try { c.close(); } catch (e) {}
+            const cur = tableStates[n];
+            if (!cur || !cur.ts || (Date.now() - cur.ts > 45000)) nextStates[n] = { status: 'free', host: '', guest: '', ts: Date.now() };
+            finishOne();
+          }
+        }, 4000);
         c.on('data', (d) => {
           if (d && d.type === 'status' && (!d.table || d.table === n) && !done) {
             done = true; clearTimeout(timer);
@@ -360,11 +378,17 @@ function scanTables() {
             tableStates[n] = nextStates[n]; renderTablesGrid(); try { c.close(); } catch (e) {} finishOne();
           }
         });
-        c.on('error', () => { if (!done) { done = true; clearTimeout(timer); finishOne(); } });
-      }, idx * 120);
+        c.on('error', (err) => {
+          if (!done) {
+            done = true; clearTimeout(timer);
+            if (err && err.type === 'peer-unavailable') nextStates[n] = { status: 'free', host: '', guest: '', ts: Date.now() };
+            finishOne();
+          }
+        });
+      }, idx * 140);
     });
   });
-  setTimeout(() => { isScanning = false; }, 5500);
+  setTimeout(() => { isScanning = false; }, 6500);
 }
 
 function joinTable(num) {
@@ -378,6 +402,7 @@ function joinTable(num) {
   if (roomCode === 'mesa-' + num) return;
 
   stopJoinRetry();
+  if (scannerPeer) { try { scannerPeer.destroy(); } catch (e) {} scannerPeer = null; isScanning = false; }
   if (peer) { try { peer.destroy(); } catch (e) {} }
   conn = null; isPaired = false; myTableNum = num; roomCode = 'mesa-' + num;
   const peerId = 'cursoia-damas-' + roomCode;
@@ -399,14 +424,13 @@ function joinTable(num) {
     });
     peer.on('connection', (c) => {
       if (c.metadata && c.metadata.role === 'scanner') {
-        safeSend(c, { type: 'status', table: num, host: getMyName(), guest: rivalName, busy: isPaired });
-        setTimeout(() => { try { c.close(); } catch (e) {} }, 350);
+        sendAndClose(c, { type: 'status', table: num, host: getMyName(), guest: rivalName, busy: isPaired });
         return;
       }
       c.on('data', (d) => {
         if (!d) return;
         if (d.type === 'join') {
-          if (isPaired && conn && conn.open && conn !== c) { safeSend(c, { type: 'full', table: num }); setTimeout(() => { try { c.close(); } catch (e) {} }, 350); return; }
+          if (isPaired && conn && conn.open && conn !== c) { sendAndClose(c, { type: 'full', table: num }); return; }
           if (conn !== c) { conn = c; attachGameDataHandler(conn); }
           handleIncomingGameData(d);
         }
