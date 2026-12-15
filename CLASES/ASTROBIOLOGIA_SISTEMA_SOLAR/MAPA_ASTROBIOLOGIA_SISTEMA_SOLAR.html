@@ -245,7 +245,7 @@ Evita ciencia ficción genérica: fundamenta cada hipótesis en termodinámica, 
 
     const WORLDS = [
       {
-        id: 'europa', img: 'IMAGENES/europa.jpg?v=20261215', label: '🧊 Europa', cls: 'high',
+        id: 'europa', img: 'IMAGENES/europa.jpg', label: '🧊 Europa', cls: 'high',
         title: '🧊 Europa (Océano Abisal) — Tapetes y filamentos quimiosintéticos',
         plaus: 'Plausibilidad: ALTA', plausBg: '#15803d',
         metrics: [
@@ -421,13 +421,45 @@ Evita ciencia ficción genérica: fundamenta cada hipótesis en termodinámica, 
     function renderPhotoSlot(w) {
       const slot = document.getElementById('wPhotoSlot');
       slot.innerHTML = '';
-      const img = document.createElement('img');
-      img.src = w.img + '?v=20261215';
-      img.alt = w.title;
-      img.onerror = () => {
-        slot.innerHTML = `<div class="photo-placeholder">📸 <strong>Espacio reservado para la foto 4K de Nano Banana 3</strong><br/>Copia el prompt 4K de abajo en Gemini Web y guarda la imagen en <code>CURSO-IA/CLASES/ASTROBIOLOGIA_SISTEMA_SOLAR/${w.img}</code> para que aparezca aquí automáticamente.</div>`;
-      };
-      slot.appendChild(img);
+
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex; flex-direction:column; gap:10px; align-items:stretch;';
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'btn';
+      toggleBtn.style.cssText = 'background:linear-gradient(135deg, #4f46e5, #3730a3); border:1px solid #818cf8; color:#fff; width:100%; padding:12px 16px; border-radius:10px; font-weight:800; font-size:0.96rem; cursor:pointer;';
+      toggleBtn.textContent = '🖼️ Ver Imagen BKP Oficial (para comparar tras generar la tuya en Gemini)';
+
+      const imgBox = document.createElement('div');
+      imgBox.style.display = 'none';
+
+      let loaded = false;
+      toggleBtn.addEventListener('click', () => {
+        const isOpen = imgBox.style.display !== 'none';
+        if (isOpen) {
+          imgBox.style.display = 'none';
+          toggleBtn.textContent = '🖼️ Ver Imagen BKP Oficial (para comparar tras generar la tuya en Gemini)';
+        } else {
+          if (!loaded) {
+            loaded = true;
+            const img = document.createElement('img');
+            img.src = w.img + '?v=20261215b';
+            img.alt = w.title;
+            img.style.cssText = 'width:100%; border-radius:12px; display:block;';
+            img.onerror = () => {
+              imgBox.innerHTML = `<div class="photo-placeholder">⏳ <strong>Imagen BKP de ${w.label} todavía no subida.</strong><br/>Copia el prompt 4K de abajo en Gemini (Nano Banana 3) para generar tu propia recreación.</div>`;
+            };
+            imgBox.appendChild(img);
+          }
+          imgBox.style.display = 'block';
+          toggleBtn.textContent = '🙈 Ocultar Imagen BKP';
+        }
+      });
+
+      wrap.appendChild(toggleBtn);
+      wrap.appendChild(imgBox);
+      slot.appendChild(wrap);
     }
 
     function selectWorld(id) {
