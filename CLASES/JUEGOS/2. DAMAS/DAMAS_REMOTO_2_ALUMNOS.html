@@ -208,7 +208,7 @@ function publishTableState(num, stateObj) {
 function sendGameData(payload) {
   if (!mqttClient || !mqttConnected || !myTableNum) return;
   payload.id = payload.id || makeMsgId();
-  payload.from = myClientId;
+  payload.sender = myClientId;
   payload.table = myTableNum;
   payload.room = roomCode;
   seenMsgs.add(payload.id);
@@ -280,7 +280,7 @@ function connectMqtt() {
       return;
     }
     if (topic.endsWith('/msg')) {
-      if (data.from === myClientId || data.table !== myTableNum) return;
+      if (data.sender === myClientId || data.table !== myTableNum) return;
       handleIncomingGameData(data);
     }
   });
@@ -442,12 +442,12 @@ function handleIncomingGameData(data) {
     return;
   }
   if (data.type === 'join' && myColor === 'w') {
-    if (isPaired && rivalId && rivalId !== data.from) { sendGameData({ type: 'full', target: data.from }); return; }
+    if (isPaired && rivalId && rivalId !== data.sender) { sendGameData({ type: 'full', target: data.sender }); return; }
     const wasPaired = isPaired;
-    rivalName = data.name || 'Compañero'; rivalId = data.from; isPaired = true; startHeartbeat();
+    rivalName = data.name || 'Compañero'; rivalId = data.sender; isPaired = true; startHeartbeat();
     const st = { table: num, status: 'busy', host: getMyName(), hostId: myClientId, guest: rivalName, guestId: rivalId, ts: Date.now() };
     tableStates[num] = st; publishTableState(num, st); renderTablesGrid();
-    sendGameData({ type: 'hello', name: getMyName(), target: data.from });
+    sendGameData({ type: 'hello', name: getMyName(), target: data.sender });
     if (!wasPaired) {
       updateConnectedHeader(); document.getElementById('room-actions').innerHTML = getConnectedActionsHtml();
       logMsg(`🤝 ¡${escapeHtml(rivalName)} se ha sentado contigo en Mesa ${num || ''}!`); renderBoard();
@@ -460,7 +460,7 @@ function handleIncomingGameData(data) {
   if (data.type === 'hello' && myColor === 'b') {
     stopJoinRetry();
     const wasPaired = isPaired;
-    rivalName = data.name || 'Compañero'; rivalId = data.from; isPaired = true; startHeartbeat();
+    rivalName = data.name || 'Compañero'; rivalId = data.sender; isPaired = true; startHeartbeat();
     tableStates[num] = { status: 'busy', host: rivalName, hostId: rivalId, guest: getMyName(), guestId: myClientId, ts: Date.now() };
     renderTablesGrid();
     if (!wasPaired) {
@@ -469,15 +469,15 @@ function handleIncomingGameData(data) {
     }
     return;
   }
-  if (rivalId && data.from && data.from !== rivalId) return;
+  if (rivalId && data.sender && data.sender !== rivalId) return;
   lastPeerSeenTs = Date.now();
-  if (data.type === 'ping') { sendGameData({ type: 'pong', target: data.from }); return; }
+  if (data.type === 'ping') { sendGameData({ type: 'pong', target: data.sender }); return; }
   if (data.type === 'pong') return;
   if (data.id) { if (seenMsgs.has(data.id)) return; seenMsgs.add(data.id); }
   if (data.type === 'move') {
     applyMoveLocal(data.mv, true);
   } else if (data.type === 'chat') {
-    logMsg(`💬 <strong>${escapeHtml(data.name)}:</strong> ${escapeHtml(data.text)}`);
+    logMsg(`💬 <strong>${escapeHtml(data.name)}:</strong> ${data.text}`);
   } else if (data.type === 'draw_offer') {
     if (confirm(`🤝 ${data.name || rivalName} propone dejar la partida en TABLAS.\n\n¿Aceptas?`)) {
       sendGameData({ type: 'draw_accept', name: getMyName() });
