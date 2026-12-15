@@ -360,6 +360,20 @@
         renderTeacherFooter();
       });
 
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'teacher-btn';
+      resetBtn.style.borderColor = '#fbbf24';
+      resetBtn.style.color = '#fde68a';
+      resetBtn.textContent = '🔄 Reiniciar pruebas (este dispositivo)';
+      resetBtn.addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        isTeacher = false;
+        hideCodes = false;
+        renderCards();
+        renderTeacherFooter();
+      });
+
       const exitBtn = document.createElement('button');
       exitBtn.type = 'button';
       exitBtn.className = 'teacher-btn';
@@ -375,6 +389,7 @@
 
       bar.appendChild(status);
       bar.appendChild(toggleBtn);
+      bar.appendChild(resetBtn);
       bar.appendChild(exitBtn);
       footer.appendChild(bar);
     }
