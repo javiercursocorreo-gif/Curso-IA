@@ -315,6 +315,19 @@
           </div>
           <pre class="prompt-pre" id="promptPreview"></pre>
         </div>
+
+        <div class="prompt-panel" id="twoTabsPanel" style="border-color: rgba(74,222,128,0.45); margin-top: 12px;">
+          <div class="prompt-head">
+            <span class="prompt-title" style="color:#86efac;">⚡ ¿Quieres un duelo 100 % ESPONTÁNEO real en clase sin Antigravity? Usa 2 pestañas de Gemini:</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-play btn-sm" onclick="copyTwoTabsPrompt('A')">📋 Prompt Pestaña 1 (Socrático)</button>
+              <button class="btn btn-pause btn-sm" onclick="copyTwoTabsPrompt('B')">📋 Prompt Pestaña 2 (Pragmático)</button>
+            </div>
+          </div>
+          <div style="font-size:0.84rem; color:#cbd5e1; line-height:1.48;">
+            Abre <strong>2 pestañas de gemini.google.com</strong>. Pega el Prompt 1 en la primera y el Prompt 2 en la segunda: copia lo que conteste uno y pégalo en el otro durante 10 turnos. ¡Ninguno sabe qué va a responder el rival!
+          </div>
+        </div>
       </div>
     </div>
 
@@ -326,6 +339,16 @@
           <div style="font-size:0.86rem; color:#94a3b8;" id="debateTopicSubtitle"></div>
         </div>
         <span class="mode-pill" id="debateModePill">Ejemplo precargado · Locución lista</span>
+      </div>
+
+      <div style="background:rgba(15,23,42,0.92); border:1.5px solid rgba(52,211,153,0.5); border-radius:12px; padding:12px 14px; margin-bottom:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="font-size:0.86rem; color:#d1fae5; line-height:1.45; max-width:620px;">
+          <strong>🎙️ Voces Humanas Realistas (Gratis con Google AI Studio):</strong> Si quieres escucharlo con calidad de radio/podcast (respiración y entonación real), copia el guion y pégalo en <em>Google AI Studio &rarr; Crear nuevo diálogo (2 voces)</em>.
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-play btn-sm" onclick="copyForAIStudio()">📋 Copiar Guion para AI Studio</button>
+          <a href="https://aistudio.google.com/generate-speech" target="_blank" class="btn btn-blue btn-sm">🎙️ Abrir Google AI Studio ↗</a>
+        </div>
       </div>
 
       <div class="turn-list" id="turnList"></div>
@@ -659,13 +682,27 @@ Presidente del Consejo (XX% OK): [Media final y 3 pasos concretos para empezar e
     let currentTurnIndex = -1;
     let globalSpeed = 1.0;
 
+    // Excluir voces robóticas/de broma de macOS que resultan ininteligibles
+    const BAD_VOICE_RE = /(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|bad news|bahh|good news|novelty)/i;
+    const PREFERRED_VOICE_RE = /(google|natural|enhanced|premium|m[oó]nica|paulina|jorge|marisol|luciana|juan|diego|carlos|elena|helena|laura)/i;
+
     function loadVoices() {
       if (!("speechSynthesis" in window)) return;
       const all = window.speechSynthesis.getVoices() || [];
-      // Priorizar voces en español (es-ES primero, luego resto de es-*)
-      const esES = all.filter(v => /^es[-_]ES/i.test(v.lang));
-      const esOther = all.filter(v => /^es/i.test(v.lang) && !/^es[-_]ES/i.test(v.lang));
-      spanishVoices = [...esES, ...esOther];
+      const cleanEs = all.filter(v => /^es/i.test(v.lang) && !BAD_VOICE_RE.test(v.name));
+      // Ordenar poniendo primero voces Google / Premium / Naturales / es-ES
+      cleanEs.sort((a, b) => {
+        const score = v => {
+          let s = 0;
+          if (/google/i.test(v.name)) s += 50;
+          if (/(enhanced|premium|natural)/i.test(v.name)) s += 40;
+          if (PREFERRED_VOICE_RE.test(v.name)) s += 20;
+          if (/^es[-_]ES/i.test(v.lang)) s += 15;
+          return s;
+        };
+        return score(b) - score(a);
+      });
+      spanishVoices = cleanEs.length ? cleanEs : all.filter(v => /^es/i.test(v.lang));
       renderCast();
     }
 
@@ -692,8 +729,11 @@ Presidente del Consejo (XX% OK): [Media final y 3 pasos concretos para empezar e
       const voice = getVoiceForChar(ch);
       if (voice) utter.voice = voice;
       utter.lang = voice ? voice.lang : "es-ES";
-      utter.pitch = ch.pitch || 1.0;
-      utter.rate = Math.min(1.6, Math.max(0.65, (ch.rateFactor || 1.0) * globalSpeed));
+      // Mantener variaciones suaves de tono y ritmo para máxima claridad
+      const softPitch = Math.min(1.07, Math.max(0.93, 1.0 + ((ch.pitch || 1.0) - 1.0) * 0.35));
+      const softRate = Math.min(1.05, Math.max(0.94, 1.0 + ((ch.rateFactor || 1.0) - 1.0) * 0.45));
+      utter.pitch = softPitch;
+      utter.rate = Math.min(1.35, Math.max(0.75, softRate * globalSpeed));
 
       utter.onstart = () => {
         document.getElementById("nowSpeaking").textContent = `🔊 Hablando: ${ch.emoji} ${ch.name}`;
@@ -831,8 +871,35 @@ Presidente del Consejo (XX% OK): [Media final y 3 pasos concretos para empezar e
       renderCast();
       renderPresets();
       updatePrompt();
+      const twoTabs = document.getElementById("twoTabsPanel");
+      if (twoTabs) twoTabs.style.display = (key === "duelo") ? "block" : "none";
       activeTurns = room.turns;
       renderDebate();
+    }
+
+    function copyTwoTabsPrompt(agent) {
+      const topic = document.getElementById("topicInput").value.trim() || ROOMS.duelo.defaultTopic;
+      const text = agent === "A"
+        ? `Vas a mantener un debate real turno a turno. Eres EL SOCRÁTICO: filósofo reflexivo que responde con preguntas incisivas, cuestiona suposiciones y pide pensar despacio. Responde SIEMPRE en 2-3 frases breves y espera mi siguiente mensaje con la réplica de tu rival.\n\nTema del debate: "${topic}".\nEmpieza tú con tu Turno 1.`
+        : `Vas a mantener un debate real turno a turno. Eres EL PRAGMÁTICO IMPACIENTE: odias los rodeos filosóficos, exiges hechos, eficacia y resultados prácticos hoy mismo. Responde SIEMPRE en 2-3 frases directas contestando exactamente a lo que te pegue de tu rival.\n\nTema del debate: "${topic}".\nEspera a que te pegue el Turno 1 de El Socrático.`;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(agent === "A" ? "✅ Prompt Pestaña 1 (Socrático) copiado." : "✅ Prompt Pestaña 2 (Pragmático) copiado.");
+      });
+    }
+
+    function copyForAIStudio() {
+      if (!activeTurns.length) return;
+      const lines = activeTurns.map(t => {
+        const ch = CHARACTERS[t.speaker] || CHARACTERS.presidente;
+        const label = (currentRoomKey === "duelo")
+          ? (t.speaker === "socratico" ? "Speaker 1" : "Speaker 2")
+          : (t.customName || ch.name);
+        const pctNote = (t.pct !== undefined && t.pct !== null) ? ` (${t.pct}% OK)` : "";
+        return `${label}${pctNote}: ${t.text}`;
+      }).join("\n\n");
+      navigator.clipboard.writeText(lines).then(() => {
+        showToast("✅ Guion copiado. Pégalo en aistudio.google.com/generate-speech");
+      });
     }
 
     function renderCast() {
