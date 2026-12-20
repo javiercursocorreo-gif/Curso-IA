@@ -231,11 +231,20 @@ That I should have been home yesterday, yesterday
         });
         const numStr = String(codigo).padStart(3, '0'), num = parseInt(codigo, 10);
         const info = CANONICAL_KBD_MAP[numStr] || { lsb: Math.floor((num - 1) / 10), pc: (num - 1) % 10 };
-        await enviarMidiGlobal([0xB0, 0x00, 33]); await enviarMidiGlobal([0xB0, 0x20, info.lsb]); await enviarMidiGlobal([0xC0, info.pc]);
-        await new Promise(r => setTimeout(r, 40));
-        await enviarMidiGlobal([0xBF, 0x00, 33]); await enviarMidiGlobal([0xBF, 0x20, info.lsb]); await enviarMidiGlobal([0xCF, info.pc]);
-        await new Promise(r => setTimeout(r, 40));
-        [0, 1, 2, 3].forEach(ch => { enviarMidiGlobal([0xB0 | ch, 0x07, 122]); enviarMidiGlobal([0xB0 | ch, 0x0B, 127]); enviarMidiGlobal([0xB0 | ch, 0x5B, window.reverbActual]); });
+        await enviarMidiGlobal([0xB0, 0x00, 33]); await new Promise(r => setTimeout(r, 15));
+        await enviarMidiGlobal([0xB0, 0x20, info.lsb]); await new Promise(r => setTimeout(r, 15));
+        await enviarMidiGlobal([0xC0, info.pc]);
+        await new Promise(r => setTimeout(r, 60));
+        await enviarMidiGlobal([0xBF, 0x00, 33]); await new Promise(r => setTimeout(r, 15));
+        await enviarMidiGlobal([0xBF, 0x20, info.lsb]); await new Promise(r => setTimeout(r, 15));
+        await enviarMidiGlobal([0xCF, info.pc]);
+        await new Promise(r => setTimeout(r, 60));
+        for (const ch of [0, 1, 2, 3]) {
+            await enviarMidiGlobal([0xB0 | ch, 0x07, 122]);
+            await enviarMidiGlobal([0xB0 | ch, 0x0B, 127]);
+            await enviarMidiGlobal([0xB0 | ch, 0x5B, window.reverbActual]);
+            await new Promise(r => setTimeout(r, 12));
+        }
     }
     async function cambiarReverb(valor, btn = null) {
         window.reverbActual = valor; if (btn) dispararDestelloBoton(btn);
@@ -260,9 +269,28 @@ That I should have been home yesterday, yesterday
         await cambiarReverb(100); await aplicarEfectoMidi('chorus', 0x5D, 0); await aplicarEfectoMidi('tono', 0x4A, 64); await aplicarEfectoMidi('cola', 0x48, 64); await aplicarEfectoMidi('vib', 0x01, 0);
     }
     async function desbloquearKorgEK50(btn = null) {
-        if (btn) dispararDestelloBoton(btn);
-        for (let ch = 0; ch < 16; ch++) { enviarMidiGlobal([0xB0 | ch, 120, 0]); enviarMidiGlobal([0xB0 | ch, 123, 0]); enviarMidiGlobal([0xB0 | ch, 121, 0]); enviarMidiGlobal([0xB0 | ch, 7, 127]); enviarMidiGlobal([0xB0 | ch, 11, 127]); }
-        await new Promise(r => setTimeout(r, 60)); await cargarKeyboardSet('110');
+        if (btn) { dispararDestelloBoton(btn); btn.textContent = '⏳ Reseteando...'; }
+        // Reconectar siempre el puerto USB-MIDI por si iPad/Chrome perdió la referencia
+        midiOutput = null;
+        await conectarMIDI();
+        const okPort = !!midiOutput;
+        // Enviar STOP + All Notes Off / All Sound Off de forma espaciada (evita desbordar el búfer USB del EK-50)
+        await enviarMidiGlobal([0xFC]);
+        await new Promise(r => setTimeout(r, 40));
+        for (const ch of [0, 1, 2, 3, 15]) {
+            await enviarMidiGlobal([0xB0 | ch, 123, 0]);
+            await enviarMidiGlobal([0xB0 | ch, 120, 0]);
+            await enviarMidiGlobal([0xB0 | ch, 121, 0]);
+            await enviarMidiGlobal([0xB0 | ch, 7, 122]);
+            await enviarMidiGlobal([0xB0 | ch, 11, 127]);
+            await new Promise(r => setTimeout(r, 20));
+        }
+        await new Promise(r => setTimeout(r, 100));
+        await cargarKeyboardSet('110');
+        if (btn) {
+            btn.textContent = okPort ? '✅ Reset OK' : '⚠️ Sin USB';
+            setTimeout(() => { btn.textContent = '⚡ Reset Korg'; }, 1800);
+        }
     }
     function abrirPartituraEnTono(key, btn = null) {
         cambiarTonalidad(key, btn);
