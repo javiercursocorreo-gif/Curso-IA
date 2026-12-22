@@ -185,19 +185,7 @@ def build():
     y = pdf.h - 94
     y = pdf.draw_card(
         M, y, W,
-        "1. ¿Qué aporta Gemini Live (voz + cámara en tiempo real)?",
-        [
-            ("Conversación fluida con interrupciones", "Puedes cortar a Gemini a mitad de frase igual que a una persona, y cambia de tema al instante sin pulsar ningún botón."),
-            ("Ve lo que enfocas con tu cámara", "Mientras hablas, puedes apuntar con el móvil a un electrodoméstico, una receta, una etiqueta o un cuadro de un museo y preguntarle qué ves."),
-            ("Cuidado con los fallos reales", "Aunque parece muy humano, todavía puede equivocarse en números o decir que ha hecho un trámite cuando no lo ha completado. Revisa siempre lo importante."),
-        ],
-        accent=BLUE, bg=BLUE_SOFT, border=BLUE_BDR
-    )
-
-    y -= 14
-    y = pdf.draw_card(
-        M, y, W,
-        "2. Caso práctico paso a paso en el móvil (3 minutos)",
+        "1. Cómo funciona paso a paso en el móvil (3 minutos)",
         [
             ("Paso 1", "Abre la app oficial de Google Gemini en tu móvil o iPad."),
             ("Paso 2", "Pulsa el icono de ondas con estrella (Gemini Live) abajo a la derecha."),
@@ -206,6 +194,18 @@ def build():
             ("Paso 5", "Al terminar, pulsa el botón de colgar/cerrar: toda la charla queda guardada por escrito en el chat por si quieres repasar un dato."),
         ],
         accent=GREEN, bg=GREEN_SOFT, border=GREEN_BDR, bullet=False
+    )
+
+    y -= 14
+    y = pdf.draw_card(
+        M, y, W,
+        "2. ¿Qué aporta Gemini Live (voz + cámara en tiempo real)?",
+        [
+            ("Conversación fluida con interrupciones", "Puedes cortar a Gemini a mitad de frase igual que a una persona, y cambia de tema al instante sin pulsar ningún botón."),
+            ("Ve lo que enfocas con tu cámara", "Mientras hablas, puedes apuntar con el móvil a un electrodoméstico, una receta, una etiqueta o un cuadro de un museo y preguntarle qué ves."),
+            ("Cuidado con los fallos reales", "Aunque parece muy humano, todavía puede equivocarse en números o decir que ha hecho un trámite cuando no lo ha completado. Revisa siempre lo importante."),
+        ],
+        accent=BLUE, bg=BLUE_SOFT, border=BLUE_BDR
     )
 
     y -= 14
