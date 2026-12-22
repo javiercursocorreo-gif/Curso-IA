@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 generar_caso_practico_barrido_110_toyota.py
-Genera los 2 PDFs de la Tarjeta #7 de Antigravity (Python estándar nativo, sin dependencias):
+Genera los 2 PDFs del Taller #10 de Talleres y Proyectos (Python estándar nativo, sin dependencias):
   1) CASO_PRACTICO_BARRIDO_110_VIDEOS_TOYOTA.pdf (2 págs. A4 — Proceso + Paso 0 buscar canal + Prompts)
   2) EJEMPLO_MANUAL_RAPIDO_TOYOTA_HIBRIDO.pdf (3 págs. A4 — Ejemplo real terminado genérico Toyota)
 CERO menciones a modelos concretos privados del profesor.
@@ -244,12 +244,12 @@ def build_caso_practico():
     pdf = NativePDF()
     M = 36
     W = pdf.w - 2 * M
-    FOOT = "ECOSISTEMA GOOGLE IA · MAPA 4: ANTIGRAVITY · CASO PRÁCTICO #7 (VÁLIDO PARA CUALQUIER COCHE O TEMA) · 22/12/2026"
+    FOOT = "ECOSISTEMA GOOGLE IA · PUERTA 2: TALLERES Y PROYECTOS · TALLER #10 (VÁLIDO PARA CUALQUIER COCHE O TEMA) · 22/12/2026"
 
     # PÁGINA 1: EL PROBLEMA Y EL PROCESO COMPLETO (PASOS 0 A 5)
     pdf.new_page()
     pdf.header(
-        "ECOSISTEMA GOOGLE IA  |  MAPA 4: ANTIGRAVITY  |  TARJETA #7",
+        "ECOSISTEMA GOOGLE IA  |  PUERTA 2: TALLERES Y PROYECTOS  |  TALLER #10",
         1, 2,
         "De 110 vídeos de YouTube a 3 páginas útiles",
         "Caso real: Toyota Híbrido (124 vídeos revisados -> 110 filtrados -> 1 manual de 3 págs. sin ver ni un vídeo)",
@@ -319,7 +319,7 @@ def build_caso_practico():
     # PÁGINA 2: PROMPTS LISTOS PARA COPIAR Y REFLEXIÓN EN AULA
     pdf.new_page()
     pdf.header(
-        "ECOSISTEMA GOOGLE IA  |  MAPA 4: ANTIGRAVITY  |  TARJETA #7",
+        "ECOSISTEMA GOOGLE IA  |  PUERTA 2: TALLERES Y PROYECTOS  |  TALLER #10",
         2, 2,
         "Prompts listos para copiar (para TU coche)",
         "Solo cambia lo que está entre corchetes [ ] y pégalo en Antigravity IDE",
@@ -405,7 +405,7 @@ def build_ejemplo_toyota():
     pdf = NativePDF()
     M = 36
     W = pdf.w - 2 * M
-    FOOT = "EJEMPLO REAL DEL CASO #7 · TOYOTA HÍBRIDO · Síntesis de @autoderrape y @toyotaaldia (110 vídeos) · Algunos detalles varían según año/versión."
+    FOOT = "EJEMPLO REAL DEL TALLER #10 · TOYOTA HÍBRIDO · Síntesis de @autoderrape y @toyotaaldia (110 vídeos) · Algunos detalles varían según año/versión."
 
     # PÁGINA 1
     pdf.new_page()
