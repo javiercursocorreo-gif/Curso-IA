@@ -192,15 +192,17 @@
       align-items: stretch;
     }
     .phrase-item .phrase-btn { flex: 1; }
-    .move-btn {
+    .pos-select {
       background: #dbeafe;
       color: #0369a1;
       border: 1px solid #0284c7;
       border-radius: 10px;
-      padding: 0 11px;
+      padding: 0 6px;
       font-size: 16px;
       font-weight: 900;
       cursor: pointer;
+      min-width: 52px;
+      text-align: center;
     }
     .history-list {
       display: flex;
@@ -279,7 +281,7 @@
   <div id="drawer-history" class="drawer" onclick="if(event.target===this) closeDrawers()">
     <div class="drawer-box">
       <div class="drawer-head">
-        <h2>🕘 Historial <small style="font-size:13px; color:#64748b; font-weight:700;">v16 · ordena con ◀ ▶</small></h2>
+        <h2>🕘 Historial <small style="font-size:13px; color:#64748b; font-weight:700;">v17 · elige nº para mover</small></h2>
         <div style="display:flex; gap:8px;">
           <button class="btn" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:15px; padding:8px 12px;" onclick="clearHistory()">🗑️ Borrar todo</button>
           <button class="btn btn-clear" onclick="closeDrawers()">Cerrar</button>
@@ -314,19 +316,32 @@
         }
       } catch (e) {}
     }
+    function dedupeHistory(arr) {
+      const seen = new Set();
+      const out = [];
+      for (const item of (arr || [])) {
+        const clean = String(item || '').trim();
+        const key = clean.toLowerCase();
+        if (!clean || seen.has(key)) continue;
+        seen.add(key);
+        out.push(clean);
+      }
+      return out.slice(0, 25);
+    }
+
     function loadHistory() {
       try {
         const raw = localStorage.getItem(HISTORY_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+          if (Array.isArray(parsed) && parsed.length) return dedupeHistory(parsed);
         }
       } catch (e) {}
       try {
         const m = document.cookie.match(new RegExp('(?:^|; )' + HISTORY_KEY + '=([^;]*)'));
         if (m) {
           const parsed = JSON.parse(decodeURIComponent(m[1]));
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) return dedupeHistory(parsed);
         }
       } catch (e) {}
       return [];
@@ -375,16 +390,17 @@
     }
 
     function addHistory(txt) {
-      const clean = txt.trim();
+      const clean = (txt || '').trim();
       if (!clean) return;
-      if (history[history.length - 1] === clean) return;
+      const key = clean.toLowerCase();
+      if (history.some(h => h.toLowerCase() === key)) return;
       history.push(clean);
       if (history.length > 25) history = history.slice(-25);
       saveHistory();
     }
 
     textInput.addEventListener('input', () => {
-      setDisplay(textInput.value, true);
+      setDisplay(textInput.value, false);
     });
 
     textInput.addEventListener('keydown', (e) => {
@@ -478,28 +494,31 @@
       renderPhrases();
     }
 
-    // --- HISTORIAL (BOTONES ◀ ▶ EN 1 TOQUE + BORRADO + PERSISTENCIA DOBLE) ---
+    // --- HISTORIAL (SIN DUPLICADOS + SALTO DIRECTO POR NÚMERO 1..N) ---
     function renderHistory() {
       const box = document.getElementById('historyList');
       if (!history.length) {
         box.innerHTML = '<p style="color:#64748b; font-size:18px;">Todavía no hay frases guardadas.</p>';
         return;
       }
-      box.innerHTML = history.map((h, i) => `
+      const total = history.length;
+      box.innerHTML = history.map((h, i) => {
+        let opts = '';
+        for (let p = 0; p < total; p++) {
+          opts += `<option value="${p}" ${p === i ? 'selected' : ''}>${p + 1}</option>`;
+        }
+        return `
         <div class="phrase-item">
-          <button class="move-btn" onclick="moveHistory(${i}, -1)" title="Mover antes" ${i === 0 ? 'disabled style="opacity:0.35;"' : ''}>◀</button>
-          <button class="phrase-btn" onclick="pickHistory(${i})">${i + 1}. ${h}</button>
-          <button class="move-btn" onclick="moveHistory(${i}, 1)" title="Mover después" ${i === history.length - 1 ? 'disabled style="opacity:0.35;"' : ''}>▶</button>
+          <select class="pos-select" onchange="jumpHistory(${i}, Number(this.value))" title="Elegir posición">${opts}</select>
+          <button class="phrase-btn" onclick="pickHistory(${i})">${h}</button>
           <button class="del-btn" onclick="deleteHistoryItem(${i})" title="Borrar esta frase">✕</button>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
-    function moveHistory(i, dir) {
-      const target = i + dir;
-      if (target < 0 || target >= history.length) return;
-      const tmp = history[i];
-      history[i] = history[target];
-      history[target] = tmp;
+    function jumpHistory(fromIdx, toIdx) {
+      if (fromIdx === toIdx || toIdx < 0 || toIdx >= history.length) return;
+      const [moved] = history.splice(fromIdx, 1);
+      history.splice(toIdx, 0, moved);
       saveHistory();
       renderHistory();
     }
