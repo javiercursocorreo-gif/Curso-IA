@@ -192,34 +192,15 @@
       align-items: stretch;
     }
     .phrase-item .phrase-btn { flex: 1; }
-    .drag-handle {
+    .move-btn {
       background: #dbeafe;
       color: #0369a1;
-      border: 2px solid #0284c7;
-      border-radius: 12px;
-      min-width: 46px;
-      padding: 0 12px;
-      font-size: 22px;
+      border: 1px solid #0284c7;
+      border-radius: 10px;
+      padding: 0 11px;
+      font-size: 16px;
       font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      flex-shrink: 0;
-    }
-    .phrase-item.dragging {
-      opacity: 0.92;
-      transform: scale(1.02);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-      position: relative;
-      z-index: 10;
-    }
-    .phrase-item.drag-over .phrase-btn {
-      border-color: #0284c7;
-      background: #e0f2fe;
+      cursor: pointer;
     }
     .history-list {
       display: flex;
@@ -298,7 +279,7 @@
   <div id="drawer-history" class="drawer" onclick="if(event.target===this) closeDrawers()">
     <div class="drawer-box">
       <div class="drawer-head">
-        <h2>🕘 Historial <small style="font-size:13px; color:#64748b; font-weight:700;">v15 · arrastra desde ⠿</small></h2>
+        <h2>🕘 Historial <small style="font-size:13px; color:#64748b; font-weight:700;">v16 · ordena con ◀ ▶</small></h2>
         <div style="display:flex; gap:8px;">
           <button class="btn" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:15px; padding:8px 12px;" onclick="clearHistory()">🗑️ Borrar todo</button>
           <button class="btn btn-clear" onclick="closeDrawers()">Cerrar</button>
@@ -497,7 +478,7 @@
       renderPhrases();
     }
 
-    // --- HISTORIAL (ARRASTRAR CON EL DEDO TOUCH/MOUSE + PERSISTENCIA DOBLE) ---
+    // --- HISTORIAL (BOTONES ◀ ▶ EN 1 TOQUE + BORRADO + PERSISTENCIA DOBLE) ---
     function renderHistory() {
       const box = document.getElementById('historyList');
       if (!history.length) {
@@ -505,84 +486,22 @@
         return;
       }
       box.innerHTML = history.map((h, i) => `
-        <div class="phrase-item" data-index="${i}">
-          <div class="drag-handle" title="Arrastra para mover"
-               ontouchstart="startHistoryTouchDrag(event, ${i})"
-               onmousedown="startHistoryMouseDrag(event, ${i})">⠿</div>
+        <div class="phrase-item">
+          <button class="move-btn" onclick="moveHistory(${i}, -1)" title="Mover antes" ${i === 0 ? 'disabled style="opacity:0.35;"' : ''}>◀</button>
           <button class="phrase-btn" onclick="pickHistory(${i})">${i + 1}. ${h}</button>
+          <button class="move-btn" onclick="moveHistory(${i}, 1)" title="Mover después" ${i === history.length - 1 ? 'disabled style="opacity:0.35;"' : ''}>▶</button>
           <button class="del-btn" onclick="deleteHistoryItem(${i})" title="Borrar esta frase">✕</button>
         </div>
       `).join('');
     }
-    function findClosestHistoryIndex(items, x, y, fallback) {
-      let closest = fallback;
-      let minDist = Infinity;
-      items.forEach((el, i) => {
-        const rect = el.getBoundingClientRect();
-        const midX = rect.left + rect.width / 2;
-        const midY = rect.top + rect.height / 2;
-        const dist = Math.hypot(x - midX, y - midY);
-        if (dist < minDist) {
-          minDist = dist;
-          closest = i;
-        }
-      });
-      return closest;
-    }
-    function finishHistoryReorder(fromIdx, toIdx, items) {
-      items.forEach(el => el.classList.remove('dragging', 'drag-over'));
-      if (fromIdx !== null && toIdx !== null && fromIdx !== toIdx) {
-        const [moved] = history.splice(fromIdx, 1);
-        history.splice(toIdx, 0, moved);
-        saveHistory();
-        renderHistory();
-      }
-    }
-    function startHistoryTouchDrag(e, idx) {
-      e.preventDefault();
-      e.stopPropagation();
-      const box = document.getElementById('historyList');
-      const items = Array.from(box.querySelectorAll('.phrase-item'));
-      let targetIdx = idx;
-      if (items[idx]) items[idx].classList.add('dragging');
-
-      const onMove = (ev) => {
-        ev.preventDefault();
-        const t = ev.touches && ev.touches[0];
-        if (!t) return;
-        items.forEach(el => el.classList.remove('drag-over'));
-        targetIdx = findClosestHistoryIndex(items, t.clientX, t.clientY, idx);
-        if (targetIdx !== idx && items[targetIdx]) items[targetIdx].classList.add('drag-over');
-      };
-      const onEnd = () => {
-        document.removeEventListener('touchmove', onMove);
-        document.removeEventListener('touchend', onEnd);
-        document.removeEventListener('touchcancel', onEnd);
-        finishHistoryReorder(idx, targetIdx, items);
-      };
-      document.addEventListener('touchmove', onMove, { passive: false });
-      document.addEventListener('touchend', onEnd);
-      document.addEventListener('touchcancel', onEnd);
-    }
-    function startHistoryMouseDrag(e, idx) {
-      e.preventDefault();
-      const box = document.getElementById('historyList');
-      const items = Array.from(box.querySelectorAll('.phrase-item'));
-      let targetIdx = idx;
-      if (items[idx]) items[idx].classList.add('dragging');
-
-      const onMove = (ev) => {
-        items.forEach(el => el.classList.remove('drag-over'));
-        targetIdx = findClosestHistoryIndex(items, ev.clientX, ev.clientY, idx);
-        if (targetIdx !== idx && items[targetIdx]) items[targetIdx].classList.add('drag-over');
-      };
-      const onUp = () => {
-        document.removeEventListener('mousemove', onMove);
-        document.removeEventListener('mouseup', onUp);
-        finishHistoryReorder(idx, targetIdx, items);
-      };
-      document.addEventListener('mousemove', onMove);
-      document.addEventListener('mouseup', onUp);
+    function moveHistory(i, dir) {
+      const target = i + dir;
+      if (target < 0 || target >= history.length) return;
+      const tmp = history[i];
+      history[i] = history[target];
+      history[target] = tmp;
+      saveHistory();
+      renderHistory();
     }
     function pickHistory(i) {
       const h = history[i];
