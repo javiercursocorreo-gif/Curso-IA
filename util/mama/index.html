@@ -379,36 +379,54 @@
       document.getElementById('displayWrap').classList.toggle('flipped');
     }
 
-    // --- DICTADO EN DIRECTO (CON AVISO OFFLINE SUAVE) ---
+    // --- DICTADO EN DIRECTO (COMPATIBLE iPadOS + DIAGNÓSTICO CLARO) ---
+    let finalTranscript = '';
+
     function initRecognition() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return null;
       const r = new SR();
       r.lang = 'es-ES';
-      r.continuous = true;
+      r.continuous = false;
       r.interimResults = true;
+      r.maxAlternatives = 1;
       r.onresult = (event) => {
-        let full = '';
-        for (let i = 0; i < event.results.length; i++) {
-          full += event.results[i][0].transcript + ' ';
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript = (finalTranscript + ' ' + piece).trim();
+          } else {
+            interim += piece;
+          }
         }
-        const trimmed = full.trim();
-        textInput.value = trimmed;
-        setDisplay(trimmed, true);
+        const combined = (finalTranscript + ' ' + interim).trim();
+        textInput.value = combined;
+        setDisplay(combined, true);
       };
       r.onerror = (event) => {
+        const err = event && event.error ? event.error : 'desconocido';
+        if (err === 'no-speech') return;
         stopDictation();
-        if (event.error === 'network' || !navigator.onLine) {
-          showHint('Sin cobertura para dictado web: pulsa el micrófono 🎙️ del teclado del iPad (funciona sin internet).');
-        } else if (event.error === 'not-allowed') {
-          showHint('Permiso de micrófono bloqueado en Safari. Usa el micro 🎙️ del teclado o actívalo en Ajustes.');
+        if (err === 'network' || !navigator.onLine) {
+          showHint('Sin cobertura para dictado web: usa el micro 🎙️ del teclado del iPad.');
+        } else if (err === 'not-allowed' || err === 'service-not-allowed') {
+          showHint('iPadOS bloqueó el dictado web (' + err + '). Usa el micro 🎙️ del teclado o abre en Safari.');
         } else {
-          showHint('Dictado detenido. Puedes pulsar 🎙️ DICTAR de nuevo o usar el teclado.');
+          showHint('Dictado detenido (' + err + '). Pulsa 🎙️ DICTAR de nuevo o usa el micro del teclado.');
         }
       };
       r.onend = () => {
         if (listening) {
-          try { r.start(); } catch (e) { stopDictation(); }
+          setTimeout(() => {
+            if (!listening) return;
+            try {
+              recognition = initRecognition();
+              if (recognition) recognition.start();
+            } catch (e) {
+              stopDictation();
+            }
+          }, 150);
         }
       };
       return r;
@@ -424,7 +442,8 @@
         textInput.focus();
         return;
       }
-      if (!recognition) recognition = initRecognition();
+      finalTranscript = textInput.value.trim();
+      recognition = initRecognition();
       if (!recognition) {
         showHint('Este navegador no tiene dictado integrado. Usa el micrófono 🎙️ del teclado del iPad.');
         textInput.focus();
@@ -434,11 +453,11 @@
         listening = true;
         micBtn.classList.add('listening');
         micBtn.textContent = '⏹️ PARAR';
-        showHint('');
+        showHint('Escuchando...');
         recognition.start();
       } catch (e) {
         stopDictation();
-        showHint('No se pudo iniciar el dictado. Usa el micrófono 🎙️ del teclado del iPad.');
+        showHint('No se pudo iniciar (' + (e.message || 'error') + '). Usa el micro 🎙️ del teclado.');
       }
     }
 
@@ -447,8 +466,10 @@
       micBtn.classList.remove('listening');
       micBtn.textContent = '🎙️ DICTAR';
       if (recognition) {
-        try { recognition.stop(); } catch (e) {}
+        try { recognition.abort(); } catch (e) {}
+        recognition = null;
       }
+      if (statusHint.textContent === 'Escuchando...') showHint('');
       if (textInput.value.trim()) addHistory(textInput.value);
     }
 
