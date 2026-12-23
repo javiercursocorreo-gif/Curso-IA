@@ -12,7 +12,7 @@ import urllib.request
 
 BASE_URL = (
     "https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/"
-    "7.%20MAPA_GESTION_PROYECTO_CON_IA/core_vivo"
+    "ECOSISTEMA_GOOGLE_IA/4.%20ANTIGRAVITY/core_vivo"
 )
 CORE_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(CORE_DIR) if os.path.basename(CORE_DIR) == "CORE" else CORE_DIR
@@ -23,6 +23,7 @@ ARCHIVOS_CORE = [
     ".agents/skills/roast-room/SKILL.md",
     ".agents/skills/verifica/SKILL.md",
     ".agents/skills/relevo/SKILL.md",
+    ".agents/skills/explicador-animado/SKILL.md",
 ]
 
 
