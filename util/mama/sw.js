@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hablar-con-mama-v12';
+const CACHE_NAME = 'hablar-con-mama-v13';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -17,9 +17,18 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-first cuando hay cobertura para coger siempre la última versión,
+// con respaldo instantáneo en caché si no hay cobertura.
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true })
-      .then((cached) => cached || fetch(event.request).catch(() => caches.match('./index.html')))
+    fetch(event.request)
+      .then((resp) => {
+        if (resp && resp.ok) {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html')))
   );
 });
