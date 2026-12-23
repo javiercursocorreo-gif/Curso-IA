@@ -119,7 +119,8 @@
       white-space: nowrap;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-talk { background: #16a34a; color: #fff; min-width: 132px; }
+    .btn-talk { background: #16a34a; color: #fff; min-width: 120px; }
+    .btn-show { background: #0284c7; color: #fff; min-width: 92px; }
     .btn-clear { background: #334155; color: #fff; }
     .btn-tool {
       background: #e2e8f0;
@@ -224,7 +225,7 @@
   </style>
 </head>
 <body>
-  <div id="displayWrap" class="display-wrap">
+  <div id="displayWrap" class="display-wrap" onclick="hideKeyboard()">
     <div id="bigText" class="placeholder">Toca HABLAR y pulsa el 🎙️ del teclado</div>
   </div>
 
@@ -233,7 +234,8 @@
   <div class="controls">
     <div class="input-row">
       <button id="talkBtn" class="btn btn-talk" onclick="openKeyboard()">🎙️ HABLAR</button>
-      <input id="textInput" type="text" placeholder="Toca aquí y pulsa el micro 🎙️ del teclado..." autocomplete="off">
+      <input id="textInput" type="text" placeholder="Dicta con el 🎙️ del teclado..." autocomplete="off">
+      <button class="btn btn-show" onclick="showFullscreen()">✅ VER</button>
       <button class="btn btn-clear" onclick="clearScreen()">Borrar</button>
     </div>
     <div class="tools-row">
@@ -353,6 +355,27 @@
     function openKeyboard() {
       textInput.focus();
     }
+
+    function hideKeyboard() {
+      textInput.blur();
+    }
+
+    function showFullscreen() {
+      if (textInput.value.trim()) addHistory(textInput.value);
+      textInput.blur();
+    }
+
+    // Retraer el teclado automáticamente 2 segundos después de dejar de dictar/escribir
+    let autoHideTimer = null;
+    textInput.addEventListener('input', () => {
+      clearTimeout(autoHideTimer);
+      if (textInput.value.trim()) {
+        autoHideTimer = setTimeout(() => {
+          addHistory(textInput.value);
+          textInput.blur();
+        }, 2000);
+      }
+    });
 
     function clearScreen() {
       if (textInput.value.trim()) addHistory(textInput.value);
