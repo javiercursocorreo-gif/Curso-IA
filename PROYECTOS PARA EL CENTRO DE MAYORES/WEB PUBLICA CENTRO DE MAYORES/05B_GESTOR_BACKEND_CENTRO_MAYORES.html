@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor Backend · Web Pública Centro de Mayores</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #1e293b;
+      --panel-2: #0f172a;
+      --border: rgba(255,255,255,0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 22px 18px 60px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .topbar {
+      background: rgba(15,23,42,0.92);
+      border: 1px solid rgba(56,189,248,0.4);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .topbar h1 { font-size: 1.45rem; }
+    .topbar p { color: var(--muted); font-size: 0.9rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-blue { background: #0284c7; }
+    .btn-green { background: #16a34a; }
+    .btn-amber { background: #d97706; }
+    .btn-rose { background: #e11d48; }
+    .btn-outline { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #e2e8f0; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 780px) { .tabs { grid-template-columns: 1fr 1fr; } }
+    .tab-btn {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tab-btn.active {
+      border-color: var(--blue);
+      background: rgba(2,132,199,0.22);
+      color: #fff;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; }
+    @media (max-width: 900px) { .tab-panel.active { grid-template-columns: 1fr; } }
+
+    .card {
+      background: rgba(30,41,59,0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 12px; color: #fff; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+    .field textarea { min-height: 82px; resize: vertical; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .item-list { display: flex; flex-direction: column; gap: 10px; max-height: 620px; overflow-y: auto; }
+    .item-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .item-title { font-weight: 800; font-size: 1rem; color: #fff; }
+    .item-meta { font-size: 0.84rem; color: var(--muted); }
+    .pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .pill-pub { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid #4ade80; }
+    .pill-draft { background: rgba(245,158,11,0.2); color: #fde68a; border: 1px solid #fbbf24; }
+    .item-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi .num { font-size: 1.7rem; font-weight: 900; color: var(--blue); }
+    .kpi .lbl { font-size: 0.84rem; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #16a34a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>⚙️ Gestor Backend · Web Pública Centro de Mayores</h1>
+        <p>Trastienda oficial sincronizada con <code>05_WEB_PUBLICA_CENTRO_MAYORES.html</code> y <code>datos/web_data.json</code></p>
+      </div>
+      <div class="toolbar">
+        <a href="05_WEB_PUBLICA_CENTRO_MAYORES.html?v=20261223" target="_blank" class="btn btn-blue">🌐 Abrir Web Pública ↗</a>
+        <button class="btn btn-green" onclick="exportJson()">💾 Exportar web_data.json</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📂 Importar JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)">
+        <button class="btn btn-amber" onclick="loadSampleData()">🧪 Cargar Datos de Prueba</button>
+        <button class="btn btn-rose" onclick="clearAulaLimpia()">🧹 Vaciar (Aula Limpia)</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="openTab('noticias', this)">📰 Noticias y Secciones (<span id="cntNoticias">0</span>)</button>
+      <button class="tab-btn" onclick="openTab('juegos', this)">🎮 Rincón de Juegos (<span id="cntJuegos">0</span>)</button>
+      <button class="tab-btn" onclick="openTab('multimedia', this)">📻 Radio y Postales (<span id="cntMedia">0</span>)</button>
+      <button class="tab-btn" onclick="openTab('tv', this)">📺 Smart TV y 📊 Stats</button>
+    </nav>
+
+    <!-- TAB 1: NOTICIAS -->
+    <section id="tab-noticias" class="tab-panel active">
+      <div class="card">
+        <h2 id="formNewsHeading">➕ Nueva Noticia / Actividad</h2>
+        <input type="hidden" id="nId">
+        <div class="row-2">
+          <div class="field">
+            <label>Sección de destino</label>
+            <select id="nSeccion">
+              <option value="excursiones">🚌 Excursiones y Viajes</option>
+              <option value="talleres">🎨 Clases y Talleres</option>
+              <option value="menu">☕ Cafetería y Menús</option>
+              <option value="normas">📜 Normas y Secretaría</option>
+              <option value="guias">💡 Guías y Ayuda</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Estado</label>
+            <select id="nEstado">
+              <option value="borrador">📝 Borrador (en revisión)</option>
+              <option value="publicado">✅ Publicado (visible en web)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Título</label>
+          <input type="text" id="nTitulo" placeholder="Ej: Excursión de Primavera a Segovia">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Fecha / Horario</label>
+            <input type="text" id="nFecha" placeholder="Ej: Jueves 22 de Mayo · 09:00 h">
+          </div>
+          <div class="field">
+            <label>Precio / Plazas</label>
+            <input type="text" id="nPrecio" placeholder="Ej: 25 € · 50 plazas">
+          </div>
+        </div>
+        <div class="field">
+          <label>URL de imagen (opcional)</label>
+          <input type="text" id="nImagen" placeholder="https://... o ruta relativa">
+        </div>
+        <div class="field">
+          <label>Texto completo</label>
+          <textarea id="nCuerpo" placeholder="Escribe los detalles claros para los socios..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-amber" onclick="saveNews('borrador')">💾 Guardar Borrador</button>
+          <button class="btn btn-green" onclick="saveNews('publicado')">🚀 Guardar y Publicar</button>
+          <button class="btn btn-outline" onclick="resetNewsForm()">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📋 Noticias y Borradores</h2>
+        <div id="listNoticias" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: JUEGOS -->
+    <section id="tab-juegos" class="tab-panel">
+      <div class="card">
+        <h2 id="formGameHeading">🎮 Alta / Edición de Juego</h2>
+        <input type="hidden" id="gId">
+        <div class="field">
+          <label>Nombre del juego</label>
+          <input type="text" id="gTitulo" placeholder="Ej: 🟡🔴 Cuatro en Raya del Club">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Alumno/a creador</label>
+            <input type="text" id="gAutor" placeholder="Ej: Carmen y Luis (Taller IA)">
+          </div>
+          <div class="field">
+            <label>Estado</label>
+            <select id="gEstado">
+              <option value="borrador">📝 Borrador</option>
+              <option value="publicado">✅ Publicado</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Descripción corta (1 línea)</label>
+          <textarea id="gDesc" placeholder="Reglas sencillas, niveles o cómo se juega..."></textarea>
+        </div>
+        <div class="field">
+          <label>Enlace modo 1 jugador (Contra la Máquina)</label>
+          <input type="text" id="gUrlMaq" placeholder="https://... o ruta del archivo .html">
+        </div>
+        <div class="field">
+          <label>Enlace modo 2 jugadores (6 Mesas Remoto · opcional)</label>
+          <input type="text" id="gUrlRem" placeholder="https://... (dejar vacío si es 1 jugador)">
+        </div>
+        <div class="field">
+          <label>Imagen de cabecera (opcional)</label>
+          <input type="text" id="gImagen" placeholder="https://...">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-amber" onclick="saveGame('borrador')">💾 Guardar Borrador</button>
+          <button class="btn btn-green" onclick="saveGame('publicado')">🚀 Guardar y Publicar</button>
+          <button class="btn btn-outline" onclick="resetGameForm()">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🕹️ Catálogo del Rincón de Juegos</h2>
+        <div id="listJuegos" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MULTIMEDIA -->
+    <section id="tab-multimedia" class="tab-panel">
+      <div class="card">
+        <h2 id="formMediaHeading">📻 Subir Postal, Radio, Guía o Explicador</h2>
+        <input type="hidden" id="mId">
+        <div class="row-2">
+          <div class="field">
+            <label>Tipo de contenido</label>
+            <select id="mTipo">
+              <option value="postal">💌 Postal Musical (MP4 · Flow)</option>
+              <option value="radio">📻 Radio del Centro (MP3 · NotebookLM)</option>
+              <option value="guia">📄 Guía / Infografía (PDF)</option>
+              <option value="explicador">✨ Explicador Animado (HTML)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Estado</label>
+            <select id="mEstado">
+              <option value="borrador">📝 Borrador</option>
+              <option value="publicado">✅ Publicado</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Título visible</label>
+          <input type="text" id="mTitulo" placeholder="Ej: 💌 Postal Musical · Puerta de Alcalá">
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Fecha / Mes</label>
+            <input type="text" id="mFecha" placeholder="Ej: Enero 2027">
+          </div>
+          <div class="field">
+            <label>Autor / Grupo</label>
+            <input type="text" id="mAutor" placeholder="Ej: Grupo de Mañana">
+          </div>
+        </div>
+        <div class="field">
+          <label>URL o ruta del archivo (.mp4, .mp3, .pdf, .html)</label>
+          <input type="text" id="mUrl" placeholder="Ej: multimedia/postal_alcala.mp4 o https://...">
+        </div>
+        <div class="field">
+          <label>Descripción</label>
+          <textarea id="mDesc" placeholder="Breve descripción para el visitante mayor..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-amber" onclick="saveMedia('borrador')">💾 Guardar Borrador</button>
+          <button class="btn btn-green" onclick="saveMedia('publicado')">🚀 Guardar y Publicar</button>
+          <button class="btn btn-outline" onclick="resetMediaForm()">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🎬 Contenidos Multimedia Registrados</h2>
+        <div id="listMedia" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SMART TV Y ESTADÍSTICAS -->
+    <section id="tab-tv" class="tab-panel">
+      <div class="card">
+        <h2>📺 Diapositivas de la Pantalla Smart TV</h2>
+        <input type="hidden" id="tId">
+        <div class="row-2">
+          <div class="field">
+            <label>Etiqueta</label>
+            <select id="tBadge">
+              <option>🚌 Excursión</option>
+              <option>☕ Menú Cafetería</option>
+              <option>🎨 Taller</option>
+              <option>🎮 Rincón de Juegos</option>
+              <option>📜 Aviso Secretaría</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Duración (segundos)</label>
+            <select id="tDur">
+              <option value="8">8 segundos</option>
+              <option value="12" selected>12 segundos</option>
+              <option value="15">15 segundos</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Título gigante en TV</label>
+          <input type="text" id="tTitulo" placeholder="Ej: Menú de Hoy · Cocido Madrileño">
+        </div>
+        <div class="field">
+          <label>Subtítulo / Fecha y Precio</label>
+          <input type="text" id="tMeta" placeholder="Ej: Miércoles · 13:00 a 15:30 h · 6,50 €">
+        </div>
+        <div class="field">
+          <label>Texto corto (legible a 4 metros)</label>
+          <textarea id="tCuerpo" placeholder="Resumen breve en 1-2 frases..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-green" onclick="saveTvSlide()">💾 Guardar Diapositiva</button>
+          <button class="btn btn-outline" onclick="resetTvForm()">Limpiar</button>
+        </div>
+        <div id="listTv" class="item-list" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>📊 Estadísticas Reales de la Web Pública</h2>
+        <div class="kpi-grid" id="statsKpis"></div>
+        <div id="statsSections" style="font-size:0.92rem; color:#cbd5e1; margin-bottom:14px;"></div>
+        <div class="form-actions">
+          <button class="btn btn-blue" onclick="renderStats()">🔄 Refrescar Estadísticas</button>
+          <button class="btn btn-rose" onclick="resetStats()">🗑️ Reiniciar Contadores</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CMS_KEY = 'centro_mayores_cms_v2';
+    const STATS_KEY = 'centro_mayores_stats_v1';
+
+    const BASE_CLEAN_DATA = {
+      version: '2.0',
+      updatedAt: '2026-12-23',
+      juegos: [
+        {
+          id: 'ajedrez',
+          titulo: '♟️ Ajedrez del Club',
+          descripcion: 'Aprende desde cero con el Profesor (Enroque, Coronación y 5 Arranques) o juega en directo con un compañero en las 6 Mesas del Club.',
+          autor: 'Equipo Inicial del Curso',
+          estado: 'publicado',
+          urlMaquina: 'https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/JUEGOS/1.%20AJEDREZ/PROFESOR_AJEDREZ.html?v=20261213',
+          urlRemoto: 'https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/JUEGOS/1.%20AJEDREZ/AJEDREZ_REMOTO_2_ALUMNOS.html?v=20261215f',
+          imagen: 'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 'damas',
+          titulo: '🔴⚪ Damas Clásicas',
+          descripcion: 'Partidas con capturas múltiples, Coronación de Dama y círculos verdes de ayuda. 3 niveles contra la Máquina o 6 Mesas en Remoto.',
+          autor: 'Equipo Inicial del Curso',
+          estado: 'publicado',
+          urlMaquina: 'https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/JUEGOS/2.%20DAMAS/DAMAS_CONTRA_MAQUINA.html?v=20261213',
+          urlRemoto: 'https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/JUEGOS/2.%20DAMAS/DAMAS_REMOTO_2_ALUMNOS.html?v=20261215f',
+          imagen: 'https://images.unsplash.com/photo-1611195974226-a6a9be9dd763?auto=format&fit=crop&w=800&q=80'
+        }
+      ],
+      multimedia: [],
+      noticiasExtra: [],
+      tvSlides: []
+    };
+
+    let cmsData = null;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    function persist() {
+      cmsData.updatedAt = new Date().toISOString().split('T')[0];
+      localStorage.setItem(CMS_KEY, JSON.stringify(cmsData));
+      renderAll();
+    }
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (id === 'tv') renderStats();
+    }
+
+    // --- NOTICIAS ---
+    function saveNews(estadoOverride) {
+      const titulo = document.getElementById('nTitulo').value.trim();
+      if (!titulo) return alert('Escribe un título.');
+      const id = document.getElementById('nId').value || ('n_' + Date.now());
+      const item = {
+        id,
+        seccion: document.getElementById('nSeccion').value,
+        estado: estadoOverride || document.getElementById('nEstado').value,
+        titulo,
+        fecha: document.getElementById('nFecha').value.trim(),
+        precio: document.getElementById('nPrecio').value.trim(),
+        imagen: document.getElementById('nImagen').value.trim(),
+        cuerpo: document.getElementById('nCuerpo').value.trim()
+      };
+      const idx = cmsData.noticiasExtra.findIndex(x => x.id === id);
+      if (idx >= 0) cmsData.noticiasExtra[idx] = item; else cmsData.noticiasExtra.unshift(item);
+      persist();
+      resetNewsForm();
+      toast(item.estado === 'publicado' ? '✅ Noticia publicada en la Web' : '💾 Borrador guardado');
+    }
+    function editNews(id) {
+      const x = cmsData.noticiasExtra.find(i => i.id === id);
+      if (!x) return;
+      document.getElementById('nId').value = x.id;
+      document.getElementById('nSeccion').value = x.seccion || 'excursiones';
+      document.getElementById('nEstado').value = x.estado || 'borrador';
+      document.getElementById('nTitulo').value = x.titulo || '';
+      document.getElementById('nFecha').value = x.fecha || '';
+      document.getElementById('nPrecio').value = x.precio || '';
+      document.getElementById('nImagen').value = x.imagen || '';
+      document.getElementById('nCuerpo').value = x.cuerpo || '';
+      document.getElementById('formNewsHeading').textContent = '✏️ Editando Noticia';
+    }
+    function toggleNews(id) {
+      const x = cmsData.noticiasExtra.find(i => i.id === id);
+      if (!x) return;
+      x.estado = x.estado === 'publicado' ? 'borrador' : 'publicado';
+      persist();
+      toast(x.estado === 'publicado' ? '✅ Aprobada y publicada' : '📝 Pasada a borrador');
+    }
+    function deleteNews(id) {
+      if (!confirm('¿Borrar esta noticia?')) return;
+      cmsData.noticiasExtra = cmsData.noticiasExtra.filter(i => i.id !== id);
+      persist();
+      toast('🗑️ Noticia borrada');
+    }
+    function resetNewsForm() {
+      ['nId','nTitulo','nFecha','nPrecio','nImagen','nCuerpo'].forEach(k => document.getElementById(k).value = '');
+      document.getElementById('nEstado').value = 'borrador';
+      document.getElementById('formNewsHeading').textContent = '➕ Nueva Noticia / Actividad';
+    }
+
+    // --- JUEGOS ---
+    function saveGame(estadoOverride) {
+      const titulo = document.getElementById('gTitulo').value.trim();
+      if (!titulo) return alert('Escribe el nombre del juego.');
+      const id = document.getElementById('gId').value || ('j_' + Date.now());
+      const item = {
+        id,
+        titulo,
+        autor: document.getElementById('gAutor').value.trim(),
+        estado: estadoOverride || document.getElementById('gEstado').value,
+        descripcion: document.getElementById('gDesc').value.trim(),
+        urlMaquina: document.getElementById('gUrlMaq').value.trim(),
+        urlRemoto: document.getElementById('gUrlRem').value.trim(),
+        imagen: document.getElementById('gImagen').value.trim()
+      };
+      const idx = cmsData.juegos.findIndex(x => x.id === id);
+      if (idx >= 0) cmsData.juegos[idx] = item; else cmsData.juegos.push(item);
+      persist();
+      resetGameForm();
+      toast(item.estado === 'publicado' ? '🎮 Juego publicado' : '💾 Borrador de juego guardado');
+    }
+    function editGame(id) {
+      const x = cmsData.juegos.find(i => i.id === id);
+      if (!x) return;
+      document.getElementById('gId').value = x.id;
+      document.getElementById('gTitulo').value = x.titulo || '';
+      document.getElementById('gAutor').value = x.autor || '';
+      document.getElementById('gEstado').value = x.estado || 'borrador';
+      document.getElementById('gDesc').value = x.descripcion || '';
+      document.getElementById('gUrlMaq').value = x.urlMaquina || '';
+      document.getElementById('gUrlRem').value = x.urlRemoto || '';
+      document.getElementById('gImagen').value = x.imagen || '';
+      document.getElementById('formGameHeading').textContent = '✏️ Editando Juego';
+    }
+    function toggleGame(id) {
+      const x = cmsData.juegos.find(i => i.id === id);
+      if (!x) return;
+      x.estado = x.estado === 'publicado' ? 'borrador' : 'publicado';
+      persist();
+      toast(x.estado === 'publicado' ? '✅ Juego publicado' : '📝 Juego en borrador');
+    }
+    function deleteGame(id) {
+      if (!confirm('¿Borrar este juego del catálogo?')) return;
+      cmsData.juegos = cmsData.juegos.filter(i => i.id !== id);
+      persist();
+      toast('🗑️ Juego borrado');
+    }
+    function resetGameForm() {
+      ['gId','gTitulo','gAutor','gDesc','gUrlMaq','gUrlRem','gImagen'].forEach(k => document.getElementById(k).value = '');
+      document.getElementById('gEstado').value = 'borrador';
+      document.getElementById('formGameHeading').textContent = '🎮 Alta / Edición de Juego';
+    }
+
+    // --- MULTIMEDIA ---
+    function saveMedia(estadoOverride) {
+      const titulo = document.getElementById('mTitulo').value.trim();
+      if (!titulo) return alert('Escribe un título.');
+      const id = document.getElementById('mId').value || ('m_' + Date.now());
+      const item = {
+        id,
+        tipo: document.getElementById('mTipo').value,
+        estado: estadoOverride || document.getElementById('mEstado').value,
+        titulo,
+        fecha: document.getElementById('mFecha').value.trim(),
+        autor: document.getElementById('mAutor').value.trim(),
+        url: document.getElementById('mUrl').value.trim(),
+        descripcion: document.getElementById('mDesc').value.trim()
+      };
+      const idx = cmsData.multimedia.findIndex(x => x.id === id);
+      if (idx >= 0) cmsData.multimedia[idx] = item; else cmsData.multimedia.unshift(item);
+      persist();
+      resetMediaForm();
+      toast(item.estado === 'publicado' ? '📻 Multimedia publicado' : '💾 Borrador multimedia guardado');
+    }
+    function editMedia(id) {
+      const x = cmsData.multimedia.find(i => i.id === id);
+      if (!x) return;
+      document.getElementById('mId').value = x.id;
+      document.getElementById('mTipo').value = x.tipo || 'postal';
+      document.getElementById('mEstado').value = x.estado || 'borrador';
+      document.getElementById('mTitulo').value = x.titulo || '';
+      document.getElementById('mFecha').value = x.fecha || '';
+      document.getElementById('mAutor').value = x.autor || '';
+      document.getElementById('mUrl').value = x.url || '';
+      document.getElementById('mDesc').value = x.descripcion || '';
+      document.getElementById('formMediaHeading').textContent = '✏️ Editando Contenido Multimedia';
+    }
+    function toggleMedia(id) {
+      const x = cmsData.multimedia.find(i => i.id === id);
+      if (!x) return;
+      x.estado = x.estado === 'publicado' ? 'borrador' : 'publicado';
+      persist();
+      toast(x.estado === 'publicado' ? '✅ Contenido publicado' : '📝 Pasado a borrador');
+    }
+    function deleteMedia(id) {
+      if (!confirm('¿Borrar este contenido multimedia?')) return;
+      cmsData.multimedia = cmsData.multimedia.filter(i => i.id !== id);
+      persist();
+      toast('🗑️ Contenido borrado');
+    }
+    function resetMediaForm() {
+      ['mId','mTitulo','mFecha','mAutor','mUrl','mDesc'].forEach(k => document.getElementById(k).value = '');
+      document.getElementById('mEstado').value = 'borrador';
+      document.getElementById('formMediaHeading').textContent = '📻 Subir Postal, Radio, Guía o Explicador';
+    }
+
+    // --- SMART TV ---
+    function saveTvSlide() {
+      const titulo = document.getElementById('tTitulo').value.trim();
+      if (!titulo) return alert('Escribe el título de la diapositiva.');
+      const id = document.getElementById('tId').value || ('tv_' + Date.now());
+      const item = {
+        id,
+        badge: document.getElementById('tBadge').value,
+        duracion: Number(document.getElementById('tDur').value) || 12,
+        titulo,
+        meta: document.getElementById('tMeta').value.trim(),
+        cuerpo: document.getElementById('tCuerpo').value.trim()
+      };
+      const idx = cmsData.tvSlides.findIndex(x => x.id === id);
+      if (idx >= 0) cmsData.tvSlides[idx] = item; else cmsData.tvSlides.push(item);
+      persist();
+      resetTvForm();
+      toast('📺 Diapositiva guardada');
+    }
+    function deleteTvSlide(id) {
+      cmsData.tvSlides = cmsData.tvSlides.filter(x => x.id !== id);
+      persist();
+      toast('🗑️ Diapositiva borrada');
+    }
+    function resetTvForm() {
+      ['tId','tTitulo','tMeta','tCuerpo'].forEach(k => document.getElementById(k).value = '');
+    }
+
+    // --- RENDER ---
+    function renderAll() {
+      document.getElementById('cntNoticias').textContent = cmsData.noticiasExtra.length;
+      document.getElementById('cntJuegos').textContent = cmsData.juegos.length;
+      document.getElementById('cntMedia').textContent = cmsData.multimedia.length;
+
+      document.getElementById('listNoticias').innerHTML = cmsData.noticiasExtra.length
+        ? cmsData.noticiasExtra.map(n => `
+          <div class="item-row">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${n.titulo}</div>
+                <div class="item-meta">${n.seccion.toUpperCase()} · ${n.fecha || 'Sin fecha'} ${n.precio ? '· ' + n.precio : ''}</div>
+              </div>
+              <span class="pill ${n.estado === 'publicado' ? 'pill-pub' : 'pill-draft'}">${n.estado}</span>
+            </div>
+            <div class="item-btns">
+              <button class="btn btn-sm ${n.estado === 'publicado' ? 'btn-amber' : 'btn-green'}" onclick="toggleNews('${n.id}')">${n.estado === 'publicado' ? 'Pasar a Borrador' : '✓ Aprobar y Publicar'}</button>
+              <button class="btn btn-sm btn-blue" onclick="editNews('${n.id}')">✏️ Editar</button>
+              <button class="btn btn-sm btn-rose" onclick="deleteNews('${n.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')
+        : '<p style="color:var(--muted);">No hay noticias extra. Crea una a la izquierda o pulsa «Cargar Datos de Prueba».</p>';
+
+      document.getElementById('listJuegos').innerHTML = cmsData.juegos.map(j => `
+        <div class="item-row">
+          <div class="item-head">
+            <div>
+              <div class="item-title">${j.titulo}</div>
+              <div class="item-meta">Autor: ${j.autor || 'Sin especificar'} · ${j.urlMaquina ? 'Máquina ✅' : ''} ${j.urlRemoto ? '· 6 Mesas ✅' : ''}</div>
+            </div>
+            <span class="pill ${j.estado === 'publicado' ? 'pill-pub' : 'pill-draft'}">${j.estado}</span>
+          </div>
+          <div class="item-btns">
+            <button class="btn btn-sm ${j.estado === 'publicado' ? 'btn-amber' : 'btn-green'}" onclick="toggleGame('${j.id}')">${j.estado === 'publicado' ? 'Pasar a Borrador' : '✓ Aprobar y Publicar'}</button>
+            <button class="btn btn-sm btn-blue" onclick="editGame('${j.id}')">✏️ Editar</button>
+            <button class="btn btn-sm btn-rose" onclick="deleteGame('${j.id}')">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('listMedia').innerHTML = cmsData.multimedia.length
+        ? cmsData.multimedia.map(m => `
+          <div class="item-row">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${m.titulo}</div>
+                <div class="item-meta">${(m.tipo || '').toUpperCase()} · ${m.fecha || ''} · ${m.autor || ''}</div>
+              </div>
+              <span class="pill ${m.estado === 'publicado' ? 'pill-pub' : 'pill-draft'}">${m.estado}</span>
+            </div>
+            <div class="item-meta" style="word-break:break-all;">${m.url || 'Sin archivo/URL asignado todavía'}</div>
+            <div class="item-btns">
+              <button class="btn btn-sm ${m.estado === 'publicado' ? 'btn-amber' : 'btn-green'}" onclick="toggleMedia('${m.id}')">${m.estado === 'publicado' ? 'Pasar a Borrador' : '✓ Aprobar y Publicar'}</button>
+              <button class="btn btn-sm btn-blue" onclick="editMedia('${m.id}')">✏️ Editar</button>
+              <button class="btn btn-sm btn-rose" onclick="deleteMedia('${m.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')
+        : '<p style="color:var(--muted);">Sin contenidos multimedia todavía. Aquí subirán los alumnos sus postales, radios y guías.</p>';
+
+      document.getElementById('listTv').innerHTML = cmsData.tvSlides.length
+        ? cmsData.tvSlides.map(t => `
+          <div class="item-row">
+            <div class="item-head">
+              <div>
+                <div class="item-title">${t.badge} · ${t.titulo}</div>
+                <div class="item-meta">${t.meta || ''} (${t.duracion}s)</div>
+              </div>
+              <button class="btn btn-sm btn-rose" onclick="deleteTvSlide('${t.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')
+        : '<p style="color:var(--muted);">Sin diapositivas de TV configuradas.</p>';
+    }
+
+    function renderStats() {
+      const s = JSON.parse(localStorage.getItem(STATS_KEY) || 'null');
+      if (!s) {
+        document.getElementById('statsKpis').innerHTML = '<div class="kpi"><div class="num">0</div><div class="lbl">Abre primero la Web Pública para generar visitas</div></div>';
+        document.getElementById('statsSections').innerHTML = '';
+        return;
+      }
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('statsKpis').innerHTML = `
+        <div class="kpi"><div class="num">${s.totalVisits || 0}</div><div class="lbl">Visitas Totales</div></div>
+        <div class="kpi"><div class="num">${(s.days && s.days[today]) || 0}</div><div class="lbl">Visitas Hoy</div></div>
+        <div class="kpi"><div class="num">${s.voiceListens || 0}</div><div class="lbl">Lecturas por Voz 🔊</div></div>
+        <div class="kpi"><div class="num">${(s.devices && s.devices.movil) || 0} / ${(s.devices && s.devices.tablet) || 0} / ${(s.devices && s.devices.ordenador) || 0}</div><div class="lbl">Móvil / Tablet / PC</div></div>
+      `;
+      const secs = s.sections || {};
+      document.getElementById('statsSections').innerHTML =
+        '<strong>Consultas por baldosa:</strong> ' +
+        Object.entries(secs).map(([k,v]) => `${k}: <b>${v}</b>`).join(' · ');
+    }
+
+    function resetStats() {
+      if (!confirm('¿Reiniciar todos los contadores de estadísticas?')) return;
+      localStorage.removeItem(STATS_KEY);
+      renderStats();
+      toast('🗑️ Contadores reiniciados');
+    }
+
+    // --- IMPORT / EXPORT / PRUEBA / AULA LIMPIA ---
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(cmsData, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'web_data.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+      toast('💾 web_data.json descargado (colócalo en datos/web_data.json)');
+    }
+
+    function importJson(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          cmsData = {
+            version: parsed.version || '2.0',
+            updatedAt: parsed.updatedAt || '',
+            juegos: parsed.juegos || [],
+            multimedia: parsed.multimedia || [],
+            noticiasExtra: parsed.noticiasExtra || [],
+            tvSlides: parsed.tvSlides || []
+          };
+          persist();
+          toast('📂 web_data.json importado correctamente');
+        } catch (e) {
+          alert('El archivo JSON no es válido: ' + e.message);
+        }
+      };
+      reader.readAsText(file);
+      evt.target.value = '';
+    }
+
+    function loadSampleData() {
+      cmsData.noticiasExtra.unshift({
+        id: 'n_prueba_' + Date.now(),
+        seccion: 'excursiones',
+        estado: 'borrador',
+        titulo: '[PRUEBA] Excursión Cultural a Segovia',
+        fecha: 'Jueves 11 de Junio · 09:00 h',
+        precio: '28 € · 50 plazas',
+        imagen: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=800&q=80',
+        cuerpo: 'Noticia de prueba en estado Borrador. Pulsa "Aprobar y Publicar" para verla en la Web Pública.'
+      });
+      cmsData.juegos.push({
+        id: 'j_prueba_' + Date.now(),
+        titulo: '🟡🔴 [PRUEBA] Cuatro en Raya',
+        descripcion: 'Juego de ensayo creado por alumno para verificar el flujo Borrador ➔ Publicado.',
+        autor: 'Alumno de Prueba',
+        estado: 'borrador',
+        urlMaquina: 'https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/JUEGOS/MAPA_JUEGOS_CON_IA.html',
+        urlRemoto: '',
+        imagen: ''
+      });
+      cmsData.multimedia.unshift(
+        {
+          id: 'm_postal_' + Date.now(),
+          tipo: 'postal',
+          titulo: '💌 [PRUEBA] Postal Musical · Madrid Antiguo',
+          fecha: 'Diciembre 2026',
+          autor: 'Alumno de Prueba',
+          descripcion: 'Postal musical de prueba (30 s). Al aprobarla aparecerá en la baldosa Multimedia.',
+          url: '',
+          estado: 'borrador'
+        },
+        {
+          id: 'm_radio_' + Date.now(),
+          tipo: 'radio',
+          titulo: '📻 [PRUEBA] Radio del Centro · Enero',
+          fecha: 'Enero 2027',
+          autor: 'Redacción de Prueba',
+          descripcion: 'Boletín mensual de ensayo en borrador.',
+          url: '',
+          estado: 'borrador'
+        }
+      );
+      persist();
+      toast('🧪 Datos de prueba cargados en BORRADOR (aprueba para verlos en la web)');
+    }
+
+    function clearAulaLimpia() {
+      if (!confirm('¿Vaciar TODAS las pruebas y dejar el Gestor en Modo Aula Limpia (solo Ajedrez y Damas base)?')) return;
+      cmsData = JSON.parse(JSON.stringify(BASE_CLEAN_DATA));
+      persist();
+      toast('🧹 Modo Aula Limpia activado (listo para alumnos)');
+    }
+
+    (async function init() {
+      try {
+        const raw = localStorage.getItem(CMS_KEY);
+        if (raw) {
+          cmsData = JSON.parse(raw);
+        } else {
+          const resp = await fetch('datos/web_data.json?v=20261223');
+          if (resp.ok) cmsData = await resp.json();
+        }
+      } catch (e) {}
+      if (!cmsData) cmsData = JSON.parse(JSON.stringify(BASE_CLEAN_DATA));
+      cmsData.juegos = cmsData.juegos || [];
+      cmsData.multimedia = cmsData.multimedia || [];
+      cmsData.noticiasExtra = cmsData.noticiasExtra || [];
+      cmsData.tvSlides = cmsData.tvSlides || [];
+      renderAll();
+      renderStats();
+    })();
+  </script>
+</body>
+</html>

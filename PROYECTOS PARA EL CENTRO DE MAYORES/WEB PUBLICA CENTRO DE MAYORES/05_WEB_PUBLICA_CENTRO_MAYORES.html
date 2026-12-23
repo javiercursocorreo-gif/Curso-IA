@@ -1416,6 +1416,7 @@
     }
 
     function injectExtraNews() {
+      document.querySelectorAll('[id^="card-cms_"]').forEach(el => el.remove());
       const extras = (activeWebData.noticiasExtra || []).filter(n => (n.estado || 'publicado') === 'publicado');
       extras.forEach(n => {
         const key = 'cms_' + n.id;
@@ -1464,6 +1465,18 @@
       renderMultimedia();
       injectExtraNews();
     })();
+
+    // Sincronización en tiempo real si el Backend está abierto en otra pestaña
+    window.addEventListener('storage', (e) => {
+      if (e.key === CMS_STORAGE_KEY && e.newValue) {
+        try {
+          activeWebData = JSON.parse(e.newValue);
+          renderGames();
+          renderMultimedia();
+          injectExtraNews();
+        } catch (err) {}
+      }
+    });
 
     
     // ==========================================
