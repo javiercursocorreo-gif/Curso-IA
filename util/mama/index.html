@@ -268,7 +268,10 @@
     <div class="drawer-box">
       <div class="drawer-head">
         <h2>🕘 Últimas frases</h2>
-        <button class="btn btn-clear" onclick="closeDrawers()">Cerrar</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:15px; padding:8px 12px;" onclick="clearHistory()">🗑️ Borrar todo</button>
+          <button class="btn btn-clear" onclick="closeDrawers()">Cerrar</button>
+        </div>
       </div>
       <div id="historyList" class="phrase-grid"></div>
     </div>
@@ -431,7 +434,7 @@
       renderPhrases();
     }
 
-    // --- HISTORIAL ---
+    // --- HISTORIAL (CON BORRADO INDIVIDUAL Y TOTAL) ---
     function renderHistory() {
       const box = document.getElementById('historyList');
       if (!history.length) {
@@ -439,7 +442,10 @@
         return;
       }
       box.innerHTML = history.map((h, i) => `
-        <button class="phrase-btn" onclick="pickHistory(${i})">${h}</button>
+        <div class="phrase-item">
+          <button class="phrase-btn" onclick="pickHistory(${i})">${h}</button>
+          <button class="del-btn" onclick="deleteHistoryItem(${i})" title="Borrar esta frase">✕</button>
+        </div>
       `).join('');
     }
     function pickHistory(i) {
@@ -448,6 +454,18 @@
       textInput.value = h;
       setDisplay(h, false);
       closeDrawers();
+    }
+    function deleteHistoryItem(i) {
+      history.splice(i, 1);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      renderHistory();
+    }
+    function clearHistory() {
+      if (!history.length) return;
+      if (!confirm('¿Borrar todas las frases del historial?')) return;
+      history = [];
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      renderHistory();
     }
 
     function openDrawer(kind) {
@@ -481,6 +499,24 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
+
+    // --- RECIBIR TEXTO DICTADO DESDE EL ATAJO DE APPLE (?t=...) ---
+    (function loadFromShortcutParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const dictated = params.get('t');
+        if (dictated && dictated.trim()) {
+          const clean = dictated.trim();
+          textInput.value = clean;
+          setDisplay(clean, false);
+          addHistory(clean);
+          // Ocultar barra URL sucia para que si recarga no duplique
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+        }
+      } catch (e) {}
+    })();
 
     updateNetworkHint();
   </script>

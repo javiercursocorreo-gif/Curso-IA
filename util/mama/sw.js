@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hablar-con-mama-v6';
+const CACHE_NAME = 'hablar-con-mama-v7';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -19,6 +19,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request).catch(() => caches.match('./index.html')))
+    caches.match(event.request, { ignoreSearch: true })
+      .then((cached) => cached || fetch(event.request).catch(() => caches.match('./index.html')))
   );
 });
