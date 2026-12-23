@@ -18,6 +18,7 @@ CORE_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(CORE_DIR) if os.path.basename(CORE_DIR) == "CORE" else CORE_DIR
 
 ARCHIVOS_CORE = [
+    "00_FECHA_ULTIMA_ACTUALIZACION.txt",
     "AGENTS.md",
     "GEMINI.md",
     ".agents/skills/roast-room/SKILL.md",
