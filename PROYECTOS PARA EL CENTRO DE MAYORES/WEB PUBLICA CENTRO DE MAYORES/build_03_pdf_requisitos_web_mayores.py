@@ -322,6 +322,15 @@ def build_pdf():
                 t_cell
             )
         ],
+        [
+            Paragraph("<b>4. Rincón de Juegos y Multimedia (Grupo 4)</b>", t_cell_b),
+            Paragraph(
+                "• <b>Rincón de Juegos (dentro de la web, sin descargas HTML):</b> Ajedrez, Damas y los nuevos juegos que creen y suban los alumnos (Cuatro en Raya, Tres en Raya, Memoria, Trivial, etc.) con modo Máquina y/o 6 Mesas en Remoto (MQTT) y nombre del autor.<br/>"
+                "• <b>Multimedia invisible al visitante:</b> Postales Musicales (MP4 30 s · Google Flow), Radio Mensual del Centro (MP3 · NotebookLM), guías/infografías PDF, fotos restauradas y explicadores animados HTML.<br/>"
+                "• <b>Persistencia sin servidor:</b> Exportar/Importar <code>web_data.json</code> y flujo <i>Borrador → Publicado</i> revisado por el profesor.",
+                t_cell
+            )
+        ],
     ]
     story.append(styled_table(be_data, [140, 375.27], c_blue))
 

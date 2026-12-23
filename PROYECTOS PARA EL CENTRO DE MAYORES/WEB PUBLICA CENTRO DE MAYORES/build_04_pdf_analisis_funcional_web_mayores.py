@@ -289,11 +289,11 @@ def build_pdf():
     story.append(Spacer(1, 6))
 
     story.append(make_callout(
-        "🎄 Pendiente para Revisión y Depuración en Navidad",
-        "En vacaciones de Navidad se reabrirá <code>GESTOR_CONTENIDOS_BACKEND.html</code> para:<br/>"
-        "1. Depurar la lógica de guardado/edición/borrado y sincronización real Frontend ↔ Backend.<br/>"
-        "2. Añadir en el código los campos reales de <b>Locución y Vídeo NotebookLM (NLM)</b> en el área Guías.<br/>"
-        "3. Actualizar los dos cuestionarios (<code>CUESTIONARIO_REQUISITOS_FRONTEND.html</code> y <code>BACKEND.html</code>) con las casillas de NLM.",
+        "🎄 Revisión Navidad — Módulo Grupo 4 (Look & Feel de Baldosas)",
+        "Se mantiene el diseño oficial de <b>baldosas grandes accesibles</b> y se añaden 2 módulos con persistencia JSON (<code>web_data.json</code>, sin descargas HTML):<br/>"
+        "1. <b>Rincón de Juegos (FE-JUE / BE-JUE):</b> Alta de juegos creados por los alumnos (título, descripción, archivo Máquina y/o 6 Mesas MQTT, autor y estado Borrador/Publicado) junto a Ajedrez y Damas.<br/>"
+        "2. <b>Multimedia del Centro (FE-MUL / BE-MUL):</b> Alta y publicación de Postales Musicales (MP4 30 s · Flow), Radio del Centro (MP3 · NotebookLM), guías PDF, fotos restauradas y explicadores animados HTML.<br/>"
+        "3. <b>Depuración Backend:</b> Validación CRUD completa (crear, editar, borrar, aprobar borradores) y sincronización Frontend ↔ Backend ↔ Smart TV mediante Exportar/Importar <code>web_data.json</code>.",
         bg_hex='#FFFBEB', border_hex='#B45309'
     ))
 
