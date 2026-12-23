@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hablar-con-mama-v10';
+const CACHE_NAME = 'hablar-con-mama-v11';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
