@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hablar-con-mama-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'hablar-con-mama-v3';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
