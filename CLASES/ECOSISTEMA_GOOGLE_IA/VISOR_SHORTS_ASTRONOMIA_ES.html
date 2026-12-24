@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visor Dinámico en Español · Curiosidad, Espacio y Ciencia</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --green: #22c55e;
+      --amber: #fbbf24;
+      --caption-size: 26px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .back {
+      color: #7dd3fc; text-decoration: none; font-weight: 800; font-size: 0.96rem;
+    }
+    .back:hover { text-decoration: underline; }
+    .badge {
+      display: inline-block; font-size: 0.78rem; font-weight: 900; letter-spacing: 0.04em;
+      color: #e0f2fe; background: rgba(2, 132, 199, 0.25); border: 1px solid rgba(56, 189, 248, 0.5);
+      padding: 4px 12px; border-radius: 999px;
+    }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1 1 260px; padding: 14px 16px; border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.14); background: rgba(30,41,59,0.85);
+      color: #cbd5e1; font-size: 0.96rem; font-weight: 800; text-align: left; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn small { display: block; font-weight: 600; font-size: 0.78rem; color: #94a3b8; margin-top: 3px; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(2,132,199,0.32), rgba(79,70,229,0.28));
+      border-color: #38bdf8; color: #fff;
+    }
+    .tab-btn.active small { color: #bae6fd; }
+
+    .stage {
+      display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: start;
+    }
+    @media (max-width: 860px) {
+      .stage { grid-template-columns: 1fr; }
+      .player-col { max-width: 360px; margin: 0 auto; width: 100%; }
+    }
+    .player-card {
+      background: var(--panel); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px; padding: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    }
+    .video-box {
+      position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: 12px;
+      overflow: hidden; background: #000;
+    }
+    .video-box iframe, #yt-player { width: 100%; height: 100%; border: 0; display: block; }
+    .yt-fallback {
+      display: block; text-align: center; margin-top: 10px; font-size: 0.85rem;
+      color: #cbd5e1; text-decoration: none; font-weight: 700;
+      padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.07);
+    }
+    .yt-fallback:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+    .caption-col {
+      background: var(--panel); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    }
+    .video-title { font-size: 1.35rem; font-weight: 900; color: #fff; }
+    .video-meta { font-size: 0.86rem; color: var(--muted); }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .ctrl-btn {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: #0f172a; color: #f8fafc; font-weight: 800; font-size: 0.92rem; cursor: pointer;
+    }
+    .ctrl-btn:hover { filter: brightness(1.18); }
+    .ctrl-btn.primary { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8; }
+    .ctrl-btn.voice-on { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #4ade80; }
+    .ctrl-btn.active-lang { background: #334155; border-color: #fbbf24; color: #fde68a; }
+
+    .progress-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .progress-bar {
+      width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.12);
+      overflow: hidden; cursor: pointer;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.15s linear;
+    }
+    .time-row {
+      display: flex; justify-content: space-between; font-size: 0.84rem; color: #cbd5e1; font-weight: 700;
+    }
+
+    .live-box {
+      background: linear-gradient(180deg, #0b1220, #111c33);
+      border: 2px solid #38bdf8; border-radius: 16px; padding: 22px 20px;
+      min-height: 150px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+    }
+    .live-label {
+      font-size: 0.78rem; font-weight: 900; letter-spacing: 0.06em; color: #38bdf8; text-transform: uppercase;
+    }
+    .live-es {
+      font-size: var(--caption-size); font-weight: 900; color: #ffffff; line-height: 1.32;
+    }
+    .live-en {
+      font-size: 0.98rem; color: #94a3b8; font-style: italic; line-height: 1.4;
+    }
+
+    .transcript-list {
+      display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 4px;
+    }
+    .t-item {
+      display: grid; grid-template-columns: 58px 1fr; gap: 12px; align-items: start;
+      padding: 11px 14px; border-radius: 12px; background: rgba(15,23,42,0.72);
+      border: 1px solid rgba(255,255,255,0.08); cursor: pointer; text-align: left; color: #cbd5e1;
+      transition: all 0.14s ease;
+    }
+    .t-item:hover { background: rgba(30,41,59,0.95); border-color: rgba(56,189,248,0.45); }
+    .t-item.active {
+      background: var(--accent-soft); border-color: #38bdf8; color: #fff;
+      box-shadow: inset 4px 0 0 #38bdf8;
+    }
+    .t-time {
+      font-size: 0.84rem; font-weight: 900; color: #7dd3fc; font-variant-numeric: tabular-nums;
+      padding-top: 2px;
+    }
+    .t-es { font-size: 0.98rem; font-weight: 700; line-height: 1.38; }
+    .t-en { font-size: 0.82rem; color: #94a3b8; margin-top: 3px; font-style: italic; }
+    .hint {
+      font-size: 0.82rem; color: #94a3b8; background: rgba(255,255,255,0.04);
+      border-radius: 10px; padding: 10px 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261224">← Volver a 2. Talleres y Proyectos</a>
+      <span class="badge">TALLER #8 · LOCUCIÓN SINCRONIZADA EN ESPAÑOL</span>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tab-6wLQRsKlALY" onclick="selectVideo('6wLQRsKlALY')">
+        🪐 1. Nunca has estado en el mismo sitio dos veces
+        <small>The Forever Questions · 1:03 · Espiral de la Tierra por la galaxia</small>
+      </button>
+      <button type="button" class="tab-btn" id="tab-H2dwkdJ6Cxo" onclick="selectVideo('H2dwkdJ6Cxo')">
+        🌌 2. ¿Vamos a algún sitio o giramos en círculos?
+        <small>Cosmo in Motion · 0:23 · El viaje del Sol por la Vía Láctea</small>
+      </button>
+    </div>
+
+    <div class="stage">
+      <div class="player-col">
+        <div class="player-card">
+          <div class="video-box">
+            <div id="yt-player"></div>
+          </div>
+          <a id="yt-fallback-link" class="yt-fallback" href="https://youtube.com/shorts/6wLQRsKlALY" target="_blank">
+            ▶️ Abrir vídeo original en YouTube ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="caption-col">
+        <div>
+          <h1 class="video-title" id="v-title">Nunca has estado en el mismo sitio dos veces</h1>
+          <div class="video-meta" id="v-meta">Canal: The Forever Questions · Duración: 1:03 · Traducción sincronizada segundo a segundo</div>
+        </div>
+
+        <div class="controls">
+          <button type="button" class="ctrl-btn primary" id="btn-play" onclick="togglePlay()">▶ Reproducir</button>
+          <button type="button" class="ctrl-btn" onclick="restartVideo()">↺ Reiniciar</button>
+          <button type="button" class="ctrl-btn" id="btn-voice" onclick="toggleVoice()">🔇 Voz en español: NO</button>
+          <button type="button" class="ctrl-btn" onclick="changeFont(-3)" aria-label="Reducir letra">A−</button>
+          <button type="button" class="ctrl-btn" onclick="changeFont(3)" aria-label="Aumentar letra">A+</button>
+          <button type="button" class="ctrl-btn active-lang" id="btn-lang" onclick="cycleLang()">Ver: ES + EN</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" onclick="seekBar(event)">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="time-row">
+            <span id="time-now">0:00</span>
+            <span id="time-total">1:03</span>
+          </div>
+        </div>
+
+        <div class="live-box">
+          <div class="live-label" id="live-label">🎙️ Locución en directo (pulsa Reproducir)</div>
+          <div class="live-es" id="live-es">Pulsa «Reproducir» en el vídeo o aquí arriba para seguir la locución en español al ritmo exacto del vídeo.</div>
+          <div class="live-en" id="live-en">Press Play to follow the narration dynamically.</div>
+        </div>
+
+        <div>
+          <div style="font-size:0.84rem; font-weight:800; color:#94a3b8; margin-bottom:8px;">
+            📋 Guion completo sincronizado (toca cualquier frase para saltar a ese segundo)
+          </div>
+          <div class="transcript-list" id="transcript-list"></div>
+        </div>
+
+        <div class="hint">
+          <strong>Consejo:</strong> Si activas <strong>«🔊 Voz en español: SÍ»</strong>, el visor silencia el audio inglés de YouTube y te lee en voz alta cada frase traducida mientras ves la animación.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VIDEOS = {
+      '6wLQRsKlALY': {
+        title: 'Nunca has estado en el mismo sitio dos veces',
+        channel: 'The Forever Questions',
+        duration: 63.4,
+        url: 'https://youtube.com/shorts/6wLQRsKlALY',
+        segments: [
+          { start: 0,  end: 7,    es: 'Nunca has estado en el mismo sitio dos veces. La Tierra da vueltas al Sol, pero nunca termina el círculo porque…', en: 'You have never been in the same place twice. Earth circles the sun, but it never finishes the circle because the' },
+          { start: 7,  end: 16,   es: '…el Sol también se mueve. Vuela por la galaxia a casi 800.000 km/h (medio millón de millas) y arrastra a cada planeta consigo. Así que cada vuelta…', en: "sun is moving, too. It's flying around the galaxy at about half a million miles an hour and dragging every planet with it. So, each lap" },
+          { start: 16, end: 23,   es: '…termina a más de 6.400 millones de km (4.000 millones de millas) de donde empezó. El camino real de la Tierra es una espiral, pero no la que has visto…', en: "ends more than 4 billion miles from where it began. Earth's real path is a spiral, but not the one you've seen" },
+          { start: 23, end: 31,   es: '…por internet. Los planetas no van detrás del Sol. El sistema solar está inclinado unos 60°. Así que la mitad de cada año…', en: "online. The planets don't trail behind the sun. The solar system is tipped about 60°. So half of every year," },
+          { start: 31, end: 38,   es: '…la Tierra va por delante. Y no es un muelle apretado: en un solo año, el Sol nos lleva más lejos de lo que está Plutón…', en: "Earth is out in front. And it isn't a tight coil. In a single year, the sun carries us farther than Pluto is from" },
+          { start: 38, end: 44,   es: '…del Sol. Dibujado a escala, tu camino es una onda larga y suave: una ondulación cada año.', en: 'the sun. Drawn to scale, your path is a long, gentle wave, one ripple a year.' },
+          { start: 44, end: 52,   es: 'Una vuelta completa a la galaxia tarda unos 230 millones de años. La última vez que el Sol estuvo en este lado, aparecían los primeros dinosaurios.', en: 'One lap of the galaxy takes about 230 million years. Last time the sun was on this side, the first dinosaurs' },
+          { start: 52, end: 59,   es: 'Así que piensa dónde estabas en tu último cumpleaños: ese punto está a 6.400 millones de km detrás de ti.', en: 'were appearing. So, think of where you were on your last birthday. That spot is 4 billion miles behind you.' },
+          { start: 59, end: 63.4, es: 'Y la galaxia también se mueve. Así que nunca volverás a pasar por allí.', en: "And the galaxy is moving, too. So you'll never pass it again." }
+        ]
+      },
+      'H2dwkdJ6Cxo': {
+        title: '¿Vamos a algún sitio o solo giramos en círculos?',
+        channel: 'Cosmo in Motion',
+        duration: 22.74,
+        url: 'https://youtube.com/shorts/H2dwkdJ6Cxo',
+        segments: [
+          { start: 0,  end: 8,     es: 'Cada sistema estelar de la Vía Láctea está haciendo esto. Nuestro Sol corre por la galaxia a 724.000 km/h (450.000 millas por hora)…', en: 'Every star system in the Milky Way is doing this. Our sun races around the galaxy at 450,000 miles' },
+          { start: 8,  end: 17,    es: '…arrastrando a sus planetas en espirales gigantes. Una vuelta alrededor del centro tarda unos 230 millones de años. Entonces…', en: 'an hour, dragging its planets in giant spirals. One lap around the core takes about 230 million years. So, where' },
+          { start: 17, end: 22.74, es: '…¿dónde estaremos mañana? Dime qué piensas y sígueme para más.', en: 'will we be tomorrow? Tell me what you think and follow for more.' }
+        ]
+      }
+    };
+
+    let currentId = '6wLQRsKlALY';
+    let player = null;
+    let ytReady = false;
+    let activeIdx = -1;
+    let voiceEnabled = false;
+    let langMode = 'both'; // 'both' | 'es' | 'en'
+    let fontSize = 26;
+    let timer = null;
+
+    const params = new URLSearchParams(window.location.search);
+    const paramId = params.get('id');
+    if (paramId && VIDEOS[paramId]) currentId = paramId;
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return m + ':' + (r < 10 ? '0' : '') + r;
+    }
+
+    function renderMetaAndList() {
+      const v = VIDEOS[currentId];
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const activeTab = document.getElementById('tab-' + currentId);
+      if (activeTab) activeTab.classList.add('active');
+
+      document.getElementById('v-title').textContent = v.title;
+      document.getElementById('v-meta').textContent =
+        `Canal: ${v.channel} · Duración: ${fmtTime(v.duration)} · Traducción sincronizada segundo a segundo`;
+      document.getElementById('time-total').textContent = fmtTime(v.duration);
+      document.getElementById('yt-fallback-link').href = v.url;
+
+      const list = document.getElementById('transcript-list');
+      list.innerHTML = '';
+      v.segments.forEach((seg, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 't-item';
+        btn.id = 'seg-' + idx;
+        btn.onclick = () => jumpTo(seg.start);
+        btn.innerHTML = `
+          <div class="t-time">${fmtTime(seg.start)}</div>
+          <div>
+            ${langMode !== 'en' ? `<div class="t-es">${seg.es}</div>` : ''}
+            ${langMode !== 'es' ? `<div class="t-en">${seg.en}</div>` : ''}
+          </div>
+        `;
+        list.appendChild(btn);
+      });
+
+      document.getElementById('live-es').style.display = (langMode === 'en') ? 'none' : 'block';
+      document.getElementById('live-en').style.display = (langMode === 'es') ? 'none' : 'block';
+      if (activeIdx >= 0 && v.segments[activeIdx]) {
+        updateLiveText(activeIdx, false);
+      } else {
+        document.getElementById('live-label').textContent = '🎙️ Locución en directo (pulsa Reproducir)';
+        document.getElementById('live-es').textContent = 'Pulsa «Reproducir» para seguir la locución en español al ritmo exacto del vídeo.';
+        document.getElementById('live-en').textContent = 'Press Play to follow the narration dynamically.';
+      }
+    }
+
+    function selectVideo(id) {
+      if (!VIDEOS[id]) return;
+      stopSpeech();
+      currentId = id;
+      activeIdx = -1;
+      document.getElementById('progress-fill').style.width = '0%';
+      document.getElementById('time-now').textContent = '0:00';
+      renderMetaAndList();
+      if (ytReady && player && player.loadVideoById) {
+        player.loadVideoById(id);
+        if (voiceEnabled && player.mute) player.mute();
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('id', id);
+      window.history.replaceState({}, '', url);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function speakSpanish(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      stopSpeech();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES';
+      u.rate = 1.02;
+      window.speechSynthesis.speak(u);
+    }
+
+    function updateLiveText(idx, shouldSpeak) {
+      const v = VIDEOS[currentId];
+      const seg = v.segments[idx];
+      if (!seg) return;
+      document.getElementById('live-label').textContent =
+        `🎙️ Ahora (${fmtTime(seg.start)} – ${fmtTime(seg.end)})`;
+      document.getElementById('live-es').textContent = seg.es;
+      document.getElementById('live-en').textContent = seg.en;
+
+      document.querySelectorAll('.t-item').forEach(el => el.classList.remove('active'));
+      const item = document.getElementById('seg-' + idx);
+      if (item) {
+        item.classList.add('active');
+        item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      if (shouldSpeak) speakSpanish(seg.es);
+    }
+
+    function syncLoop() {
+      if (!ytReady || !player || typeof player.getCurrentTime !== 'function') return;
+      const v = VIDEOS[currentId];
+      const t = player.getCurrentTime() || 0;
+      const dur = player.getDuration() || v.duration;
+      document.getElementById('time-now').textContent = fmtTime(t);
+      document.getElementById('time-total').textContent = fmtTime(dur);
+      const pct = Math.min(100, Math.max(0, (t / dur) * 100));
+      document.getElementById('progress-fill').style.width = pct.toFixed(1) + '%';
+
+      const idx = v.segments.findIndex(s => t >= s.start && t < s.end);
+      const finalIdx = (idx === -1 && t >= v.duration - 0.5) ? v.segments.length - 1 : idx;
+      if (finalIdx !== -1 && finalIdx !== activeIdx) {
+        activeIdx = finalIdx;
+        const playing = player.getPlayerState && player.getPlayerState() === 1;
+        updateLiveText(activeIdx, playing);
+      }
+    }
+
+    function togglePlay() {
+      if (!ytReady || !player) return;
+      const st = player.getPlayerState();
+      if (st === 1) {
+        player.pauseVideo();
+        stopSpeech();
+      } else {
+        if (voiceEnabled && player.mute) player.mute();
+        player.playVideo();
+      }
+    }
+
+    function restartVideo() {
+      stopSpeech();
+      activeIdx = -1;
+      if (ytReady && player) {
+        player.seekTo(0, true);
+        if (voiceEnabled && player.mute) player.mute();
+        player.playVideo();
+      }
+    }
+
+    function jumpTo(sec) {
+      stopSpeech();
+      activeIdx = -1;
+      if (ytReady && player) {
+        player.seekTo(sec, true);
+        if (voiceEnabled && player.mute) player.mute();
+        player.playVideo();
+      }
+    }
+
+    function seekBar(e) {
+      if (!ytReady || !player) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      const dur = player.getDuration() || VIDEOS[currentId].duration;
+      jumpTo(ratio * dur);
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('btn-voice');
+      if (voiceEnabled) {
+        btn.textContent = '🔊 Voz en español: SÍ';
+        btn.classList.add('voice-on');
+        if (ytReady && player && player.mute) player.mute();
+        if (activeIdx >= 0 && ytReady && player && player.getPlayerState() === 1) {
+          speakSpanish(VIDEOS[currentId].segments[activeIdx].es);
+        }
+      } else {
+        btn.textContent = '🔇 Voz en español: NO';
+        btn.classList.remove('voice-on');
+        stopSpeech();
+        if (ytReady && player && player.unMute) player.unMute();
+      }
+    }
+
+    function changeFont(delta) {
+      fontSize = Math.min(44, Math.max(18, fontSize + delta));
+      document.documentElement.style.setProperty('--caption-size', fontSize + 'px');
+    }
+
+    function cycleLang() {
+      const btn = document.getElementById('btn-lang');
+      if (langMode === 'both') { langMode = 'es'; btn.textContent = 'Ver: Solo ES'; }
+      else if (langMode === 'es') { langMode = 'en'; btn.textContent = 'Ver: Solo EN'; }
+      else { langMode = 'both'; btn.textContent = 'Ver: ES + EN'; }
+      renderMetaAndList();
+    }
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('yt-player', {
+        videoId: currentId,
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            if (voiceEnabled && player.mute) player.mute();
+            if (timer) clearInterval(timer);
+            timer = setInterval(syncLoop, 180);
+          },
+          onStateChange: (ev) => {
+            const btn = document.getElementById('btn-play');
+            if (ev.data === 1) {
+              btn.textContent = '⏸ Pausar';
+            } else {
+              btn.textContent = '▶ Reproducir';
+              if (ev.data === 2 || ev.data === 0) stopSpeech();
+            }
+          }
+        }
+      });
+    }
+
+    renderMetaAndList();
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+  </script>
+</body>
+</html>
