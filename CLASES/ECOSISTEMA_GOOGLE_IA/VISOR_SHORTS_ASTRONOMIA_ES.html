@@ -151,13 +151,43 @@
       font-size: 0.82rem; color: #94a3b8; background: rgba(255,255,255,0.04);
       border-radius: 10px; padding: 10px 12px;
     }
+
+    /* MODAL: HAZ EL TUYO (PROMPT + PASOS) */
+    .btn-diy {
+      background: linear-gradient(135deg, #d97706, #b45309); border: 1px solid #fbbf24;
+      color: #fff; font-weight: 800; font-size: 0.86rem; padding: 8px 14px;
+      border-radius: 999px; cursor: pointer;
+    }
+    .btn-diy:hover { filter: brightness(1.12); }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+      z-index: 999; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #1e293b; border: 2px solid #38bdf8; border-radius: 18px;
+      max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto;
+      padding: 22px; color: #f8fafc; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-box h2 { font-size: 1.28rem; color: #fff; }
+    .modal-steps { padding-left: 20px; font-size: 0.94rem; color: #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
+    .prompt-pre {
+      background: #0b1220; border: 1px solid rgba(56,189,248,0.45); border-radius: 12px;
+      padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem; line-height: 1.48; color: #e0f2fe; white-space: pre-wrap;
+    }
+    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
-      <a class="back" href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261224">← Volver a 2. Talleres y Proyectos</a>
-      <span class="badge">TALLER #8 · LOCUCIÓN SINCRONIZADA EN ESPAÑOL</span>
+      <a class="back" href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261224d">← Volver a 2. Talleres y Proyectos</a>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn-diy" onclick="abrirPromptModal()">🧩 Haz el tuyo (Prompt + Pasos)</button>
+        <span class="badge">TALLER #8 · LOCUCIÓN SINCRONIZADA EN ESPAÑOL</span>
+      </div>
     </div>
 
     <div class="tabs">
@@ -225,6 +255,37 @@
         <div class="hint">
           <strong>Consejo:</strong> Si activas <strong>«🔊 Voz en español: SÍ»</strong>, el visor silencia el audio inglés de YouTube y te lee en voz alta cada frase traducida mientras ves la animación.
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTRUCCIONES Y PROMPT PARA REPRODUCIRLO -->
+  <div id="prompt-modal" class="modal-backdrop" onclick="if(event.target===this) cerrarPromptModal()">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">🧩 Haz tu propio Visor Dinámico en Español (3 pasos)</h2>
+      <p style="font-size:0.9rem; color:#cbd5e1;">
+        No es solo para mirar: puedes repetir exactamente este visor con <strong>cualquier vídeo corto o documental de YouTube en inglés</strong> (o en otro idioma).
+      </p>
+      <ol class="modal-steps">
+        <li><strong>Copia la transcripción con tiempos en YouTube:</strong> abre el vídeo en PC → debajo del título pulsa <em>«…más»</em> → <em>«Mostrar transcripción»</em> y copia el texto con los minutos.</li>
+        <li><strong>Abre Gemini (en modo Canvas / vista previa) o Antigravity</strong> y pega el prompt de abajo sustituyendo los dos huecos entre corchetes.</li>
+        <li><strong>Pruébalo:</strong> activa <em>«Voz en español»</em> y pulsa <em>«Reproducir»</em>. Si tu ordenador habla demasiado rápido o despacio, usa el botón <em>«Vel: 0.8× / 0.9× / 1.0×»</em>.</li>
+      </ol>
+      <pre id="student-prompt" class="prompt-pre">Crea una página web en un único archivo HTML autónomo (muéstramela directamente en vista previa / Canvas, sin obligarme a revisar el código fuente) que sea un Visor Dinámico en Español para este vídeo de YouTube:
+
+1. Enlace del vídeo: [PEGA AQUÍ LA URL DEL VÍDEO DE YOUTUBE]
+2. Transcripción con tiempos: [PEGA AQUÍ LA TRANSCRIPCIÓN CON SEGUNDOS]
+
+Requisitos obligatorios para que sea cómodo en clase (+65):
+- Reproductor oficial de YouTube (usando YouTube IFrame Player API) a la izquierda.
+- A la derecha, una caja grande con la frase traducida al español sincronizada al segundo exacto en que habla el vídeo (se actualiza cada 0,2 s), sin parones ni saltos.
+- Botón grande «Voz en español: SÍ / NO» que silencia el inglés y lee cada frase en español (es-ES) desde el segundo 0:00 usando la voz del navegador.
+- Escribe las frases cortas para que quepan en su duración y NO se corten, y escribe las unidades completas («kilómetros», «kilómetros por hora», «grados») en lugar de «km» o «°».
+- Añade un selector de velocidad de voz (0.8× / 0.9× / 1.0×), botones A− / A+, selector ES + EN / Solo ES / Solo EN, barra de progreso y lista clicable debajo para saltar a cualquier segundo.
+- Añade un botón «Abrir vídeo original en YouTube» como respaldo.</pre>
+      <div class="modal-actions">
+        <button type="button" class="ctrl-btn primary" id="btn-copy-prompt" onclick="copiarPrompt()">📋 Copiar Prompt</button>
+        <button type="button" class="ctrl-btn" onclick="cerrarPromptModal()">Cerrar</button>
       </div>
     </div>
   </div>
@@ -583,6 +644,23 @@
           }
         }
       });
+    }
+
+    function abrirPromptModal() {
+      document.getElementById('prompt-modal').classList.add('open');
+    }
+    function cerrarPromptModal() {
+      document.getElementById('prompt-modal').classList.remove('open');
+    }
+    function copiarPrompt() {
+      const txt = document.getElementById('student-prompt').textContent;
+      const btn = document.getElementById('btn-copy-prompt');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          btn.textContent = '✅ ¡Copiado!';
+          setTimeout(() => { btn.textContent = '📋 Copiar Prompt'; }, 2200);
+        });
+      }
     }
 
     renderMetaAndList();
