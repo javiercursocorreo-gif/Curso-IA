@@ -193,6 +193,7 @@
           <button type="button" class="ctrl-btn primary" id="btn-play" onclick="togglePlay()">▶ Reproducir</button>
           <button type="button" class="ctrl-btn" onclick="restartVideo()">↺ Reiniciar</button>
           <button type="button" class="ctrl-btn" id="btn-voice" onclick="toggleVoice()">🔇 Voz en español: NO</button>
+          <button type="button" class="ctrl-btn" id="btn-rate" onclick="cycleRate()" title="Ajustar velocidad de la voz">🐢 Vel: 0.9×</button>
           <button type="button" class="ctrl-btn" onclick="changeFont(-3)" aria-label="Reducir letra">A−</button>
           <button type="button" class="ctrl-btn" onclick="changeFont(3)" aria-label="Aumentar letra">A+</button>
           <button type="button" class="ctrl-btn active-lang" id="btn-lang" onclick="cycleLang()">Ver: ES + EN</button>
@@ -326,6 +327,13 @@
     let activeIdx = -1;
     let lastSpokenIdx = -1;
     let voiceEnabled = false;
+    let speechRate = 0.90;
+    const RATES = [
+      { v: 0.78, label: '🐢 Vel: 0.8×' },
+      { v: 0.90, label: '🐢 Vel: 0.9×' },
+      { v: 1.00, label: '🙂 Vel: 1.0×' }
+    ];
+    let rateIdx = 1;
     let langMode = 'both'; // 'both' | 'es' | 'en'
     let fontSize = 26;
     let timer = null;
@@ -417,8 +425,24 @@
       stopSpeech();
       const u = new SpeechSynthesisUtterance(normalizeForSpeech(text));
       u.lang = 'es-ES';
-      u.rate = 1.12;
+      u.rate = speechRate;
+      u.pitch = 1.0;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const esVoice = voices.find(v => v.lang === 'es-ES' && /mónica|monica|jorge|google español/i.test(v.name))
+                   || voices.find(v => v.lang === 'es-ES')
+                   || voices.find(v => v.lang && v.lang.startsWith('es'));
+      if (esVoice) u.voice = esVoice;
       window.speechSynthesis.speak(u);
+    }
+
+    function cycleRate() {
+      rateIdx = (rateIdx + 1) % RATES.length;
+      speechRate = RATES[rateIdx].v;
+      document.getElementById('btn-rate').textContent = RATES[rateIdx].label;
+      if (voiceEnabled && activeIdx >= 0 && ytReady && player && player.getPlayerState() === 1) {
+        const seg = VIDEOS[currentId].segments[activeIdx];
+        speakSpanish(seg.tts || seg.es);
+      }
     }
 
     function updateLiveText(idx, shouldSpeak) {
