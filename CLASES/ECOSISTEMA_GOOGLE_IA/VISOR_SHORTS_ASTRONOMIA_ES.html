@@ -262,27 +262,14 @@
   <!-- MODAL: INSTRUCCIONES Y PROMPT PARA REPRODUCIRLO -->
   <div id="prompt-modal" class="modal-backdrop" onclick="if(event.target===this) cerrarPromptModal()">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <h2 id="modal-title">🧩 Haz tu propio Visor Dinámico en Español (3 pasos)</h2>
-      <p style="font-size:0.9rem; color:#cbd5e1;">
-        No es solo para mirar: puedes repetir exactamente este visor con <strong>cualquier vídeo corto o documental de YouTube en inglés</strong> (o en otro idioma).
-      </p>
-      <ol class="modal-steps">
-        <li><strong>Copia la transcripción con tiempos en YouTube:</strong> abre el vídeo en PC → debajo del título pulsa <em>«…más»</em> → <em>«Mostrar transcripción»</em> y copia el texto con los minutos.</li>
-        <li><strong>Abre Gemini (en modo Canvas / vista previa) o Antigravity</strong> y pega el prompt de abajo sustituyendo los dos huecos entre corchetes.</li>
-        <li><strong>Pruébalo:</strong> activa <em>«Voz en español»</em> y pulsa <em>«Reproducir»</em>. Si tu ordenador habla demasiado rápido o despacio, usa el botón <em>«Vel: 0.8× / 0.9× / 1.0×»</em>.</li>
-      </ol>
-      <pre id="student-prompt" class="prompt-pre">Crea una página web en un único archivo HTML autónomo (muéstramela directamente en vista previa / Canvas, sin obligarme a revisar el código fuente) que sea un Visor Dinámico en Español para este vídeo de YouTube:
-
-1. Enlace del vídeo: [PEGA AQUÍ LA URL DEL VÍDEO DE YOUTUBE]
-2. Transcripción con tiempos: [PEGA AQUÍ LA TRANSCRIPCIÓN CON SEGUNDOS]
-
-Requisitos obligatorios para que sea cómodo en clase (+65):
-- Reproductor oficial de YouTube (usando YouTube IFrame Player API) a la izquierda.
-- A la derecha, una caja grande con la frase traducida al español sincronizada al segundo exacto en que habla el vídeo (se actualiza cada 0,2 s), sin parones ni saltos.
-- Botón grande «Voz en español: SÍ / NO» que silencia el inglés y lee cada frase en español (es-ES) desde el segundo 0:00 usando la voz del navegador.
-- Escribe las frases cortas para que quepan en su duración y NO se corten, y escribe las unidades completas («kilómetros», «kilómetros por hora», «grados») en lugar de «km» o «°».
-- Añade un selector de velocidad de voz (0.8× / 0.9× / 1.0×), botones A− / A+, selector ES + EN / Solo ES / Solo EN, barra de progreso y lista clicable debajo para saltar a cualquier segundo.
-- Añade un botón «Abrir vídeo original en YouTube» como respaldo.</pre>
+      <h2 id="modal-title">🧩 Haz tu propio Visor Dinámico en Español</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="ctrl-btn primary" id="ptab-this" onclick="setPromptTab('this')">1. Repetir ESTE vídeo (ya listo)</button>
+        <button type="button" class="ctrl-btn" id="ptab-any" onclick="setPromptTab('any')">2. Usar CUALQUIER otro vídeo de YouTube</button>
+      </div>
+      <p id="modal-desc" style="font-size:0.9rem; color:#cbd5e1;"></p>
+      <ol id="modal-steps" class="modal-steps"></ol>
+      <pre id="student-prompt" class="prompt-pre"></pre>
       <div class="modal-actions">
         <button type="button" class="ctrl-btn primary" id="btn-copy-prompt" onclick="copiarPrompt()">📋 Copiar Prompt</button>
         <button type="button" class="ctrl-btn" onclick="cerrarPromptModal()">Cerrar</button>
@@ -646,7 +633,64 @@ Requisitos obligatorios para que sea cómodo en clase (+65):
       });
     }
 
+    let promptTab = 'this';
+
+    function setPromptTab(tab) {
+      promptTab = tab;
+      document.getElementById('ptab-this').classList.toggle('primary', tab === 'this');
+      document.getElementById('ptab-any').classList.toggle('primary', tab === 'any');
+      buildStudentPrompt();
+    }
+
+    function buildStudentPrompt() {
+      const v = VIDEOS[currentId];
+      const desc = document.getElementById('modal-desc');
+      const steps = document.getElementById('modal-steps');
+      const pre = document.getElementById('student-prompt');
+
+      if (tabIsThis()) {
+        const lines = v.segments.map(s => `[${fmtTime(s.start)} – ${fmtTime(s.end)}] ${s.en}`).join('\n');
+        desc.innerHTML = 'Ideal para practicar hoy en clase: lleva ya <strong>lista la dirección y la transcripción con tiempos</strong> de este vídeo.';
+        steps.innerHTML =
+          `<li><strong>Pulsa «📋 Copiar Prompt»</strong> (ya lleva puesto <strong>${v.url}</strong>).</li>` +
+          `<li><strong>Pégalo en Gemini (modo Canvas / vista previa) o en Antigravity</strong> y pulsa Enviar.</li>`;
+        pre.textContent =
+`Crea una página web en un único archivo HTML autónomo (muéstramela directamente en vista previa / Canvas, sin obligarme a revisar el código fuente) que sea un Visor Dinámico en Español para este vídeo de YouTube:
+
+1. Enlace del vídeo: ${v.url}
+2. Título: ${v.title}
+3. Transcripción original con tiempos:
+${lines}
+
+Requisitos obligatorios (+65):
+- Reproductor oficial de YouTube (YouTube IFrame Player API) a la izquierda.
+- A la derecha, caja grande con la frase traducida al español sincronizada al segundo exacto (actualiza cada 0,2 s), sin parones ni saltos.
+- Botón grande «Voz en español: SÍ / NO» que silencia el inglés y lee cada frase en español (es-ES) desde el segundo 0:00.
+- Frases cortas para que NO se corten y unidades completas («kilómetros», «kilómetros por hora», «grados») en lugar de «km» o «°».
+- Selector de velocidad de voz (0.8× / 0.9× / 1.0×), botones A− / A+, selector ES + EN / Solo ES / Solo EN, barra de progreso, lista clicable y botón de respaldo a YouTube.`;
+      } else {
+        desc.innerHTML = 'Plantilla universal para <strong>cualquier vídeo de YouTube en inglés u otro idioma</strong>: solo cambias el enlace (sin buscar transcripciones a mano).';
+        steps.innerHTML =
+          `<li><strong>Pulsa «📋 Copiar Prompt»</strong> y pégalo en <strong>Antigravity</strong> (recomendado: saca los tiempos solo) o en <strong>Gemini Canvas</strong>.</li>` +
+          `<li><strong>Sustituye solo el enlace</strong> entre corchetes por la dirección de tu vídeo de YouTube y pulsa Enviar.</li>`;
+        pre.textContent =
+`Quiero crear un Visor Dinámico en Español para este vídeo de YouTube:
+[PEGA AQUÍ LA DIRECCIÓN URL DE TU VÍDEO DE YOUTUBE]
+
+1. Primero obtén tú automáticamente la transcripción con sus marcas de tiempo exactas (no me pidas que la busque ni la copie yo en YouTube).
+2. Con ella, crea una página web en un único archivo HTML autónomo (muéstramela directamente en vista previa / Canvas, sin obligarme a revisar el código fuente) con estos requisitos (+65):
+- Reproductor oficial de YouTube (YouTube IFrame Player API) a la izquierda.
+- A la derecha, caja grande con la frase traducida al español sincronizada al segundo exacto (actualiza cada 0,2 s), sin parones ni saltos.
+- Botón grande «Voz en español: SÍ / NO» que silencia el inglés y lee cada frase en español (es-ES) desde el segundo 0:00.
+- Frases cortas para que NO se corten y unidades completas («kilómetros», «kilómetros por hora», «grados») en lugar de «km» o «°».
+- Selector de velocidad de voz (0.8× / 0.9× / 1.0×), botones A− / A+, selector ES + EN / Solo ES / Solo EN, barra de progreso, lista clicable y botón de respaldo a YouTube.`;
+      }
+    }
+
+    function tabIsThis() { return promptTab === 'this'; }
+
     function abrirPromptModal() {
+      buildStudentPrompt();
       document.getElementById('prompt-modal').classList.add('open');
     }
     function cerrarPromptModal() {
