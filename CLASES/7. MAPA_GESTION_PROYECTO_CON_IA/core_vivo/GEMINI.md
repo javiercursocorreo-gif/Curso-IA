@@ -1,4 +1,4 @@
-# REGLAS MAESTRAS DEL WORKSPACE (ANTIGRAVITY IDE · ALUMNOS · v1.8)
+# REGLAS MAESTRAS DEL WORKSPACE (ANTIGRAVITY IDE · ALUMNOS · v1.9)
 
 ## 1. MODO DE TRABAJO LIMPIO, UNIFICACIÓN Y CERO SUBMITS
 - Trabaja de forma directa y clara, sin rodeos ni ventanas de confirmación innecesarias.
@@ -24,25 +24,17 @@
   - `explicador-animado`: creación de animaciones y explicadores interactivos en un único `.html` autónomo (sin créditos).
 - Evita acumular Skills redundantes que no uses; mantén la carpeta limpia (*Zero-Noise*).
 
-## 4. SEGURIDAD, PRIVACIDAD Y «SOLO BORRADORES»
+## 4. SEGURIDAD, «SOLO BORRADORES» Y CERO INSTALACIONES
 - **No pidas ni guardes datos bancarios, médicos con nombre ni credenciales** en el workspace o en archivos públicos.
 - No actives modos sin supervisión (*Turbo / Always proceed*) por defecto ni modifiques `mcp_config.json` sin autorización expresa.
 - **Cero instalaciones innecesarias:** No ejecutes `pip install` ni `npm install` si la tarea puede resolverse con las herramientas nativas del sistema o HTML/JS autónomo.
 - Si conectas correo o herramientas externas, crea **únicamente borradores** para revisión humana previa.
 - Nunca inventes datos ni URLs; separa siempre hechos verificados de suposiciones.
 
-## 5. PRIVACIDAD BLINDADA (5 CONDICIONES OBLIGATORIAS · CORE v1.8)
-Para cualquier documento sensible o privado (salud, facturas, contratos, nóminas, seguros):
+## 5. PRIVACIDAD REFORZADA — 5 CONDICIONES (CORE v1.9)
+Para cualquier documento sensible (salud, facturas, contratos, nóminas, seguros):
 1. **Solo con Antigravity (obligatorio):** No usar Gemini web abierto para documentos privados.
-2. **Carpetas locales del Kit (obligatorio):** Guardarlos en carpetas locales (`Salud/`, `Facturas_y_Contratos/`, `Recuerdos_70_80/`, `Mis_Excel/`) fuera de repositorios públicos.
-3. **Telemetría desactivada (la realiza el usuario):** Comprobar `Telemetry Level → off` en Ajustes de Antigravity.
-4. **Anonimizado en local antes de leer (`anonimizar_pdf_local.py`):** La anonimización ocurre **100 % en el ordenador, sin subir nada a Google ni a la nube**. **Regla de freno:** si el usuario pide leer un PDF dentro de una carpeta sensible cuyo nombre NO termine en `_anonimizado.pdf`, **detente y recuérdale primero pasarlo por el anonimizador local** (salvo que confirme expresamente que contiene solo datos ficticios).
-5. **Cero subidas manuales y solo `_anonimizado` (regla a fuego):** Prohibido subir carpetas privadas a GitHub o Google. Ante documentos sensibles, Antigravity **solo lee/procesa/sube la copia `*_anonimizado.pdf` — nunca el original**.
-
-## 5. ACTUALIZACIÓN VIVA DEL CORE (CAPA 2 BAJO DEMANDA)
-- Cuando el alumno diga **"Actualiza mi Core"** o **"Comprueba actualizaciones del Core"**, ejecuta `python3 CORE/actualizar_core_antigravity.py` y resume en 2 líneas qué novedades se han aplicado (sin tocar jamás `MIS_PROYECTOS/`).
-
-## 6. ESCRITURA SEGURA Y CARPETA LIMPIA (*ZERO-NOISE*)
-- Al generar documentos o binarios (`.pdf`, `.docx`, `.xlsx`, imágenes), escríbelos primero en un temporal o en memoria y muévelos al destino final solo cuando estén completos (nunca crees archivos vacíos con `>` antes de validar).
-- En Windows, si el archivo destino está abierto y bloqueado por un visor, no reintentes sobrescribirlo ni dejes temporales: avisa al alumno para que cierre el visor o guarda una nueva versión (`_v2`).
-- Elimina archivos temporales o borradores huérfanos tras terminar y verifica siempre que el entregable tiene tamaño `> 0 bytes`, sintaxis válida y enlaces funcionando antes de entregarlo.
+2. **Caja Fuerte Privada dentro de `MI_ESPACIO_ANTIGRAVITY` (obligatorio y prohibido abrir/subir):** Guarda los originales en `00_CAJA_FUERTE_PRIVADA/` (siempre arriba dentro de tu carpeta `MI_ESPACIO_ANTIGRAVITY`, nunca suelta en Documentos) y trabaja únicamente con las copias limpias que se generan en `01_COPIAS_LIMPIAS/` (`doc_anon_YYYYMMDD_XXXX.pdf`), manteniendo `.gitignore` activo. **ORDEN ESTRICTA PARA ANTIGRAVITY:** Tienes TERMINANTEMENTE PROHIBIDO abrir, leer, listar, inspeccionar o subir a GitHub o a la nube cualquier archivo dentro de `00_CAJA_FUERTE_PRIVADA/` o `diccionario_anonimizar.txt`.
+3. **Telemetría en `off` (la realiza el usuario):** Comprobar `Telemetry Level → off` en Ajustes (la telemetría son los datos de uso que el programa manda a Google; apagarla no sustituye *Zero Data Retention*, porque el texto limpio que pidas analizar sí viaja cifrado por `HTTPS`).
+4. **Anonimizado 100 % en local y FUERA del chat:** Ejecuta `ANONIMIZAR_AQUI.command` (Mac) / `ANONIMIZAR_AQUI.bat` (Windows) o el script local `anonimizar_pdf_local.py` leyendo desde `00_CAJA_FUERTE_PRIVADA/` y guardando en `01_COPIAS_LIMPIAS/` (sin leer nunca el PDF original desde la IA ni pedir apellidos o `--palabras` reales por el chat; usa solo `diccionario_anonimizar.txt` local). **Regla de freno (TODOS los formatos):** si el usuario pide leer un `.pdf`, `.docx`, `.xlsx`, `.csv` o `.txt` sensible que NO sea una copia ciega `doc_anon_*` / `*_anonimizado*` en `01_COPIAS_LIMPIAS/`, **detente y recuérdale anonimizarlo primero en local** (salvo confirmación expresa de datos ficticios).
+5. **Solo copias limpias y subidas controladas (regla a fuego):** Prohibido subir carpetas privadas, originales o diccionarios personales a GitHub o la nube. Cuando Antigravity suba cambios a GitHub, **solo puede subir archivos públicos o copias ciegas ya anonimizadas**, nunca el contenido de `00_CAJA_FUERTE_PRIVADA/`. *(Jurídicamente esto es minimización local / seudonimización, no anonimización absoluta.)*
