@@ -74,7 +74,7 @@
       <h1>🌐 Partida de Ajedrez en Remoto (Mesas del Club)</h1>
       <p>Escribe tu nombre y elige una mesa libre o únete a un compañero que esté esperando (sin códigos ni WhatsApp)</p>
     </div>
-    <a href="MAPA_PROFESOR_DE_AJEDREZ.html" class="btn" style="text-decoration:none;">← Volver al Mapa</a>
+    <a id="btn-back-map" href="MAPA_PROFESOR_DE_AJEDREZ.html?v=20261225" class="btn" style="text-decoration:none;">← Volver al Mapa</a>
   </header>
 
   <div class="main-grid">
@@ -96,6 +96,7 @@
           <button class="btn" style="padding:6px 10px; font-size:0.84rem;" onclick="scanTables()">🔄 Actualizar Mesas</button>
         </div>
         <input type="text" id="player-name" placeholder="Escribe tu nombre (ej: Pepe)" value="">
+        <div id="mqtt-status" style="margin:6px 0 8px; padding:6px 10px; border-radius:8px; font-size:0.86rem; font-weight:700; background:#78350f; color:#fef3c7;">🟡 Conectando con las mesas del club...</div>
         <div id="waiting-banner" style="display:none; margin-top:8px;"></div>
         <div id="tables-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;"></div>
         <div style="margin-top:8px; font-size:0.85rem; color:#94a3b8;">
@@ -107,6 +108,7 @@
         <h3>2. Sala en Directo</h3>
         <div id="room-info"></div>
         <div id="code-display" class="code-big" style="display:none;"></div>
+        <div id="game-over-box" style="display:none; margin:10px 0; padding:12px; border-radius:10px; background:rgba(245,158,11,0.18); border:2px solid #fbbf24; text-align:center;"></div>
         <div class="btn-row" id="room-actions"></div>
       </div>
 
@@ -145,14 +147,21 @@ function speak(text) {
   u.lang = 'es-ES'; u.rate = 0.84;
   window.speechSynthesis.speak(u);
 }
-function toggleVoice() {
-  voiceEnabled = !voiceEnabled;
-  const b = document.getElementById('btn-voice');
-  b.textContent = voiceEnabled ? '🔊 Voz: ACTIVADA' : '🔇 Voz: DESACTIVADA';
-}
 function logMsg(txt) {
   const el = document.getElementById('chat-log');
   el.innerHTML = `<div>${txt}</div>` + el.innerHTML;
+}
+function setMqttStatus(kind, msg) {
+  const el = document.getElementById('mqtt-status');
+  if (!el) return;
+  const styles = {
+    ok: ['background:#064e3b; color:#d1fae5;', '🟢 '],
+    warn: ['background:#78350f; color:#fef3c7;', '🟡 '],
+    err: ['background:#7f1d1d; color:#fee2e2;', '🔴 ']
+  };
+  const [st, icon] = styles[kind] || styles.warn;
+  el.setAttribute('style', `margin:6px 0 8px; padding:6px 10px; border-radius:8px; font-size:0.86rem; font-weight:700; ${st}`);
+  el.textContent = icon + msg;
 }
 
 // ============================================================================
@@ -297,12 +306,17 @@ function applyMove(state, m) {
   if (m.from === 7 || m.to === 7) ns.castling = ns.castling.replace('k', '');
   if (m.from === 0 || m.to === 0) ns.castling = ns.castling.replace('q', '');
   ns.ep = m.epSet || null; ns.turn = (color === 'w') ? 'b' : 'w';
+  ns.moveList.push(idxToAlgebraic(m.from) + ((m.isEp || state.board[m.to]) ? 'x' : '-') + idxToAlgebraic(m.to));
   return ns;
+}
+function setPlyCount(state, ply) {
+  if (!state || typeof ply !== 'number') return;
+  while (state.moveList.length < ply) state.moveList.push('...');
 }
 function getLegalMoves(state) { return genPseudoMoves(state, state.turn).filter(m => !inCheck(applyMove(state, m), state.turn)); }
 
 // ============================================================================
-// CONEXIÓN EN DIRECTO (PEERJS WEBRTC) + PLAN B WHATSAPP
+// CONEXIÓN EN DIRECTO (MQTT WEBSOCKET · 6 MESAS DEL CLUB)
 // ============================================================================
 function getMyName() {
   return (document.getElementById('player-name').value || '').trim() || (myColor === 'w' ? 'Blancas' : 'Negras');
@@ -351,15 +365,16 @@ function publishTableState(num, stateObj) {
   } catch (e) {}
 }
 
-function sendGameData(payload) {
+function sendGameData(payload, opts) {
   if (!mqttClient || !mqttConnected || !myTableNum) return;
   payload.id = payload.id || makeMsgId();
   payload.sender = myClientId;
   payload.table = myTableNum;
   payload.room = roomCode;
   seenMsgs.add(payload.id);
+  const qos = (opts && opts.qos) || 0;
   try {
-    mqttClient.publish(`${MQTT_PREFIX}/mesa/${myTableNum}/msg`, JSON.stringify(payload), { retain: false, qos: 0 });
+    mqttClient.publish(`${MQTT_PREFIX}/mesa/${myTableNum}/msg`, JSON.stringify(payload), { retain: false, qos });
   } catch (e) {}
 }
 
@@ -368,7 +383,7 @@ function startHeartbeat() {
   lastPeerSeenTs = Date.now();
   heartbeatTimer = setInterval(() => {
     if (!isPaired) { stopHeartbeat(); return; }
-    if (Date.now() - lastPeerSeenTs > 6000) {
+    if (Date.now() - lastPeerSeenTs > 28000) {
       stopHeartbeat();
       const num = myTableNum;
       logMsg('⚠️ Tu compañero se ha desconectado (cerró la pestaña o perdió conexión). Mesa libre.');
@@ -377,8 +392,16 @@ function startHeartbeat() {
       return;
     }
     sendGameData({ type: 'ping' });
-  }, 2000);
+  }, 4000);
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && isPaired) {
+    lastPeerSeenTs = Date.now();
+    sendGameData({ type: 'ping' });
+    if (mqttConnected) sendGameData({ type: 'sync_req', ply: G.moveList.length });
+  }
+});
 
 function startHostRefresh(num) {
   stopHostRefresh();
@@ -393,13 +416,32 @@ function startHostRefresh(num) {
       guestId: isPaired ? (rivalId || '') : '',
       ts: Date.now()
     });
-  }, 20000);
+  }, 10000);
 }
 
+let mqttFallbackLoaded = false;
 function connectMqtt() {
-  if (typeof mqtt === 'undefined') return;
+  if (typeof mqtt === 'undefined') {
+    if (!mqttFallbackLoaded) {
+      mqttFallbackLoaded = true;
+      setMqttStatus('warn', 'Cargando conexión alternativa...');
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
+      s.onload = () => connectMqtt();
+      s.onerror = () => {
+        setMqttStatus('err', 'Sin conexión a internet (las mesas requieren Wi-Fi o datos)');
+        renderTablesGrid();
+      };
+      document.head.appendChild(s);
+    } else {
+      setMqttStatus('err', 'Sin conexión a internet (las mesas requieren Wi-Fi o datos)');
+      renderTablesGrid();
+    }
+    return;
+  }
   if (mqttClient) { try { mqttClient.end(true); } catch (e) {} }
   const url = MQTT_BROKERS[brokerIdx % MQTT_BROKERS.length];
+  setMqttStatus('warn', 'Conectando con las mesas del club...');
   let opened = false;
   const fallbackTimer = setTimeout(() => {
     if (!opened) {
@@ -420,13 +462,26 @@ function connectMqtt() {
     opened = true;
     clearTimeout(fallbackTimer);
     mqttConnected = true;
+    setMqttStatus('ok', 'Conectado · Elige una mesa');
     mqttClient.subscribe(`${MQTT_PREFIX}/mesa/+/state`);
     if (myTableNum) mqttClient.subscribe(`${MQTT_PREFIX}/mesa/${myTableNum}/msg`);
+    if (isPaired && myTableNum) {
+      lastPeerSeenTs = Date.now();
+      sendGameData({ type: 'sync_req', ply: G.moveList.length });
+    }
     renderTablesGrid();
   });
 
-  mqttClient.on('close', () => { mqttConnected = false; });
-  mqttClient.on('offline', () => { mqttConnected = false; });
+  mqttClient.on('close', () => {
+    mqttConnected = false;
+    setMqttStatus('warn', 'Reconectando con las mesas...');
+    renderTablesGrid();
+  });
+  mqttClient.on('offline', () => {
+    mqttConnected = false;
+    setMqttStatus('err', 'Sin conexión a internet · Reintentando...');
+    renderTablesGrid();
+  });
   mqttClient.on('error', () => {});
 
   mqttClient.on('message', (topic, buf) => {
@@ -439,8 +494,8 @@ function connectMqtt() {
       if (!m) return;
       const n = parseInt(m[1], 10);
       if (!TABLES.includes(n)) return;
-      // Ignorar estados retenidos obsoletos (> 3 min sin refresco)
-      const isStale = data.status !== 'free' && data.ts && (Date.now() - data.ts > 180000);
+      // Ignorar estados retenidos obsoletos (> 35 s sin refresco)
+      const isStale = data.status !== 'free' && data.ts && (Date.now() - data.ts > 35000);
       if (isStale) {
         tableStates[n] = { status: 'free', host: '', hostId: '', guest: '', guestId: '', ts: Date.now() };
       } else {
@@ -548,8 +603,9 @@ function renderTablesGrid() {
 
   el.innerHTML = TABLES.map(n => {
     const st = tableStates[n];
-    let bg = '#064e3b', border = '#22c55e', label = '🟢 Libre · Sentarme';
-    if (st.status === 'waiting') { bg = '#78350f'; border = '#f59e0b'; label = `🟡 Esperando: ${escapeHtml(st.host)}`; }
+    let bg = '#064e3b', border = '#22c55e', label = mqttConnected ? '🟢 Libre · Sentarme' : '⏳ Conectando...';
+    if (!mqttConnected) { bg = '#1e293b'; border = '#475569'; }
+    else if (st.status === 'waiting') { bg = '#78350f'; border = '#f59e0b'; label = `🟡 Esperando: ${escapeHtml(st.host)}`; }
     else if (st.status === 'busy') {
       bg = '#7f1d1d'; border = '#ef4444';
       const first = (roomCode === 'mesa-' + n && isPaired) ? (myColor === 'w' ? getMyName() : rivalName) : st.host;
@@ -557,7 +613,8 @@ function renderTablesGrid() {
       label = `🔴 Jugando: ${escapeHtml(first)} vs ${escapeHtml(second)}`;
     }
     const active = (roomCode === 'mesa-' + n) ? 'box-shadow:0 0 0 2px #38bdf8;' : '';
-    return `<button class="btn" style="background:${bg}; border-color:${border}; text-align:left; padding:10px; ${active}" onclick="joinTable(${n})">
+    const disAttr = mqttConnected ? '' : 'disabled style="opacity:0.65; cursor:not-allowed;"';
+    return `<button class="btn" ${mqttConnected ? `style="background:${bg}; border-color:${border}; text-align:left; padding:10px; ${active}"` : `disabled style="background:${bg}; border-color:${border}; text-align:left; padding:10px; opacity:0.6; cursor:not-allowed;"`} onclick="joinTable(${n})">
       <div style="font-weight:800; font-size:0.98rem;">Mesa ${n}</div>
       <div style="font-size:0.82rem; color:#f1f5f9; margin-top:2px;">${label}</div>
     </button>`;
@@ -632,11 +689,22 @@ function joinTable(num) {
     return;
   }
 
+  // Si pulsa una mesa libre habiendo un compañero esperando en otra, avisar para no abrir mesas separadas
+  if (tableStates[num].status === 'free') {
+    const otherWaiting = TABLES.find(n => n !== num && tableStates[n].status === 'waiting' && tableStates[n].hostId !== myClientId);
+    if (otherWaiting) {
+      const ok = confirm(`Ya hay un compañero esperando en Mesa ${otherWaiting} (${tableStates[otherWaiting].host}).\n\n¿Seguro que quieres abrir la Mesa ${num} aparte?\nPulsa Cancelar para unirte mejor a la Mesa ${otherWaiting}.`);
+      if (!ok) return;
+    }
+  }
+
   stopJoinRetry();
   stopHeartbeat();
   stopHostRefresh();
   isPaired = false;
   rivalId = null;
+  G = createInitialState();
+  lastMove = null; selectedSq = null; legalMovesForSelected = [];
   myTableNum = num;
   roomCode = 'mesa-' + num;
   mqttClient.subscribe(`${MQTT_PREFIX}/mesa/${num}/msg`);
@@ -687,6 +755,7 @@ function handleIncomingGameData(data) {
     renderTablesGrid();
     sendGameData({ type: 'hello', name: getMyName(), target: data.sender });
     if (!wasPaired) {
+      G = createInitialState(); lastMove = null; selectedSq = null; legalMovesForSelected = [];
       updateConnectedHeader();
       document.getElementById('room-actions').innerHTML = getConnectedActionsHtml();
       logMsg(`🤝 ¡${escapeHtml(rivalName)} se ha sentado contigo en Mesa ${num || ''}!`);
@@ -714,6 +783,7 @@ function handleIncomingGameData(data) {
     tableStates[num] = { status: 'busy', host: rivalName, hostId: rivalId, guest: getMyName(), guestId: myClientId, ts: Date.now() };
     renderTablesGrid();
     if (!wasPaired) {
+      G = createInitialState(); lastMove = null; selectedSq = null; legalMovesForSelected = [];
       updateConnectedHeader();
       document.getElementById('room-actions').innerHTML = getConnectedActionsHtml();
       logMsg(`👋 Conectado con <strong>${escapeHtml(rivalName)}</strong>.`);
@@ -727,12 +797,27 @@ function handleIncomingGameData(data) {
   lastPeerSeenTs = Date.now();
   if (data.type === 'ping') { sendGameData({ type: 'pong', target: data.sender }); return; }
   if (data.type === 'pong') return;
+  if (data.type === 'sync_req') {
+    sendGameData({ type: 'sync_state', fen: stateToFen(G), ply: G.moveList.length, target: data.sender }, { qos: 1 });
+    return;
+  }
+  if (data.type === 'sync_state') {
+    if (typeof data.ply === 'number' && data.ply > G.moveList.length && data.fen) {
+      G = createInitialState(data.fen);
+      setPlyCount(G, data.ply);
+      lastMove = null; selectedSq = null; legalMovesForSelected = [];
+      logMsg('🔄 Tablero sincronizado tras un microcorte.');
+      renderBoard();
+    }
+    return;
+  }
 
   if (data.id) {
     if (seenMsgs.has(data.id)) return;
     seenMsgs.add(data.id);
   }
   if (data.type === 'draw_offer') {
+    const safeName = escapeHtml(data.name || rivalName);
     const ok = confirm(`🤝 ${data.name || rivalName} propone dejar la partida en TABLAS.\n\n¿Aceptas dejarlo en empate?`);
     if (ok) {
       sendGameData({ type: 'draw_accept', name: getMyName() });
@@ -741,14 +826,14 @@ function handleIncomingGameData(data) {
       leaveTable(true);
     } else {
       sendGameData({ type: 'draw_decline', name: getMyName() });
-      logMsg('❌ Has rechazado las tablas. Sigue la partida.');
+      logMsg(`❌ Has rechazado las tablas de ${safeName}. Sigue la partida.`);
     }
   } else if (data.type === 'draw_accept') {
-    logMsg(`🤝 ¡${data.name || rivalName} aceptó las TABLAS! Empate amistoso.`);
+    logMsg(`🤝 ¡${escapeHtml(data.name || rivalName)} aceptó las TABLAS! Empate amistoso.`);
     alert(`🤝 ${data.name || rivalName} aceptó dejarlo en TABLAS.`);
     leaveTable(true);
   } else if (data.type === 'draw_decline') {
-    logMsg(`❌ ${data.name || rivalName} prefiere seguir jugando.`);
+    logMsg(`❌ ${escapeHtml(data.name || rivalName)} prefiere seguir jugando.`);
   } else if (data.type === 'leave') {
     stopHeartbeat();
     logMsg(`🚪 ${escapeHtml(data.name || rivalName)} ha salido o cerrado la pestaña. Mesa libre.`);
@@ -758,13 +843,19 @@ function handleIncomingGameData(data) {
     const m = getLegalMoves(G).find(mv => mv.from === data.from && mv.to === data.to);
     if (m) {
       G = applyMove(G, m); lastMove = m; selectedSq = null; legalMovesForSelected = [];
-      logMsg(`♟️ ${rivalName} movió ${idxToAlgebraic(m.from)} ➔ ${idxToAlgebraic(m.to)}`);
+      logMsg(`♟️ ${escapeHtml(rivalName)} movió ${idxToAlgebraic(m.from)} ➔ ${idxToAlgebraic(m.to)}`);
       speak(`${rivalName} movió a ${idxToAlgebraic(m.to)}. Tu turno.`);
+      renderBoard();
+    } else if (data.fen) {
+      G = createInitialState(data.fen);
+      if (typeof data.ply === 'number') setPlyCount(G, data.ply);
+      lastMove = null; selectedSq = null; legalMovesForSelected = [];
+      logMsg(`🔄 Jugada sincronizada con ${escapeHtml(rivalName)}.`);
       renderBoard();
     }
   } else if (data.type === 'chat') {
-    logMsg(`💬 <strong>${data.name}:</strong> ${data.text}`);
-    speak(data.text);
+    logMsg(`💬 <strong>${escapeHtml(data.name || rivalName)}:</strong> ${escapeHtml(data.text || '')}`);
+    speak(data.text || '');
   } else if (data.type === 'reset') {
     G = createInitialState(); lastMove = null; selectedSq = null; legalMovesForSelected = [];
     logMsg('🔄 Nueva partida iniciada.');
@@ -776,18 +867,12 @@ renderTablesGrid();
 connectMqtt();
 
 function updateConnectedHeader() {
-  const wName = myColor === 'w' ? getMyName() : rivalName;
-  const bName = myColor === 'b' ? getMyName() : rivalName;
+  const wName = escapeHtml(myColor === 'w' ? getMyName() : rivalName);
+  const bName = escapeHtml(myColor === 'b' ? getMyName() : rivalName);
   const flipHint = myColor === 'b'
     ? `<div style="margin-top:6px; color:#fde68a; font-size:0.88rem;">💡 Juegas con <strong>⚫ Negras</strong> (arriba). Pulsa <strong>🔄 Girar tablero</strong> para tener las negras más cerca de ti si quieres.</div>`
     : '';
   document.getElementById('room-info').innerHTML = `🟢 <strong>En directo</strong> · ⚪ <strong>${wName}</strong> vs ⚫ <strong>${bName}</strong>${flipHint}`;
-}
-
-function copyInviteLink() {
-  const url = `${location.origin}${location.pathname}?sala=${encodeURIComponent(roomCode)}`;
-  navigator.clipboard.writeText(`¡Juguemos al ajedrez! Entra aquí, pon tu nombre y pulsa Entrar (sala "${roomCode}"): ${url}`);
-  logMsg('📋 Enlace copiado al portapapeles.');
 }
 
 function escapeHtml(s) {
@@ -795,9 +880,8 @@ function escapeHtml(s) {
 }
 
 function sendChat(text) {
-  const clean = escapeHtml(text);
-  logMsg(`💬 <strong>Tú:</strong> ${clean}`);
-  sendGameData({ type: 'chat', name: getMyName(), text: clean });
+  logMsg(`💬 <strong>Tú:</strong> ${escapeHtml(text)}`);
+  sendGameData({ type: 'chat', name: getMyName(), text: String(text) });
 }
 
 function sendFreeChat() {
@@ -844,10 +928,18 @@ function renderBoard() {
   }
 
   const badge = document.getElementById('turn-badge');
+  const goBox = document.getElementById('game-over-box');
   const legal = getLegalMoves(G);
   if (!legal.length) {
-    badge.textContent = inCheck(G, G.turn) ? (G.turn === 'w' ? '🏆 ¡Jaque Mate! Ganan Negras' : '🏆 ¡Jaque Mate! Ganan Blancas') : '🤝 Tablas';
+    const endText = inCheck(G, G.turn) ? (G.turn === 'w' ? '🏆 ¡Jaque Mate! Ganan Negras' : '🏆 ¡Jaque Mate! Ganan Blancas') : '🤝 Tablas';
+    badge.textContent = endText;
+    if (goBox && isPaired) {
+      goBox.style.display = 'block';
+      goBox.innerHTML = `<div style="font-size:1.08rem; font-weight:800; color:#fde68a; margin-bottom:8px;">${endText}</div>
+        <button class="btn btn-green" onclick="resetRemoteGame()">🔄 Jugar Revancha</button>`;
+    }
   } else {
+    if (goBox) { goBox.style.display = 'none'; goBox.innerHTML = ''; }
     const turnStr = G.turn === 'w' ? 'Turno: Blancas' : 'Turno: Negras';
     const myTurnNote = myColor ? (G.turn === myColor ? ' (¡TU TURNO!)' : ' (Espera al rival)') : '';
     badge.textContent = turnStr + myTurnNote + (inCheck(G, G.turn) ? ' · ⚠️ JAQUE' : '');
@@ -855,17 +947,17 @@ function renderBoard() {
 }
 
 function onSquareClick(sq) {
-  if (myColor && G.turn !== myColor) return;
+  if (!isPaired || G.turn !== myColor) return;
   const move = legalMovesForSelected.find(m => m.to === sq);
   if (move) {
     G = applyMove(G, move); lastMove = move; selectedSq = null; legalMovesForSelected = [];
     logMsg(`♟️ Moviste ${idxToAlgebraic(move.from)} ➔ ${idxToAlgebraic(move.to)}`);
-    sendGameData({ type: 'move', from: move.from, to: move.to });
+    sendGameData({ type: 'move', from: move.from, to: move.to, fen: stateToFen(G), ply: G.moveList.length }, { qos: 1 });
     renderBoard();
     return;
   }
   const p = G.board[sq];
-  if (p && p[0] === G.turn && (!myColor || p[0] === myColor)) {
+  if (p && p[0] === G.turn && p[0] === myColor) {
     selectedSq = sq;
     legalMovesForSelected = getLegalMoves(G).filter(m => m.from === sq);
     renderBoard();
@@ -874,6 +966,10 @@ function onSquareClick(sq) {
   }
 }
 
+if (location.protocol === 'file:') {
+  const bm = document.getElementById('btn-back-map');
+  if (bm) bm.style.display = 'none';
+}
 // Inicialización desde URL (?fen=...)
 const params = new URLSearchParams(location.search);
 G = createInitialState(params.get('fen') || undefined);
