@@ -38,3 +38,5 @@
 3. Actualizar la fecha del botón de descarga en `MAPA_ECOSISTEMA_ANTIGRAVITY.html` y `MAPA_LO_BASICO.html` (`?v=YYYYMMDD`).
 4. Vaciar/archivar los puntos aplicados en este archivo y anotar la nueva fecha de release arriba.
 5. Hacer `git add`, `git commit` y `git push origin main` en `CURSO-IA`.
+
+- **[25/12/2026 · Para Core v1.8 — Alumnos y Empresa]** Incorporar **`anonimizar_pdf_local.py`** dentro de `core_vivo/` (extracción nativa `PDFKit` en macOS + `pdftotext` + fallback `zlib`, normalización NFC, etiquetas médicas/fiscales españolas, segunda pasada automática para cabeceras/pies y fechas `DD/Mes/AAAA` < 2010), sustituyendo la limitación actual de `anonimizar_documentos.py` (que solo cubre `.docx/.txt/.md/.csv`). Recopilar **únicamente nombres de etiquetas faltantes** reportadas por los alumnos (nunca sus PDFs).
