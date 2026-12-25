@@ -1,5 +1,5 @@
 # 🏗️ ARQUITECTURA ESTÁNDAR DE JUEGOS INTERACTIVOS Y REMOTOS (`CURSO-IA/CLASES/JUEGOS/`)
-*Versión: 1.1 | Actualizada: 13/12/2026 | Referencia probada: `1. AJEDREZ` y `2. DAMAS`*
+*Versión: 2.0 | Actualizada: 25/12/2026 | Referencia probada: `1. AJEDREZ` y `2. DAMAS` (MQTT v5.10.1)*
 
 > **Propósito:** Todo juego nuevo añadido a `CURSO-IA/CLASES/JUEGOS/` (del Juego 3 en adelante: Cuatro en Raya, Palabras Encadenadas, Veo Veo, Dominó, etc.) debe reutilizar **exactamente esta arquitectura probada**, evitando repetir errores de conexión, caché o usabilidad sénior.
 
@@ -22,32 +22,26 @@ Cada carpeta `CURSO-IA/CLASES/JUEGOS/X. NOMBRE_JUEGO/` contiene:
 
 ---
 
-## 2. Arquitectura Técnica Probada para Modo Remoto (6 Mesas del Club)
-Probada en Safari/Mac y Chrome/Windows sin servidor propio ni registro:
+## 2. Arquitectura Técnica Probada para Modo Remoto (6 Mesas del Club · MQTT v5.10.1)
+Probada en Safari/Mac, Chrome/Windows, iPad y Android sin servidor propio ni registro (sustituye a la antigua PeerJS WebRTC que se bloqueaba en redes domésticas y móviles):
 
-1. **Librería y Red P2P (`PeerJS 1.5.4`):**
-   - `<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>`
-   - **STUN obligatorio de Google:**
-     ```js
-     const PEER_OPTS = {
-       config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
-     };
-     ```
-   - **Prohibido** usar `{ reliable: true }` en `peer.connect(...)` (flag obsoleto que bloquea WebRTC).
-2. **6 Mesas Fijas por Juego (`cursoia-<slug-juego>-mesa-1` a `mesa-6`):**
-   - Cada juego usa su propio prefijo único (`cursoia-ajedrez-mesa-`, `cursoia-damas-mesa-`, `cursoia-4enraya-mesa-`, etc.) para no colisionar jamás entre juegos.
-   - **Escáner persistente (`ensureScannerPeer`)** con `scannerPeer.on('error', () => {})` para silenciar `peer-unavailable` en mesas vacías.
-   - **Envío inmediato de estado en `c.on('open')`:** El anfitrión envía `{ type: 'status', host, guest, busy: isPaired }` nada más abrirse la conexión de sondeo.
-   - **Protección con timestamp (`ts: Date.now()`):** El escáner nunca pisa con `free` una mesa activa detectada en los últimos 15 segundos.
-   - **Canal dual con deduplicación (`seenMsgs`):** Además de PeerJS (Internet entre casas), usar `BroadcastChannel('cursoia-<slug>-mesas')` para pruebas instantáneas en dos pestañas del mismo navegador.
-   - **Entrada directa como 2.º jugador:** Si `tableStates[num].status === 'waiting'`, conectar directo como jugador 2 sin intentar registrar el mismo ID de anfitrión.
+1. **Librería y Brokers WebSocket (`MQTT v5.10.1`):**
+   - `<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>` con respaldo dinámico `https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js`.
+   - Broker principal: `wss://broker.emqx.io:8084/mqtt` + respaldo automático `wss://broker.hivemq.com:8884/mqtt`.
+   - Indicador visual obligatorio de conexión (`Conectando...` / `Conectado` / `Sin conexión`) y botones de mesa deshabilitados hasta `mqttConnected === true`.
+2. **6 Mesas Fijas por Juego (`cursoia_v2/<slug-juego>/mesa/1..6`):**
+   - Cada juego usa su propio prefijo único (`cursoia_v2/ajedrez`, `cursoia_v2/damas`, `cursoia_v2/4enraya`, etc.) para no colisionar jamás entre juegos.
+   - **Estado retenido (`retain: true`)** en `/mesa/<n>/state` para que cualquier jugador vea al instante las mesas verdes (`free`), amarillas (`waiting`) y rojas (`busy`).
+   - **Mensajes de partida** en `/mesa/<n>/msg` con **deduplicación por `id` (`seenMsgs`)**, resolución determinista de colisión simultánea por `hostId` y `qos: 1` en jugadas.
+   - **Resiliencia móvil (`iPad/Android`):** Heartbeat cada **4 s** con umbral de desconexión de **28 s**, ping inmediato en `visibilitychange`, refresco del anfitrión cada **10 s** (estados `> 35 s` se consideran obsoletos / mesa fantasma) y resincronización completa (`sync_req` / `sync_state` con `fen` y `ply`).
+   - **Seguridad:** Impedir mover piezas antes de emparejarse (`if (!isPaired) return`), reiniciar el tablero al sentarse y al emparejarse, y aplicar `escapeHtml()` a todos los nombres y mensajes de chat (cero XSS).
 3. **UX Sénior y Antidespistes (Obligatorios):**
    - **Banner verde destacado ARRIBA del tablero:** Explica en 2 pasos cómo mover (ej. *1) Toca tu pieza ➔ aparecen círculos verdes. 2) Pincha en el círculo verde que elijas*).
    - **Banner amarillo arriba de las mesas** cuando hay un compañero esperando: `🟡 <Nombre> está esperando en Mesa X — Pulsa aquí para jugar con él`.
    - **Aviso anti-mesas separadas:** Si el jugador pulsa una mesa libre habiendo alguien esperando en otra, `confirm(...)` le ofrece sentarse con él en 1 clic.
    - **Etiqueta personalizada en los botones de mesa:** Cada jugador ve su nombre primero (`🔴 Jugando: TuNombre vs Rival`).
    - **2.º jugador (fichas arriba):** Aviso visible + botón directo `🔄 Girar tablero` para tener sus fichas más cerca si quiere.
-   - **Controles de partida en directo:** Chat de texto libre (`Enter` + botón `Enviar ➤`) + 3 saludos rápidos, botón **`🤝 Dejarlo en Tablas`** (con confirmación del rival), botón **`🚪 Acabar y Salir`** y liberación automática en `conn.on('close')`.
+   - **Controles de partida en directo:** Chat de texto libre (`Enter` + botón `Enviar ➤`) + 3 saludos rápidos, botón **`🤝 Dejarlo en Tablas`** (con confirmación del rival), botón **`🔄 Jugar Revancha`** al terminar la partida, botón **`🚪 Acabar y Salir`** y liberación automática por timeout de heartbeat o `pagehide`.
    - **Prohibido en modo remoto:** Botones internos de WhatsApp (`wa.me` / `api.whatsapp.com`) y botón de voz/locución.
 4. **Regla Anti-Bloqueo en Juegos de Tablero (Damas, etc.):**
    - Nunca bloquear el resto de piezas por capturas obligatorias silenciosas: mostrar siempre círculos verdes en cualquier pieza móvil y resaltar con **aro dorado** las piezas que tienen captura disponible.
