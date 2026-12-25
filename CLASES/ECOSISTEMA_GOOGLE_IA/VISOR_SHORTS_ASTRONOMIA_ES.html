@@ -183,11 +183,14 @@
 <body>
   <div class="wrap">
     <div class="topbar">
-      <a class="back" href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261224h">← Volver a 2. Talleres y Proyectos</a>
+      <a class="back" href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261225">← Volver a 2. Talleres y Proyectos</a>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <a class="btn-diy" style="text-decoration:none;" href="GUIA_CREAR_TU_VISOR_YOUTUBE_ES.html?v=20261224n">🧩 Haz el tuyo (Guía Avanzada)</a>
+        <a class="btn-diy" style="text-decoration:none;" href="GUIA_CREAR_TU_VISOR_YOUTUBE_ES.html?v=20261225">🧩 Haz el tuyo (Guía Avanzada)</a>
         <span class="badge">TALLER #8 · LOCUCIÓN SINCRONIZADA EN ESPAÑOL</span>
       </div>
+    </div>
+    <div id="file-warn" style="display:none; margin-bottom:14px; padding:12px 16px; border-radius:12px; background:rgba(127,29,29,0.28); border:1px solid rgba(248,113,113,0.65); color:#fecaca; font-size:0.9rem;">
+      ⚠️ <strong>Aviso:</strong> Estás abriendo este visor desde un archivo local (<code>file://</code>). YouTube bloquea sus vídeos en local (error 153); ábrelo siempre desde el enlace web de <strong>GitHub Pages</strong> del curso.
     </div>
 
     <div class="tabs">
@@ -207,7 +210,7 @@
           <div class="video-box">
             <div id="yt-player"></div>
           </div>
-          <a id="yt-fallback-link" class="yt-fallback" href="https://youtube.com/shorts/6wLQRsKlALY" target="_blank">
+          <a id="yt-fallback-link" class="yt-fallback" href="https://youtube.com/shorts/6wLQRsKlALY" target="_blank" rel="noopener noreferrer">
             ▶️ Abrir vídeo original en YouTube ↗
           </a>
         </div>
@@ -253,7 +256,7 @@
         </div>
 
         <div class="hint">
-          <strong>Consejo:</strong> Si activas <strong>«🔊 Voz en español: SÍ»</strong>, el visor silencia el audio inglés de YouTube y te lee en voz alta cada frase traducida mientras ves la animación.
+          <strong>Consejo:</strong> Si activas <strong>«🔊 Voz en español: SÍ»</strong>, el visor silencia el audio inglés de YouTube y te lee en voz alta cada frase traducida. <strong>En iPad o iPhone:</strong> pulsa siempre el botón azul <em>«▶ Reproducir»</em> de arriba (no el triángulo dentro del vídeo) para que Safari permita oír la voz en español.
         </div>
       </div>
     </div>
@@ -428,18 +431,45 @@
       lastSpokenIdx = -1;
       document.getElementById('progress-fill').style.width = '0%';
       document.getElementById('time-now').textContent = '0:00';
-      renderMetaAndList();
+      if (window.location.protocol === 'file:') {
+      const fw = document.getElementById('file-warn');
+      if (fw) fw.style.display = 'block';
+    }
+    renderMetaAndList();
       if (ytReady && player && player.loadVideoById) {
         player.loadVideoById(id);
         if (voiceEnabled && player.mute) player.mute();
       }
-      const url = new URL(window.location.href);
-      url.searchParams.set('id', id);
-      window.history.replaceState({}, '', url);
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('id', id);
+        window.history.replaceState({}, '', url);
+      } catch (e) {}
     }
 
     function stopSpeech() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    let cachedVoices = [];
+    function loadVoices() {
+      if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
+        cachedVoices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function unlockSpeechIOS() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        loadVoices();
+        const u = new SpeechSynthesisUtterance('');
+        u.lang = 'es-ES';
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
     }
 
     function normalizeForSpeech(text) {
@@ -457,7 +487,7 @@
       u.lang = 'es-ES';
       u.rate = speechRate;
       u.pitch = 1.0;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : []);
       const esVoice = voices.find(v => v.lang === 'es-ES' && /mónica|monica|jorge|google español/i.test(v.name))
                    || voices.find(v => v.lang === 'es-ES')
                    || voices.find(v => v.lang && v.lang.startsWith('es'));
@@ -522,7 +552,10 @@
         player.pauseVideo();
         stopSpeech();
       } else {
-        if (voiceEnabled && player.mute) player.mute();
+        if (voiceEnabled) {
+          unlockSpeechIOS();
+          if (player.mute) player.mute();
+        }
         player.playVideo();
       }
     }
@@ -561,6 +594,7 @@
       voiceEnabled = !voiceEnabled;
       const btn = document.getElementById('btn-voice');
       if (voiceEnabled) {
+        unlockSpeechIOS();
         btn.textContent = '🔊 Voz en español: SÍ';
         btn.classList.add('voice-on');
         if (ytReady && player && player.mute) player.mute();
@@ -587,7 +621,11 @@
       if (langMode === 'both') { langMode = 'es'; btn.textContent = 'Ver: Solo ES'; }
       else if (langMode === 'es') { langMode = 'en'; btn.textContent = 'Ver: Solo EN'; }
       else { langMode = 'both'; btn.textContent = 'Ver: ES + EN'; }
-      renderMetaAndList();
+      if (window.location.protocol === 'file:') {
+      const fw = document.getElementById('file-warn');
+      if (fw) fw.style.display = 'block';
+    }
+    renderMetaAndList();
     }
 
     function onYouTubeIframeAPIReady() {
@@ -619,6 +657,10 @@
       });
     }
 
+    if (window.location.protocol === 'file:') {
+      const fw = document.getElementById('file-warn');
+      if (fw) fw.style.display = 'block';
+    }
     renderMetaAndList();
     const tag = document.createElement('script');
     tag.src = 'https://www.youtube.com/iframe_api';

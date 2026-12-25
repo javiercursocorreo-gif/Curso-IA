@@ -187,9 +187,12 @@
 </head>
 <body>
   <header>
-    <span class="badge">SESIÓN 04 · CONSTRUCTOR DE POSTAL MUSICAL AUTÓNOMA (v2.6 · 30 s)</span>
+    <div style="margin-bottom:10px;">
+      <a id="btn-back-talleres" href="../MAPA_TALLERES_Y_PROYECTOS.html?v=20261225" style="color:#7dd3fc; text-decoration:none; font-weight:800; font-size:0.95rem;">← Volver a 2. Talleres y Proyectos</a>
+    </div>
+    <span class="badge">TALLER DE POSTALES · GOOGLE FLOW MUSIC (v2.7 · 30 s)</span>
     <h1>🖼️ + 🎵 Junta tu Foto y tu Música en 1 Solo Archivo</h1>
-    <p class="subtitle">Arrastra la imagen de Gemini y el audio de Flow Music directamente desde Descargas y descarga tu Postal Cinemática.</p>
+    <p class="subtitle">Arrastra (o <strong>toca en móvil / iPad</strong>) la imagen de Gemini y el audio de Flow Music desde Descargas y crea tu Postal Cinemática.</p>
   </header>
 
   <main class="workspace">
@@ -221,6 +224,9 @@
       </div>
 
       <button id="btn-video" class="btn-download" style="background:linear-gradient(135deg, #2563eb, #1d4ed8);box-shadow:0 6px 20px rgba(37,99,235,0.35);">🎬 Descargar Vídeo para WhatsApp (30 s · .mp4)</button>
+      <div style="font-size:0.84rem; color:#fde68a; background:rgba(120,53,15,0.28); border:1px solid rgba(251,191,36,0.45); border-radius:9px; padding:8px 11px; text-align:center;">
+        ⏱️ Durante la grabación: <strong>no cambies de pestaña ni apagues la pantalla</strong> durante los 30 s. Si tu navegador solo permite <code>.webm</code>, usa la Postal <code>.html</code> para enviarla en iPhone.
+      </div>
       <button id="btn-download" class="btn-download">💾 Descargar Postal Interactiva (.html)</button>
       <div id="msg-box" class="msg"></div>
     </section>
@@ -282,11 +288,21 @@
           stImg.className = "file-status ok";
         } else {
           audDataUrl = reader.result;
+          audArrayBuffer = null;
+          btnVideo.disabled = true;
           prevAudio.src = audDataUrl;
           btnPlay.disabled = false;
-          stAud.textContent = "✅ Cargado: " + file.name;
-          stAud.className = "file-status ok";
-          file.arrayBuffer().then(buf => { audArrayBuffer = buf; });
+          stAud.textContent = "⏳ Preparando audio: " + file.name;
+          stAud.className = "file-status";
+          file.arrayBuffer().then(buf => {
+            audArrayBuffer = buf;
+            btnVideo.disabled = false;
+            stAud.textContent = "✅ Cargado: " + file.name;
+            stAud.className = "file-status ok";
+          }).catch(() => {
+            btnVideo.disabled = false;
+            stAud.textContent = "⚠️ No se pudo leer el audio para vídeo (sí vale para .html)";
+          });
         }
       };
       reader.readAsDataURL(file);
@@ -321,10 +337,13 @@
         btnPlay.textContent = "▶ Reproducir / Pausar Música";
         isPlaying = false;
       } else {
-        prevAudio.play();
-        prevImg.classList.add("playing");
-        btnPlay.textContent = "⏸️ Pausar Música";
-        isPlaying = true;
+        prevAudio.play().then(() => {
+          prevImg.classList.add("playing");
+          btnPlay.textContent = "⏸️ Pausar Música";
+          isPlaying = true;
+        }).catch(() => {
+          showMsg("⚠️ Pulsa de nuevo para permitir el audio en este navegador.", "err");
+        });
       }
     });
 
@@ -433,7 +452,7 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
       showMsg("✅ ¡Postal descargada! Ábrela o envíala como archivo único .html.", "ok");
     });
 
@@ -441,18 +460,26 @@
       if (isRecording) return;
       if (!imgDataUrl) return showMsg("⚠️ Por favor, arrastra o selecciona primero una imagen en el Paso 1.", "err");
       if (!audDataUrl || !audArrayBuffer) return showMsg("⚠️ Por favor, arrastra o selecciona primero un archivo de audio en el Paso 2.", "err");
+      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+        return showMsg("⚠️ Este navegador no permite grabar vídeo directamente. Usa el botón verde «Descargar Postal Interactiva (.html)» o abre esta página en Chrome / Safari en ordenador.", "err");
+      }
 
       isRecording = true;
       btnVideo.disabled = true;
       btnDownload.disabled = true;
 
       try {
+        // Crear y reanudar AudioContext dentro del gesto del usuario (clave para Safari / iPad / iPhone)
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") {
+          try { await audioCtx.resume(); } catch (e) {}
+        }
+
         const img = new Image();
         img.src = imgDataUrl;
         await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
 
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const audioCtx = new AudioCtx();
         const audioBuf = await audioCtx.decodeAudioData(audArrayBuffer.slice(0));
         const durationSec = 30;
 
@@ -547,12 +574,16 @@
           document.body.appendChild(a);
           a.click();
           a.remove();
-          URL.revokeObjectURL(url);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
           audioCtx.close();
           isRecording = false;
           btnVideo.disabled = false;
           btnDownload.disabled = false;
-          showMsg(`✅ ¡Vídeo (.${ext}) descargado! Ya puedes enviarlo directo por WhatsApp.`, "ok");
+          if (isMp4) {
+            showMsg("✅ ¡Vídeo (.mp4) descargado! Ya puedes enviarlo directo por WhatsApp.", "ok");
+          } else {
+            showMsg("⚠️ Este navegador guardó el vídeo en formato .webm (WhatsApp en iPhone no lo reproduce). Si lo vas a enviar a iPhone, descarga también la Postal Interactiva (.html) o usa Safari Mac / Chrome compatible.", "err");
+          }
         };
 
         recorder.start(250);
@@ -572,6 +603,11 @@
         showMsg("⚠️ No se pudo grabar el vídeo en este navegador: " + err.message, "err");
       }
     });
+
+    if (location.protocol === "file:") {
+      const bt = document.getElementById("btn-back-talleres");
+      if (bt) bt.style.display = "none";
+    }
   </script>
 </body>
 </html>

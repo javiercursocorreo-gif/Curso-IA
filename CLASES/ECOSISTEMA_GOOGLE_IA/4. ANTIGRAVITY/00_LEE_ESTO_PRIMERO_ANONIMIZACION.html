@@ -90,7 +90,7 @@
           <em>¿Qué es la telemetría?</em> Son informes automáticos de uso y fallos que los programas envían al fabricante. Ponerla en <strong><code>off</code></strong> en los ajustes de Antigravity (rueda dentada → <em>Settings → Telemetry → Telemetry Level → off</em>) significa decirle que <strong>NO</strong> envíe esos informes.
         </li>
         <li><strong>Limpiar (anonimizar) el PDF dentro de tu propio ordenador, en 1 solo pedido:</strong><br />
-          Cuando tengas un PDF en <code>00_CAJA_FUERTE_PRIVADA/</code>, <strong>NO</strong> tienes que editarlo a mano ni copiar y pegar nada. Simplemente le pides a Antigravity el comando único de abajo, lo pegas en tu Terminal y tu ordenador fabrica una <strong>copia limpia (sin tu nombre, DNI, teléfono ni cuenta bancaria)</strong> dentro de <code>01_COPIAS_LIMPIAS/</code>.<br />
+          Cuando tengas un PDF en <code>00_CAJA_FUERTE_PRIVADA/</code>, <strong>NO</strong> tienes que editarlo a mano ni copiar y pegar nada. Simplemente le pides a Antigravity el comando único de abajo, lo pegas en tu <strong>Terminal</strong> (la ventana de comandos de Mac o Windows) y tu ordenador fabrica una <strong>copia limpia (sin tu nombre, DNI, teléfono ni cuenta bancaria)</strong> dentro de <code>01_COPIAS_LIMPIAS/</code>.<br />
           <strong>Muy importante:</strong> ese proceso ocurre <strong>100 % en tu ordenador — NO sube nada a Google ni a la nube</strong>.
         </li>
         <li><strong>Quien sube a GitHub es siempre Antigravity (nunca tú a mano):</strong><br />
@@ -107,7 +107,7 @@
     <!-- 3. CÓMO HEMOS LLEGADO HASTA AQUÍ (HELIUM + NEON) -->
     <div class="card card-story">
       <h2>3. Cómo hemos llegado hasta aquí (ejemplo real de nuestro curso)</h2>
-      <p>Este sistema de <strong>Caja Fuerte Privada</strong> no nació perfecto a la primera. Primero lo diseñamos paso a paso con <strong>Gemini Helium</strong> (más rápido y económico de cuota para el día a día). Después lo sometimos a una <strong>auditoría independiente con Gemini Neon</strong> en un chat limpio, que nos destapó varios fallos sutiles (como que el nombre del archivo salía en la cabecera del PDF o cómo mejorar la detección de etiquetas en facturas e informes). Corregimos todos esos fallos y así nació esta versión mejorada.</p>
+      <p>Este sistema de <strong>Caja Fuerte Privada</strong> no nació perfecto a la primera. Primero lo diseñamos paso a paso con <strong>Gemini Helium</strong> (el modelo más rápido y económico de cuota para el día a día). Después lo sometimos a una <strong>auditoría independiente con Gemini Neon</strong> (el modelo de revisión profunda) en un chat limpio, que nos destapó varios fallos sutiles (como que el nombre del archivo salía en la cabecera del PDF o cómo mejorar la detección de etiquetas en facturas e informes). Corregimos todos esos fallos y así nació esta versión mejorada.</p>
     </div>
 
     <div class="card">
@@ -122,13 +122,37 @@
 
   <script>
     function copiar(id, btn) {
-      const txt = document.getElementById(id).textContent;
-      const old = btn.textContent;
+      const el = document.getElementById(id);
+      if (!el) return;
+      const txt = el.textContent;
+      if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+      const ok = () => {
+        btn.textContent = '✅ ¡Copiado!';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.textContent = btn.dataset.orig; }, 2000);
+      };
+      const fail = () => {
+        btn.textContent = '⚠️ Selecciona y pulsa Ctrl+C / Cmd+C';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.textContent = btn.dataset.orig; }, 3000);
+      };
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const copied = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (copied) ok(); else fail();
+        } catch (e) { fail(); }
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => {
-          btn.textContent = '✅ ¡Copiado!';
-          setTimeout(() => { btn.textContent = old; }, 2000);
-        });
+        navigator.clipboard.writeText(txt).then(ok).catch(fallback);
+      } else {
+        fallback();
       }
     }
   </script>

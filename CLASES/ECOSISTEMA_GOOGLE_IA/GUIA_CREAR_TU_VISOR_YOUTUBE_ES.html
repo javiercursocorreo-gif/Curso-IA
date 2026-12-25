@@ -47,8 +47,8 @@
       font-size: 0.85rem; line-height: 1.5; color: #e0f2fe; white-space: pre-wrap; margin-top: 10px;
     }
     .btn {
-      display: inline-block; padding: 11px 18px; border-radius: 10px; border: 1px solid #38bdf8;
-      background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; font-weight: 800;
+      display: inline-block; padding: 11px 18px; border-radius: 10px; border: 1px solid #fb923c;
+      background: linear-gradient(135deg, #ea580c, #c2410c); color: #fff; font-weight: 800;
       font-size: 0.92rem; cursor: pointer; text-decoration: none; margin-top: 12px;
     }
     .btn:hover { filter: brightness(1.1); }
@@ -59,8 +59,8 @@
 <body>
   <div class="wrap">
     <div class="topbar">
-      <a class="back" href="VISOR_SHORTS_ASTRONOMIA_ES.html?v=20261224j">← Volver al Visor de Astronomía</a>
-      <a class="back" href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261224j">Ir a 2. Talleres y Proyectos →</a>
+      <a class="back" href="VISOR_SHORTS_ASTRONOMIA_ES.html?v=20261225">← Volver al Visor de Astronomía</a>
+      <a class="back" href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261225">Ir a 2. Talleres y Proyectos →</a>
     </div>
 
     <div class="hero">
@@ -88,7 +88,7 @@
         <div class="req-item">
           <strong>3️⃣ GitHub + GitHub Pages</strong>
           Configurado una sola vez desde
-          <a href="4.%20ANTIGRAVITY/GUIA_GITHUB_Y_GITHUB_PAGES_AVANZADOS.html?v=20261224j">Herramientas Base → Bloque 5</a>.
+          <a href="4.%20ANTIGRAVITY/GUIA_GITHUB_Y_GITHUB_PAGES_AVANZADOS.html?v=20261225">Herramientas Base → Bloque 5</a>.
         </div>
       </div>
     </div>
@@ -99,6 +99,7 @@
         <li><strong>Copia la dirección del vídeo de YouTube</strong> que quieres traducir.</li>
         <li><strong>Pega el Prompt de abajo en Antigravity</strong> cambiando únicamente el enlace entre corchetes. Antigravity sacará los tiempos, creará el visor en español, <strong>lo subirá solo a tu GitHub Pages y te devolverá el enlace exacto listo para abrir, incluir en un PDF o compartir</strong>.</li>
       </ol>
+      <p style="margin-top:8px; font-size:0.86rem; color:#fde68a;"><em>Tranquilo:</em> el texto técnico de dentro del recuadro es solo para que Antigravity lo entienda bien; tú no tienes que tocar ni comprender esas palabras.</p>
       <pre id="prompt-universal" class="prompt-pre">Quiero crear un Visor Dinámico en Español para este vídeo de YouTube:
 [PEGA AQUÍ LA DIRECCIÓN URL DE TU VÍDEO DE YOUTUBE]
 
@@ -122,19 +123,44 @@ Hazlo todo lo más automático posible (no me pidas buscar transcripciones ni es
         <li><strong>Vídeo 2 (0:23):</strong> <code>https://youtube.com/shorts/H2dwkdJ6Cxo</code> — <em>¿Vamos a algún sitio o solo giramos en círculos?</em></li>
       </ul>
       <p style="margin-top:12px; color:#bbf7d0; font-size:0.94rem;"><strong>¿Te has atascado en algún paso?</strong> Si algo no te sale bien o tienes dudas durante el proceso, pregúntale directamente a <strong>Antigravity</strong> diciéndole en qué punto te has quedado atascado para que te guíe paso a paso.</p>
-      <a href="VISOR_SHORTS_ASTRONOMIA_ES.html?v=20261224n" class="btn btn-green">▶ Volver a ver los 2 visores terminados</a>
+      <a href="VISOR_SHORTS_ASTRONOMIA_ES.html?v=20261225" class="btn btn-green">▶ Volver a ver los 2 visores terminados</a>
     </div>
   </div>
 
   <script>
     function copiar(preId, btnId) {
-      const txt = document.getElementById(preId).textContent;
+      const el = document.getElementById(preId);
       const btn = document.getElementById(btnId);
+      if (!el || !btn) return;
+      const txt = el.textContent;
+      if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+      const ok = () => {
+        btn.textContent = '✅ ¡Copiado!';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.textContent = btn.dataset.orig; }, 2200);
+      };
+      const fail = () => {
+        btn.textContent = '⚠️ Selecciona y pulsa Ctrl+C / Cmd+C';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.textContent = btn.dataset.orig; }, 3000);
+      };
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const copied = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (copied) ok(); else fail();
+        } catch (e) { fail(); }
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => {
-          btn.textContent = '✅ ¡Copiado!';
-          setTimeout(() => { btn.textContent = '📋 Copiar Prompt Automático'; }, 2200);
-        });
+        navigator.clipboard.writeText(txt).then(ok).catch(fallback);
+      } else {
+        fallback();
       }
     }
   </script>

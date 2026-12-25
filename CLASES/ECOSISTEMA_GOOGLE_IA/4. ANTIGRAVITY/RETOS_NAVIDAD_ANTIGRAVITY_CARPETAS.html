@@ -151,7 +151,7 @@ No inventes diagnósticos.</pre>
       </div>
       <p>Guarda pequeñas notas, anécdotas o descripciones de fotos y deja que Antigravity las ordene en un bonito cuaderno familiar.</p>
       <div class="privacy-box">
-        <strong>¿Hace falta anonimizar? Solo si incluyes datos privados de personas vivas</strong> (DNI, teléfonos, direcciones exactas o cuentas). Si es así, no los pongas en la nota (o si están en un PDF, mételo en <code>00_CAJA_FUERTE_PRIVADA/</code> y pídele primero a Antigravity el comando para limpiarlo en local). Para recuerdos normales (*«en verano de 1978 íbamos al pueblo en el Seat 600»*) no hace falta.
+        <strong>¿Hace falta anonimizar? Solo si incluyes datos privados de personas vivas</strong> (DNI, teléfonos, direcciones exactas o cuentas). Si es así, no los pongas en la nota (o si están en un PDF, mételo en <code>00_CAJA_FUERTE_PRIVADA/</code> y pídele primero a Antigravity el comando para limpiarlo en local). Para recuerdos normales (<em>«en verano de 1978 íbamos al pueblo en el Seat 600»</em>) no hace falta.
       </div>
 
       <div class="step-label">Prompt para crear la carpeta y redactar tu cuaderno</div>
@@ -173,7 +173,7 @@ No inventes diagnósticos.</pre>
       </div>
 
       <div class="step-label">Prompt directo</div>
-      <pre id="r4-p1" class="prompt-pre">Me ha llegado este mensaje sospechoso por WhatsApp o correo (ya sin datos personales):
+      <pre id="r4-p1" class="prompt-pre">Crea si no existe una carpeta llamada "Verificar_Mensajes" y guarda allí un pequeño informe de este mensaje sospechoso (ya sin datos personales):
 [PEGA AQUÍ EL MENSAJE]
 
 Analízalo con rigor y dime:
@@ -193,11 +193,11 @@ Analízalo con rigor y dime:
       <div class="privacy-box">
         <strong>¿Hace falta anonimizar?</strong><br />
         • <strong>NO hace falta</strong> si solo tiene conceptos e importes (ejemplo: <em>«Enero · Luz · 68 €»</em>).<br />
-        • <strong>SÍ hace falta</strong> si tiene columnas con <strong>nombres, DNI, teléfonos o cuentas bancarias</strong> (ejemplo: <em>«Excel de la comunidad de vecinos con nombres y cuentas IBAN»</em> → borra esas columnas en Excel antes de guardarlo en <code>Mis_Excel/</code>, o pide a Antigravity el comando local para limpiarlas sin leer los originales).
+        • <strong>SÍ hace falta</strong> si tiene columnas con <strong>nombres, DNI, teléfonos o cuentas bancarias</strong> (ejemplo: <em>«Excel de la comunidad de vecinos con nombres y cuentas IBAN»</em> → <strong>borra antes esas columnas en Excel</strong> y guarda la copia limpia en <code>Mis_Excel/</code>; nunca guardes un Excel con datos personales en <code>Mis_Excel/</code>, porque el anonimizador automático limpia PDFs, no archivos <code>.xlsx</code>).
       </div>
 
       <div class="step-label">Prompt para crear la carpeta y analizar cualquier Excel</div>
-      <pre id="r5-p1" class="prompt-pre">Crea una carpeta llamada "Mis_Excel". Cuando te diga "analiza", lee los archivos .xlsx ya sin datos personales que haya dentro directamente en local (usando Python estándar si está disponible, sin subirlos a Google Sheets ni inventar sumas) y créame un informe claro en "RESUMEN_EXCEL.html" con:
+      <pre id="r5-p1" class="prompt-pre">Crea una carpeta llamada "Mis_Excel". Cuando te diga "analiza", lee los archivos .xlsx ya sin datos personales que haya dentro directamente en mi ordenador (sin subirlos a Google Sheets ni inventar sumas) y créame un informe claro en "RESUMEN_EXCEL.html" con:
 1) Los totales exactos y los 3 conceptos mayores.
 2) Celdas vacías, duplicados o valores fuera de lo normal.
 3) Una tabla ordenada de mayor a menor.</pre>
@@ -216,13 +216,37 @@ Analízalo con rigor y dime:
 
   <script>
     function copiar(id, btn) {
-      const txt = document.getElementById(id).textContent;
-      const old = btn.textContent;
+      const el = document.getElementById(id);
+      if (!el) return;
+      const txt = el.textContent;
+      if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+      const ok = () => {
+        btn.textContent = '✅ ¡Copiado!';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.textContent = btn.dataset.orig; }, 2000);
+      };
+      const fail = () => {
+        btn.textContent = '⚠️ Selecciona y pulsa Ctrl+C / Cmd+C';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.textContent = btn.dataset.orig; }, 3000);
+      };
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const copied = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (copied) ok(); else fail();
+        } catch (e) { fail(); }
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => {
-          btn.textContent = '✅ ¡Copiado!';
-          setTimeout(() => { btn.textContent = old; }, 2000);
-        });
+        navigator.clipboard.writeText(txt).then(ok).catch(fallback);
+      } else {
+        fallback();
       }
     }
   </script>

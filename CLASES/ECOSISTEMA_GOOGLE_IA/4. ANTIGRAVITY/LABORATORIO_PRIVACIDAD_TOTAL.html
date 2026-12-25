@@ -74,9 +74,11 @@
       <h2>Cómo hacer las pruebas paso a paso (en bucle hasta dejarlo limpio)</h2>
       <ol>
         <li><strong>Guarda un PDF tuyo en <code>00_CAJA_FUERTE_PRIVADA/</code></strong> (una analítica, factura de luz/agua/gas, seguro, nómina o recibo bancario).</li>
-        <li><strong>Pide el comando local a Antigravity (Prompt A)</strong> y pégalo en tu Terminal. El programa creará una copia limpia dentro de <code>01_COPIAS_LIMPIAS/</code>.</li>
-        <li><strong>Abre esa copia limpia 5 segundos</strong> (con tu lector normal de PDFs) y busca con ojo de detective si quedó algún dato personal visible (nombre en la cabecera, fecha de nacimiento, número de cliente, CUPS, póliza…).</li>
-        <li><strong>¿Se ha colado alguno? Repite en bucle (Prompt B):</strong> dile a Antigravity <u>solo el nombre de la etiqueta</u> que faltaba (no le escribas tu dato real) para que la añada al diccionario local y vuelve a ejecutar el comando hasta que salga limpio.</li>
+        <li><strong>Pide el comando local a Antigravity (Prompt A)</strong> y pégalo en tu <strong>Terminal</strong> (la ventana de comandos de Mac o Windows). El programa creará una copia limpia dentro de <code>01_COPIAS_LIMPIAS/</code>.</li>
+        <li><strong>Abre esa copia limpia 5 segundos</strong> (con tu lector normal de PDFs) y busca con ojo de detective si quedó algún dato personal visible (nombre en la cabecera, fecha de nacimiento, número de cliente, CUPS —código del contador—, póliza…).</li>
+        <li><strong>¿Se ha colado alguno? Repite en bucle (Prompt B):</strong> dile a Antigravity <u>solo el nombre de la etiqueta</u> que faltaba (no le escribas tu dato real) para que la añada al diccionario local y vuelve a ejecutar el comando hasta que salga limpio.<br />
+          <em>Ejemplo:</em> <strong>✅ Correcto:</strong> <code>CUPS:</code> &nbsp;|&nbsp; <strong>⛔ Prohibido:</strong> <code>CUPS: ES0021000012345678AB</code>
+        </li>
         <li><strong>Compártelo con la clase en el Tablón de Classroom:</strong> escribe <u>únicamente</u> el <strong>tipo de documento</strong> y la <strong>etiqueta nueva</strong> (ejemplo: <em>«Factura de luz — faltaba añadir CUPS: y Titular del contrato:»</em>). <strong>Jamás subas el PDF ni datos reales.</strong></li>
       </ol>
 
@@ -102,13 +104,37 @@ Añade esa etiqueta a mi anonimizador local (NO leas el PDF original) y dame de 
 
   <script>
     function copiar(id, btn) {
-      const txt = document.getElementById(id).textContent;
-      const old = btn.textContent;
+      const el = document.getElementById(id);
+      if (!el) return;
+      const txt = el.textContent;
+      if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+      const ok = () => {
+        btn.textContent = '✅ ¡Copiado!';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.textContent = btn.dataset.orig; }, 2000);
+      };
+      const fail = () => {
+        btn.textContent = '⚠️ Selecciona y pulsa Ctrl+C / Cmd+C';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.textContent = btn.dataset.orig; }, 3000);
+      };
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const copied = document.execCommand && document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (copied) ok(); else fail();
+        } catch (e) { fail(); }
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => {
-          btn.textContent = '✅ ¡Copiado!';
-          setTimeout(() => { btn.textContent = old; }, 2000);
-        });
+        navigator.clipboard.writeText(txt).then(ok).catch(fallback);
+      } else {
+        fallback();
       }
     }
   </script>
