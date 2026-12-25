@@ -1,4 +1,4 @@
-# REGLAS MAESTRAS DEL WORKSPACE (ANTIGRAVITY IDE · ALUMNOS · v1.7)
+# REGLAS MAESTRAS DEL WORKSPACE (ANTIGRAVITY IDE · ALUMNOS · v1.8)
 
 ## 1. MODO DE TRABAJO LIMPIO, UNIFICACIÓN Y CERO SUBMITS
 - Trabaja de forma directa y clara, sin rodeos ni ventanas de confirmación innecesarias.
@@ -30,6 +30,14 @@
 - **Cero instalaciones innecesarias:** No ejecutes `pip install` ni `npm install` si la tarea puede resolverse con las herramientas nativas del sistema o HTML/JS autónomo.
 - Si conectas correo o herramientas externas, crea **únicamente borradores** para revisión humana previa.
 - Nunca inventes datos ni URLs; separa siempre hechos verificados de suposiciones.
+
+## 5. PRIVACIDAD BLINDADA (5 CONDICIONES OBLIGATORIAS · CORE v1.8)
+Para cualquier documento sensible o privado (salud, facturas, contratos, nóminas, seguros):
+1. **Solo con Antigravity (obligatorio):** No usar Gemini web abierto para documentos privados.
+2. **Carpetas locales del Kit (obligatorio):** Guardarlos en carpetas locales (`Salud/`, `Facturas_y_Contratos/`, `Recuerdos_70_80/`, `Mis_Excel/`) fuera de repositorios públicos.
+3. **Telemetría desactivada (la realiza el usuario):** Comprobar `Telemetry Level → off` en Ajustes de Antigravity.
+4. **Anonimizado en local antes de leer (`anonimizar_pdf_local.py`):** La anonimización ocurre **100 % en el ordenador, sin subir nada a Google ni a la nube**. **Regla de freno:** si el usuario pide leer un PDF dentro de una carpeta sensible cuyo nombre NO termine en `_anonimizado.pdf`, **detente y recuérdale primero pasarlo por el anonimizador local** (salvo que confirme expresamente que contiene solo datos ficticios).
+5. **Cero subidas manuales y solo `_anonimizado` (regla a fuego):** Prohibido subir carpetas privadas a GitHub o Google. Ante documentos sensibles, Antigravity **solo lee/procesa/sube la copia `*_anonimizado.pdf` — nunca el original**.
 
 ## 5. ACTUALIZACIÓN VIVA DEL CORE (CAPA 2 BAJO DEMANDA)
 - Cuando el alumno diga **"Actualiza mi Core"** o **"Comprueba actualizaciones del Core"**, ejecuta `python3 CORE/actualizar_core_antigravity.py` y resume en 2 líneas qué novedades se han aplicado (sin tocar jamás `MIS_PROYECTOS/`).
