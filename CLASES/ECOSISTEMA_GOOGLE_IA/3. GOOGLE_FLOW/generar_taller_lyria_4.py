@@ -4,7 +4,7 @@
 generar_taller_lyria_4.py
 Genera 'TALLER_PROGRESIVO_LYRIA_4_FLOW_MUSIC.pdf' (2 págs. A4, Python estándar nativo)
 Ejercicio práctico progresivo en 6 pasos aplicando todas las funciones reales de
-Google Lyria 4 dentro de Google Flow Music (flowmusic.app / labs.google/flow).
+Google Lyria 4 dentro de Google AI Studio (aistudio.google.com -> Audio -> Lyria 4).
 """
 
 import os
@@ -191,7 +191,7 @@ def build():
         "4 Reglas Reales Validadas en España (Léelo antes de empezar)",
         [
             ("1. Dónde entrar", "Entra en Google AI Studio (aistudio.google.com) -> Audio -> Lyria 4. (En Flow Music algunas funciones de audio aún muestran 'no disponible en tu región')."),
-            ("2. SILBIDO sí, voz NO", "AI Studio bloquea el tarareo con voz ('Uploads with vocals are not allowed'). Graba un SILBIDO de 6-10 s (o sube un MP3 instrumental de piano/guitarra sin pista de voz)."),
+            ("2. Solo SILBIDO (sin voz)", "Graba un SILBIDO limpio de 6-10 s (o sube un MP3 instrumental de piano/guitarra sin pista de voz). El filtro bloquea cualquier audio detectado como voz humana."),
             ("3. Cero nombres de artistas", "NO escribas nombres de grupos ni cantantes reales (ej. Los Secretos, Eagles): el filtro los bloquea. Describe siempre época, estilo, emoción e instrumentos."),
             ("4. Cuota diaria (2-3/día)", "Incluso con cuenta Google AI Pro, AI Studio aplica un límite propio muy corto (~2-3 generaciones/día) antes de pedir créditos API. Ve directo a la prueba que más te interese (no gastes turnos intermedios)."),
         ],
