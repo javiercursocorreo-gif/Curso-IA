@@ -91,12 +91,78 @@
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); border: 1px solid #4ade80; }
     .btn-outline { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color: #e2e8f0; }
     .btn:hover { filter: brightness(1.08); }
+
+    /* ===== BOTONES GRISES -> VERDE ✓ AL ABRIR (localStorage por alumno) ===== */
+    .btn-group .btn,
+    .btn-group a.btn {
+      background: rgba(51, 65, 85, 0.88) !important;
+      border: 1.5px solid rgba(148, 163, 184, 0.45) !important;
+      color: #f1f5f9 !important;
+      transition: background 0.16s ease, border-color 0.16s ease, filter 0.16s ease;
+    }
+    .btn-group .btn:hover,
+    .btn-group a.btn:hover {
+      background: rgba(71, 85, 105, 0.96) !important;
+      border-color: rgba(203, 213, 225, 0.7) !important;
+      filter: brightness(1.06);
+    }
+    .btn-group .btn.is-visited,
+    .btn-group a.btn.is-visited {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.42), rgba(21, 128, 61, 0.5)) !important;
+      border-color: #4ade80 !important;
+      color: #dcfce7 !important;
+    }
+    .btn-group .btn.is-visited::before,
+    .btn-group a.btn.is-visited::before {
+      content: "✓ ";
+      color: #86efac;
+      font-weight: 900;
+    }
+    .topics-list a.is-visited {
+      color: #86efac !important;
+    }
+    .topics-list a.is-visited::before {
+      content: "✓ ";
+      color: #4ade80;
+      font-weight: 900;
+    }
+    .topics-list a.topic-bkp {
+      background: rgba(51, 65, 85, 0.88) !important;
+      border-color: rgba(148, 163, 184, 0.45) !important;
+      color: #e2e8f0 !important;
+    }
+    .topics-list a.topic-bkp.is-visited {
+      background: rgba(22, 163, 74, 0.45) !important;
+      border-color: #4ade80 !important;
+      color: #dcfce7 !important;
+    }
+    .reset-visited-wrap {
+      text-align: center;
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .reset-visited-btn {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #94a3b8;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reset-visited-btn:hover {
+      color: #f8fafc;
+      border-color: rgba(248, 250, 252, 0.55);
+    }
   </style>
+
 </head>
 <body>
   <div class="container">
     <div class="topbar">
-      <a href="MAPA_ECOSISTEMA_GOOGLE_IA.html?v=20261226c" class="back">← Volver a Curso IA</a>
+      <a href="MAPA_ECOSISTEMA_GOOGLE_IA.html?v=20261226e" class="back">← Volver a Curso IA</a>
       <div class="view-switch" role="tablist" aria-label="Cambiar vista">
         <button type="button" class="vs-btn active" id="btn-map" onclick="setView('map')">🧠 Vista Mapa</button>
         <button type="button" class="vs-btn" id="btn-cards" onclick="setView('cards')">📋 Vista Tarjetas</button>
@@ -106,7 +172,7 @@
     <div class="hero">
       <div class="badge">1. HERRAMIENTAS BASE · 9 HERRAMIENTAS PURAS</div>
       <h1>🧰 1. Herramientas Base</h1>
-      <p>Pulsa cualquier herramienta del mapa para abrir su guía y ejemplo propio. Cuando quieras combinar varias en proyectos reales, ve a <a href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261226c" style="color:#86efac; font-weight:800;">2. Talleres y Proyectos →</a></p>
+      <p>Pulsa cualquier herramienta del mapa para abrir su guía y ejemplo propio. Cuando quieras combinar varias en proyectos reales, ve a <a href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261226e" style="color:#86efac; font-weight:800;">2. Talleres y Proyectos →</a></p>
     </div>
 
     <!-- VISTA MAPA MENTAL -->
@@ -321,13 +387,14 @@
                 <p>Cómo abrir la Terminal (Windows y Mac), pegar bloques numerados (<code>[COMANDO 01]</code>…) y el vigilante de GitHub Pages.</p>
               </div>
               <div class="btn-group">
-                <a href="4.%20ANTIGRAVITY/GUIA_TERMINAL_CERO_SUBMITS_Y_COMANDOS.html?v=20261226" target="_blank" rel="noopener noreferrer" class="btn btn-blue">💻 Abrir Guía Terminal (HTML) ↗</a>
+                <a href="4.%20ANTIGRAVITY/GUIA_TERMINAL_CERO_SUBMITS_Y_COMANDOS.html?v=20261226e" target="_blank" rel="noopener noreferrer" class="btn btn-blue">💻 Abrir Guía Terminal (HTML) ↗</a>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
+    <div class="reset-visited-wrap"><button type="button" class="reset-visited-btn" onclick="resetGuiasVistas()">↺ Reiniciar guías vistas (solo en este dispositivo)</button></div>
   </div>
 
   <!-- MODAL -->
@@ -399,5 +466,53 @@
       }
     });
   </script>
+  <script>
+    (function() {
+      var STORE_KEY = "curso_ia_vistos_v1";
+      function normUrl(href) {
+        if (!href) return "";
+        return href.split("?")[0].split("#")[0];
+      }
+      function loadSet() {
+        try {
+          var raw = localStorage.getItem(STORE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) { return {}; }
+      }
+      function saveSet(map) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(map)); } catch (e) {}
+      }
+      function applyVisited() {
+        var map = loadSet();
+        document.querySelectorAll(".btn-group a.btn, .topics-list a").forEach(function(a) {
+          var key = normUrl(a.getAttribute("href"));
+          if (key && map[key]) a.classList.add("is-visited");
+          else a.classList.remove("is-visited");
+        });
+      }
+      document.addEventListener("click", function(e) {
+        var a = e.target.closest ? e.target.closest(".btn-group a.btn, .topics-list a") : null;
+        if (!a) return;
+        var key = normUrl(a.getAttribute("href"));
+        if (!key) return;
+        var map = loadSet();
+        map[key] = 1;
+        saveSet(map);
+        document.querySelectorAll(".btn-group a.btn, .topics-list a").forEach(function(el) {
+          if (normUrl(el.getAttribute("href")) === key) el.classList.add("is-visited");
+        });
+      });
+      window.resetGuiasVistas = function() {
+        try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+        applyVisited();
+      };
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", applyVisited);
+      } else {
+        applyVisited();
+      }
+    })();
+  </script>
 </body>
+
 </html>
