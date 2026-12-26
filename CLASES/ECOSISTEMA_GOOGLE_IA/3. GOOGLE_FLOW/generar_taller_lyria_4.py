@@ -173,137 +173,27 @@ def build():
     pdf = NativePDF()
     M = 36
     W = pdf.w - 2 * M
-    FOOT = "ECOSISTEMA GOOGLE IA · MAPA 3: GOOGLE FLOW · TALLER PROGRESIVO LYRIA 4 (FLOW MUSIC) · 24/12/2026"
+    FOOT = "ECOSISTEMA GOOGLE IA · MAPA 3: GOOGLE FLOW · TALLER PROGRESIVO LYRIA 4 (AI STUDIO / FLOW) · 26/12/2026"
 
-    # PÁGINA 1: PASOS 1 A 3 (BASE + CAPAS)
+    # PÁGINA 1: REGLAS REALES + ESCALERA PASOS 1 A 4
     pdf.new_page()
     pdf.header(
         "ECOSISTEMA GOOGLE IA  |  MAPA 3: GOOGLE FLOW  |  EJERCICIO PRÁCTICO LYRIA 4",
         1, 2,
-        "Taller Progresivo: De un Silbido a tu Canción",
-        "6 pasos prácticos para probar todas las funciones reales de Lyria 4 en Google Flow Music",
+        "Taller Progresivo: Del Silbido a la Ópera Sinfónica",
+        "Escalera validada en España en Google AI Studio -> Audio -> Lyria 4 (sin empezar de cero)",
         accent=PURPLE
     )
 
     y = pdf.h - 92
     y = pdf.draw_card(
         M, y, W,
-        "Preparación rápida (1 minuto · Gratis con créditos diarios)",
+        "4 Reglas Reales Validadas en España (Léelo antes de empezar)",
         [
-            ("Dónde entrar", "Abre Google Flow Music (labs.google/flow -> pestaña Flow Music, o flowmusic.app). Funciona como un chat con un 'Productor IA' (Producer) con chats paralelos, biblioteca y buscador."),
-            ("Tu materia prima", "Graba en el móvil un silbido o tarareo de 6 a 10 segundos (una melodía inventada por ti; no uses una canción comercial con derechos de autor)."),
-            ("Objetivo del ejercicio", "Empezar solo con tu voz y, paso a paso, añadir instrumentos, cambiar de estilo con tu propia voz, alargar la canción y afinar el resultado sin empezar nunca de cero."),
-        ],
-        accent=GREEN, bg=GREEN_SOFT, border=GREEN_BDR
-    )
-
-    y -= 13
-    y = pdf.draw_card(
-        M, y, W,
-        "PASO 1 · Sube tu silbido + letra corta (Voz a capella)",
-        [
-            ("Qué practicas", "Subir un audio propio (novedad de Lyria 4) y combinarlo con una letra corta y un tipo de voz."),
-            ("Acción", "Arrastra o sube el archivo de tu silbido al chat del Productor IA y escribe este prompt:"),
-            ("Prompt 1", "<<Usa mi silbido como melodía principal. Crea una canción breve en español, solo con voz femenina cálida a capella, sin ningún instrumento, usando esta letra: 'En la tarde tranquila suena una canción / que guarda recuerdos de mi corazón.'>>"),
-        ],
-        accent=PURPLE, bg=PURPLE_SOFT, border=PURPLE_BDR, bullet=False
-    )
-
-    y -= 13
-    y = pdf.draw_card(
-        M, y, W,
-        "PASO 2 · Construye la banda por capas (sin empezar de cero)",
-        [
-            ("Qué practicas", "Edición iterativa por capas: añadir un instrumento cada vez sobre la versión anterior (tarda ~20-30 s)."),
-            ("Turno A (Bajo)", "<<Mantén exactamente esta voz y melodía, y añade solo un bajo eléctrico suave y cálido.>>"),
-            ("Turno B (Batería)", "<<Ahora añade una batería acústica ligera y tranquila que acompañe el ritmo.>>"),
-            ("Turno C (Piano y atmósfera)", "<<Suma un piano acústico suave y unos acordes de fondo cálidos tipo jazz tranquilo.>>"),
-            ("Prueba extra (Quitar)", "<<Ahora quita la batería y los acordes: déjame solo la voz y un violín íntimo.>>"),
-        ],
-        accent=BLUE, bg=BLUE_SOFT, border=BLUE_BDR, bullet=False
-    )
-
-    y -= 13
-    y = pdf.draw_card(
-        M, y, W,
-        "PASO 3 · Cambia de género musical usando la misma melodía",
-        [
-            ("Qué practicas", "Transformación de estilo conservando tu melodía y tu letra (ideal para comparar géneros)."),
-            ("Opción A (Salsa)", "<<Convierte esta misma canción en una salsa alegre con sección de metales (dos trompetas, saxo y trombón).>>"),
-            ("Opción B (Ópera épica)", "<<Ahora conviértela en una ópera épica en español con voz de soprano y orquesta sinfónica completa.>>"),
-            ("Ojo al idioma", "A veces en estilos épicos la IA se cambia al inglés aunque la letra sea española. Si te pasa, respóndele: <<Me ha gustado, pero cántala estrictamente en español respetando mi letra.>>"),
-        ],
-        accent=AMBER, bg=AMBER_SOFT, border=AMBER_BDR, bullet=False
-    )
-
-    y -= 13
-    y = pdf.draw_card(
-        M, y, W,
-        "Truco del aula (no hagas todo a la vez)",
-        [
-            ("Un cambio por mensaje", "Pide una sola cosa cada vez (primero el bajo, luego la batería...). Así escuchas exactamente qué aporta cada instrumento y es mucho más fácil volver atrás."),
-        ],
-        accent=DARK, bg=CARD_BG, border=CARD_BDR, bullet=False
-    )
-
-    pdf.footer(FOOT)
-    pdf.end_page()
-
-    # PÁGINA 2: PASOS 4 A 6 (VOZ, DURACIÓN, EXTRAS Y LÍMITES)
-    pdf.new_page()
-    pdf.header(
-        "ECOSISTEMA GOOGLE IA  |  MAPA 3: GOOGLE FLOW  |  EJERCICIO PRÁCTICO LYRIA 4",
-        2, 2,
-        "Pasos Avanzados, Extras y Límites Reales",
-        "Dictado por voz, alargar temas, separar pistas (stems), efectos y qué estilos aún cuestan",
-        accent=PURPLE
-    )
-
-    y = pdf.h - 92
-    y = pdf.draw_card(
-        M, y, W,
-        "PASO 4 · Pide un estilo hablando por voz (sin teclear)",
-        [
-            ("Qué practicas", "Entrada por micrófono (pulsar para hablar) para dar instrucciones en español con naturalidad."),
-            ("Acción", "Pulsa el icono de micrófono/sonido dentro del chat y di en voz alta una petición concreta:"),
-            ("Ejemplo hablado", "<<Haz una versión estilo ranchera mexicana tradicional con trompetas y guitarrón, en español, con sentimiento y ritmo pausado.>>"),
-            ("Variante", "Prueba también: <<Versión tango argentino con bandoneón, íntima y melancólica.>> (Escucha si suena a tango auténtico o se acerca a un bolero.)"),
-        ],
-        accent=PURPLE, bg=PURPLE_SOFT, border=PURPLE_BDR, bullet=False
-    )
-
-    y -= 13
-    y = pdf.draw_card(
-        M, y, W,
-        "PASO 5 · Alarga tu canción a un tema completo",
-        [
-            ("Qué practicas", "Pasar de un clip corto (7-15 s) a una canción más larga con estrofa, estribillo y cierre."),
-            ("Prompt de ampliación", "<<Alarga esta canción hasta unos 2 minutos. Usa mi melodía como estribillo y crea una intro suave de 15 segundos, dos estrofas en español sobre un paseo al atardecer y un cierre tranquilo que se vaya apagando.>>"),
-            ("Nota", "Lyria 4 puede generar temas de hasta 5 minutos con calidad estéreo de estudio (48 kHz) y marca de agua invisible SynthID."),
-        ],
-        accent=BLUE, bg=BLUE_SOFT, border=BLUE_BDR, bullet=False
-    )
-
-    y -= 13
-    y = pdf.draw_card(
-        M, y, W,
-        "PASO 6 · Extras del Productor IA (Pistas, Efectos y Postal)",
-        [
-            ("Separar pistas (stems)", "Pídele: <<Sepárame esta canción en pistas independientes: voz por un lado y batería/música por otro.>> Muy útil para karaoke o acompañar con tu instrumento."),
-            ("Añadir efectos", "Pídele: <<Añade un toque de reverberación (reverb) suave a la voz como si cantara en un teatro pequeño.>>"),
-            ("Visual / Postal Musical", "Puedes pedirle un visualizador o descargar el MP3 (3 puntos -> Download) y montarlo en nuestro Constructor de Postal Musical (.mp4 de 30 s) con una foto familiar."),
-        ],
-        accent=GREEN, bg=GREEN_SOFT, border=GREEN_BDR, bullet=False
-    )
-
-    y -= 13
-    y = pdf.draw_card(
-        M, y, W,
-        "Qué todavía NO domina (Expectativas realistas para clase)",
-        [
-            ("Estilos muy regionales", "En las pruebas reales todavía flojea en bulería flamenca, cumbia colombiana y timba cubana (suele irse a salsa). El tango a veces suena más a tango-bolero."),
-            ("Pequeños despistes", "Puede colar coros aunque pidas 'solo voz', cantar en inglés con letra española (se corrige pidiéndolo de nuevo) o inventar la segunda mitad si tu silbido es demasiado corto."),
-            ("Frente a Suno", "Lyria 4 es más fácil y rápido de dirigir por chat y tiene gran calidad de sonido; en arreglos musicales complejos, Suno aún va un paso por delante."),
+            ("1. Dónde entrar", "Entra en Google AI Studio (aistudio.google.com) -> Audio -> Lyria 4. (En Flow Music algunas funciones de audio aún muestran 'no disponible en tu región')."),
+            ("2. SILBIDO sí, voz NO", "AI Studio bloquea el tarareo con voz ('Uploads with vocals are not allowed'). Graba un SILBIDO de 6-10 s (o sube un MP3 instrumental de piano/guitarra sin pista de voz)."),
+            ("3. Cero nombres de artistas", "NO escribas nombres de grupos ni cantantes reales (ej. Los Secretos, Eagles): el filtro los bloquea. Describe siempre época, estilo, emoción e instrumentos."),
+            ("4. Cuota diaria (2-3/día)", "Incluso con cuenta Google AI Pro, AI Studio aplica un límite propio muy corto (~2-3 generaciones/día) antes de pedir créditos API. Ve directo a la prueba que más te interese (no gastes turnos intermedios)."),
         ],
         accent=RED, bg=RED_SOFT, border=RED_BDR, alert_style=True
     )
@@ -311,13 +201,116 @@ def build():
     y -= 13
     y = pdf.draw_card(
         M, y, W,
-        "3 preguntas para comentar en clase al terminar",
+        "PRUEBA 1 · Sube tu silbido -> Canción acústica con voz",
         [
-            ("1", "¿Qué versión te ha emocionado más: la voz a capella, la banda de jazz, la salsa o la ópera?"),
-            ("2", "¿Te resultó más cómodo escribir los cambios o hablarle directamente por el micrófono?"),
-            ("3", "¿Para qué recuerdo familiar usarías una canción nacida de tu propio silbido o tarareo?"),
+            ("Objetivo", "Comprobar que Lyria 4 reconoce tu silbido y construye tu canción base en 45 segundos."),
+            ("Prompt 1", "<<Transforma este silbido en una balada acústica pop-rock melódica de finales de los años 70, con guitarras acústicas de doce cuerdas, bajo cálido, batería suave y voz emotiva en español. Duración: 45 segundos.>>"),
+        ],
+        accent=PURPLE, bg=PURPLE_SOFT, border=PURPLE_BDR, bullet=False
+    )
+
+    y -= 13
+    y = pdf.draw_card(
+        M, y, W,
+        "PRUEBA 2 · Quita la voz (Solo pista instrumental / karaoke)",
+        [
+            ("Objetivo", "Probar la edición por turnos (stems): conservar la música exacta y eliminar la voz."),
+            ("Prompt 2", "<<Mantén exactamente esta melodía y los mismos instrumentos, pero quita completamente la voz principal para dejar solo la versión instrumental.>>"),
+        ],
+        accent=BLUE, bg=BLUE_SOFT, border=BLUE_BDR, bullet=False
+    )
+
+    y -= 13
+    y = pdf.draw_card(
+        M, y, W,
+        "PRUEBA 3 · Cambia de género (Jazz íntimo y luego Salsa)",
+        [
+            ("Turno A (Jazz)", "<<Mantén mi melodía, pero transforma el arreglo en un jazz cálido de club nocturno con contrabajo, piano suave y escobillas.>>"),
+            ("Turno B (Salsa)", "<<Ahora conviértela en una salsa alegre y bailable con dos trompetas, saxo, trombón, piano montuno y percusión latina.>>"),
         ],
         accent=AMBER, bg=AMBER_SOFT, border=AMBER_BDR, bullet=False
+    )
+
+    y -= 13
+    y = pdf.draw_card(
+        M, y, W,
+        "PRUEBA 4 · Banda sonora cinematográfica (Creciendo)",
+        [
+            ("Objetivo", "Dar el salto de banda pequeña a sonido grande de película (orquesta moderna)."),
+            ("Prompt 4", "<<Conserva mi melodía principal y reimagínala como una banda sonora cinematográfica épica: empieza con un solo de violonchelo íntimo, entran cuerdas amplias y trompas francesas, y crece hasta un gran clímax con percusión sinfónica. Duración: 1 minuto.>>"),
+        ],
+        accent=GREEN, bg=GREEN_SOFT, border=GREEN_BDR, bullet=False
+    )
+
+    pdf.footer(FOOT)
+    pdf.end_page()
+
+    # PÁGINA 2: PASOS 5 A 7 (GRANDILOCUENTE SINFÓNICO + ÓPERA) + LÍMITES
+    pdf.new_page()
+    pdf.header(
+        "ECOSISTEMA GOOGLE IA  |  MAPA 3: GOOGLE FLOW  |  EJERCICIO PRÁCTICO LYRIA 4",
+        2, 2,
+        "Nivel Épico: Sinfónico, Ópera y Extras",
+        "Cómo llevar tu silbido hasta una gran ópera sinfónica con coro completo",
+        accent=PURPLE
+    )
+
+    y = pdf.h - 92
+    y = pdf.draw_card(
+        M, y, W,
+        "PRUEBA 5 · Ópera épica sinfónica con soprano (en español)",
+        [
+            ("Objetivo", "El gran momento espectacular del vídeo: tu melodía convertida en aria de ópera grandilocuente."),
+            ("Prompt 5", "<<Convierte esta misma melodía en una ópera épica y grandilocuente en español, con voz de soprano lírica potente, orquesta sinfónica completa (cuerdas, metales majestuosos, timbales y arpa) y reverberación de gran teatro de ópera. Duración: 1 minuto y 30 segundos.>>"),
+            ("Si canta en inglés", "Si en estilos épicos se cambia al inglés, respóndele: <<Me ha encantado la orquesta, pero cántala estrictamente en español con una soprano lírica.>>"),
+        ],
+        accent=PURPLE, bg=PURPLE_SOFT, border=PURPLE_BDR, bullet=False
+    )
+
+    y -= 13
+    y = pdf.draw_card(
+        M, y, W,
+        "PRUEBA 6 · Clímax monumental: Coro completo + Final de cine",
+        [
+            ("Objetivo", "Sumar un gran coro mixto y alargar la pieza para un final imponente tipo estreno en gran sala."),
+            ("Prompt 6", "<<Mantén la orquesta y la soprano, y añade un gran coro mixto épico en los últimos 30 segundos. Haz que la música crezca en intensidad hasta un acorde final monumental y largo, con sonido de sala de conciertos real en estéreo.>>"),
+        ],
+        accent=BLUE, bg=BLUE_SOFT, border=BLUE_BDR, bullet=False
+    )
+
+    y -= 13
+    y = pdf.draw_card(
+        M, y, W,
+        "PRUEBA 7 · Descarga y Postal Musical (o tu Logic Pro)",
+        [
+            ("Descarga", "Guarda el resultado que más te guste (MP3 o WAV 48 kHz) y, si quieres, únelo a una foto en el Constructor de Postal Musical (.mp4 de 30 s)."),
+            ("Con tus MP3 propios", "También puedes subir un MP3 instrumental exportado desde Logic Pro (sin pista de voz) y repetir esta misma escalera para producir tu propia composición."),
+        ],
+        accent=GREEN, bg=GREEN_SOFT, border=GREEN_BDR, bullet=False
+    )
+
+    y -= 13
+    y = pdf.draw_card(
+        M, y, W,
+        "Truco de oro + Expectativas realistas",
+        [
+            ("Un cambio por turno", "Pide una sola mejora por mensaje (primero quita la voz, luego cambia a orquesta, luego añade coro). Así escuchas el salto real de cada paso."),
+            ("Estilos regionales", "Aún flojea en bulería flamenca, cumbia y timba; brilla especialmente en acústico, jazz, cine y ópera sinfónica."),
+            ("Texto limpio al copiar", "Usa siempre los prompts de la última versión del PDF o pídelos en pantalla sin nombres de grupos reales."),
+        ],
+        accent=AMBER, bg=AMBER_SOFT, border=AMBER_BDR
+    )
+
+    y -= 13
+    y = pdf.draw_card(
+        M, y, W,
+        "3 preguntas para comentar en clase al terminar",
+        [
+            ("1", "¿Qué salto te sorprendió más: quitar la voz, pasar a jazz/salsa o llegar a la ópera sinfónica?"),
+            ("2", "¿Reconociste tu silbido original incluso debajo de toda la orquesta y el coro?"),
+            ("3", "¿Para qué recuerdo o celebración usarías una versión sinfónica nacida de un silbido tuyo?"),
+        ],
+        accent=DARK, bg=CARD_BG, border=CARD_BDR, bullet=False
     )
 
     y -= 12
