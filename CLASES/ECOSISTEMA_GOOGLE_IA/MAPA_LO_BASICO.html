@@ -7,13 +7,54 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at top, #1e293b 0%, #0f172a 72%); color: #f8fafc; min-height: 100vh; padding: 30px 18px 60px; }
-    .container { max-width: 1000px; margin: 0 auto; }
-    .back { display: inline-block; color: #7dd3fc; text-decoration: none; font-weight: 800; font-size: 0.98rem; margin-bottom: 16px; }
-    .hero { text-align: center; background: rgba(15,23,42,0.88); border: 1px solid rgba(56,189,248,0.45); border-radius: 20px; padding: 26px 22px; margin-bottom: 24px; }
-    .badge { display: inline-block; background: rgba(2,132,199,0.22); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); padding: 5px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 10px; }
-    h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); margin-bottom: 8px; }
-    .hero p { color: #cbd5e1; font-size: 0.98rem; line-height: 1.55; max-width: 740px; margin: 0 auto; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%); color: #f8fafc; min-height: 100vh; padding: 26px 18px 60px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .back { display: inline-block; color: #7dd3fc; text-decoration: none; font-weight: 800; font-size: 0.98rem; }
+    .view-switch { display: inline-flex; background: rgba(15,23,42,0.9); border: 1px solid rgba(148,163,184,0.35); border-radius: 999px; padding: 4px; gap: 4px; }
+    .vs-btn { border: none; background: transparent; color: #cbd5e1; font-weight: 800; font-size: 0.88rem; padding: 7px 15px; border-radius: 999px; cursor: pointer; }
+    .vs-btn.active { background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #fff; box-shadow: 0 2px 10px rgba(2,132,199,0.4); }
+    .hero { text-align: center; background: rgba(15,23,42,0.88); border: 1px solid rgba(56,189,248,0.45); border-radius: 20px; padding: 22px 20px; margin-bottom: 22px; }
+    .badge { display: inline-block; background: rgba(2,132,199,0.22); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); padding: 5px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 8px; }
+    h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 6px; }
+    .hero p { color: #cbd5e1; font-size: 0.96rem; line-height: 1.5; max-width: 760px; margin: 0 auto; }
+
+    /* ===== MAPA MENTAL ===== */
+    #mindmap-view { display: block; }
+    #cards-view { display: none; }
+    body.show-cards #mindmap-view { display: none; }
+    body.show-cards #cards-view { display: block; }
+    .mm-hub-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 8px; }
+    .mm-hub { background: linear-gradient(135deg, rgba(2,132,199,0.32), rgba(15,23,42,0.96)); border: 2px solid rgba(56,189,248,0.75); border-radius: 20px; padding: 14px 28px; text-align: center; box-shadow: 0 0 32px rgba(56,189,248,0.22); }
+    .mm-hub-title { font-size: 1.2rem; font-weight: 900; color: #fff; }
+    .mm-hub-sub { font-size: 0.84rem; color: #bae6fd; margin-top: 2px; }
+    .mm-stem { width: 3px; height: 22px; background: linear-gradient(to bottom, #38bdf8, rgba(148,163,184,0.4)); }
+    .mm-bar { width: 72%; height: 3px; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6, #fb923c); margin-bottom: 18px; }
+    .mm-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 800px) { .mm-branches { grid-template-columns: 1fr; } .mm-bar { width: 90%; } }
+    .mm-branch { background: rgba(15,23,42,0.88); border: 2px solid var(--bc, rgba(148,163,184,0.35)); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .mm-branch-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .mm-branch-title { font-size: 1rem; font-weight: 900; color: var(--bt, #fff); }
+    .mm-branch-count { font-size: 0.74rem; font-weight: 800; color: #cbd5e1; background: rgba(255,255,255,0.08); padding: 2px 9px; border-radius: 999px; }
+    .mm-node { width: 100%; text-align: left; background: rgba(30,41,59,0.94); border: 1.5px solid rgba(255,255,255,0.12); border-left: 4px solid var(--bc, #38bdf8); border-radius: 12px; padding: 12px 14px; color: #f8fafc; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease; }
+    .mm-node:hover { transform: translateX(3px); background: rgba(51,65,85,0.96); border-color: var(--bc, #38bdf8); }
+    .mm-node-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .mm-num { background: rgba(255,255,255,0.12); color: #fde047; border: 1px solid rgba(253,224,71,0.45); border-radius: 7px; padding: 2px 7px; font-size: 0.8rem; font-weight: 900; flex-shrink: 0; }
+    .mm-label { font-size: 0.94rem; font-weight: 700; line-height: 1.3; }
+    .mm-sub { display: block; font-size: 0.76rem; color: #94a3b8; font-weight: 600; margin-top: 2px; }
+    .mm-arrow { color: #94a3b8; font-size: 0.9rem; flex-shrink: 0; }
+    .mm-hint { text-align: center; color: #94a3b8; font-size: 0.88rem; margin-top: 18px; }
+
+    /* ===== MODAL ===== */
+    .mm-modal { position: fixed; inset: 0; background: rgba(2,6,23,0.82); backdrop-filter: blur(6px); display: none; align-items: flex-start; justify-content: center; padding: 26px 16px 40px; overflow-y: auto; z-index: 9999; }
+    .mm-modal.open { display: flex; }
+    .mm-modal-inner { width: 100%; max-width: 860px; }
+    .mm-modal-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+    .mm-close { background: #dc2626; color: #fff; border: 1px solid #f87171; border-radius: 10px; padding: 8px 16px; font-weight: 900; font-size: 0.9rem; cursor: pointer; }
+    .mm-close:hover { filter: brightness(1.1); }
+    .mm-modal-slot .card { box-shadow: 0 20px 60px rgba(0,0,0,0.55); }
+
+    /* ===== TARJETAS ===== */
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     .subgrid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 4px; }
     .subcard { background: rgba(15,23,42,0.82); border: 2px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
@@ -21,7 +62,7 @@
     .subcard p { font-size: 0.88rem; color: #cbd5e1; line-height: 1.48; }
     @media (max-width: 820px) { .subgrid-3 { grid-template-columns: 1fr; } }
     @media (max-width: 740px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: rgba(30,41,59,0.94); border: 2px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; scroll-margin-top: 20px; }
+    .card { background: rgba(30,41,59,0.96); border: 2px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; scroll-margin-top: 20px; }
     .card-full { grid-column: 1 / -1; }
     .card-num { display: inline-block; background: rgba(255,255,255,0.14); color: #fde047; border: 1px solid rgba(253,224,71,0.45); border-radius: 7px; padding: 1px 8px; font-size: 0.84rem; font-weight: 900; margin-right: 6px; vertical-align: middle; }
     .c-red { border-color: rgba(248,113,113,0.55); }
@@ -54,174 +95,309 @@
 </head>
 <body>
   <div class="container">
-    <a href="MAPA_ECOSISTEMA_GOOGLE_IA.html?v=20261226" class="back">← Volver a Curso IA</a>
-
-    <div class="hero">
-      <div class="badge">1. HERRAMIENTAS BASE · 9 TARJETAS INDEPENDIENTES</div>
-      <h1>🧰 1. Herramientas Base</h1>
-      <p>Una tarjeta para <strong>cada herramienta por separado</strong> (sin mezclarlas), con su guía y su ejercicio propio de ejemplo. Cuando ya quieras combinar varias herramientas en proyectos reales, pasa a <a href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261226" style="color:#86efac; font-weight:800;">2. Talleres y Proyectos →</a></p>
+    <div class="topbar">
+      <a href="MAPA_ECOSISTEMA_GOOGLE_IA.html?v=20261226c" class="back">← Volver a Curso IA</a>
+      <div class="view-switch" role="tablist" aria-label="Cambiar vista">
+        <button type="button" class="vs-btn active" id="btn-map" onclick="setView('map')">🧠 Vista Mapa</button>
+        <button type="button" class="vs-btn" id="btn-cards" onclick="setView('cards')">📋 Vista Tarjetas</button>
+      </div>
     </div>
 
-    <div class="grid">
-      <!-- 1. SEGURIDAD Y CUENTA -->
-      <div class="card c-red" id="seguridad">
-        <div>
-          <span class="tag" style="background:#dc2626;">TRANSVERSAL · IMPRESCINDIBLE</span>
-          <h2><span class="card-num">#1</span>🛡️ Seguridad y Cuenta Google</h2>
-          <p>Protege tu cuenta, evita compartir datos bancarios o médicos con tu nombre, detecta bulos y elige qué plan te conviene (Gratis vs. AI Plus vs. Pro).</p>
+    <div class="hero">
+      <div class="badge">1. HERRAMIENTAS BASE · 9 HERRAMIENTAS PURAS</div>
+      <h1>🧰 1. Herramientas Base</h1>
+      <p>Pulsa cualquier herramienta del mapa para abrir su guía y ejemplo propio. Cuando quieras combinar varias en proyectos reales, ve a <a href="MAPA_TALLERES_Y_PROYECTOS.html?v=20261226c" style="color:#86efac; font-weight:800;">2. Talleres y Proyectos →</a></p>
+    </div>
+
+    <!-- VISTA MAPA MENTAL -->
+    <div id="mindmap-view">
+      <div class="mm-hub-wrap">
+        <div class="mm-hub">
+          <div class="mm-hub-title">🧰 Ecosistema Google IA</div>
+          <div class="mm-hub-sub">9 herramientas organizadas en 4 ramas</div>
         </div>
-        <div class="btn-group">
-          <a href="1.%20GEMINI/1.%20INFO-012_Seguridad_Digital_Practica_para_Alumnos.pdf?v=20261213g" target="_blank" rel="noopener noreferrer" class="btn btn-red">📄 Guía de Seguridad Digital (PDF) ↗</a>
-          <a href="1.%20GEMINI/ANONIMIZADOR_LOCAL.html?v=20261225e" target="_blank" rel="noopener noreferrer" class="btn btn-green">🛡️ Anonimizador Local v1.9 (PDF Automático · Offline) ↗</a>
-          <a href="1.%20GEMINI/GUIA_GOOGLE_AI_PLUS_VS_GRATIS_Y_PRO.pdf?v=20261214" target="_blank" rel="noopener noreferrer" class="btn btn-outline">💶 Comparativa Gratis vs. AI Plus vs. Pro (PDF) ↗</a>
-        </div>
+        <div class="mm-stem"></div>
+        <div class="mm-bar"></div>
       </div>
 
-      <!-- 2. GEMINI -->
-      <div class="card c-blue" id="gemini">
-        <div>
-          <span class="tag" style="background:#2563eb;">HERRAMIENTA · CHAT Y ARCHIVOS</span>
-          <h2><span class="card-num">#2</span>✨ Gemini (PC, Móvil y Archivos)</h2>
-          <p>Cómo empezar desde cero en ordenador o móvil, usar Gmail/Buscador, crear o corregir archivos gratis dentro del chat y elegir bien el modelo.</p>
+      <div class="mm-branches">
+        <!-- RAMA 1 -->
+        <div class="mm-branch" style="--bc:#38bdf8; --bt:#bae6fd;">
+          <div class="mm-branch-head">
+            <span class="mm-branch-title">🛡️ Base y Chat Diario</span>
+            <span class="mm-branch-count">2 herramientas</span>
+          </div>
+          <button type="button" class="mm-node" data-card="seguridad"><span class="mm-node-left"><span class="mm-num">#1</span><span class="mm-label">🛡️ Seguridad y Cuenta Google<span class="mm-sub">Anonimizador Local v1.9 · Planes</span></span></span><span class="mm-arrow">↗</span></button>
+          <button type="button" class="mm-node" data-card="gemini"><span class="mm-node-left"><span class="mm-num">#2</span><span class="mm-label">✨ Gemini (PC, Móvil y Archivos)<span class="mm-sub">Chat, Gmail, Buscador y Modelos</span></span></span><span class="mm-arrow">↗</span></button>
         </div>
-        <div class="btn-group">
-          <a href="../1.%20INTRODUCCION_GEMINI/MAPA_CLASE_1_GEMINI.html?v=20261214" target="_blank" rel="noopener noreferrer" class="btn btn-blue">📱 Primeros Pasos en PC y Móvil ↗</a>
-          <a href="1.%20GEMINI/GUIA_CREAR_EDITAR_ARCHIVOS_GEMINI.pdf?v=20261220" target="_blank" rel="noopener noreferrer" class="btn btn-green">📝 Crear y Editar Archivos Gratis en el Chat (PDF) ↗</a>
-          <a href="1.%20GEMINI/CHULETA_MODELOS_GEMINI_CARA_A_CARA.pdf?v=20261220" target="_blank" rel="noopener noreferrer" class="btn btn-outline">⚖️ Chuleta de Modelos (Gratis vs. Pro) (PDF) ↗</a>
-          <a href="1.%20GEMINI/1.%20INFO-003_Novedades_Gemini_Gmail_y_Buscador_IA.pdf?v=20261213g" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📧 Gemini en Gmail y Buscador (PDF) ↗</a>
+
+        <!-- RAMA 2 -->
+        <div class="mm-branch" style="--bc:#a78bfa; --bt:#ddd6fe;">
+          <div class="mm-branch-head">
+            <span class="mm-branch-title">🎙️ Voz y Estudio con Documentos</span>
+            <span class="mm-branch-count">3 herramientas</span>
+          </div>
+          <button type="button" class="mm-node" data-card="gemini-live"><span class="mm-node-left"><span class="mm-num">#3</span><span class="mm-label">📱 Gemini Live<span class="mm-sub">Voz y cámara en tiempo real</span></span></span><span class="mm-arrow">↗</span></button>
+          <button type="button" class="mm-node" data-card="notebooklm"><span class="mm-node-left"><span class="mm-num">#4</span><span class="mm-label">📓 NotebookLM<span class="mm-sub">Tus PDFs, citas y Audio Inmersivo</span></span></span><span class="mm-arrow">↗</span></button>
+          <button type="button" class="mm-node" data-card="ai-studio"><span class="mm-node-left"><span class="mm-num">#8</span><span class="mm-label">🎙️ Google AI Studio<span class="mm-sub">Voces realistas y Duplex 1</span></span></span><span class="mm-arrow">↗</span></button>
+        </div>
+
+        <!-- RAMA 3 -->
+        <div class="mm-branch" style="--bc:#f472b6; --bt:#fbcfe8;">
+          <div class="mm-branch-head">
+            <span class="mm-branch-title">🎬 Imagen, Vídeo y Música</span>
+            <span class="mm-branch-count">3 herramientas</span>
+          </div>
+          <button type="button" class="mm-node" data-card="nano-banana"><span class="mm-node-left"><span class="mm-num">#5</span><span class="mm-label">🍌 Nano Banana 3<span class="mm-sub">Imágenes gratis (0 puntos)</span></span></span><span class="mm-arrow">↗</span></button>
+          <button type="button" class="mm-node" data-card="flow-video"><span class="mm-node-left"><span class="mm-num">#6</span><span class="mm-label">🎬 Google Flow Vídeo<span class="mm-sub">Clips 15 s con sonido y cámara</span></span></span><span class="mm-arrow">↗</span></button>
+          <button type="button" class="mm-node" data-card="flow-music"><span class="mm-node-left"><span class="mm-num">#7</span><span class="mm-label">🎵 Google Flow Music<span class="mm-sub">Bandas sonoras de época en MP3</span></span></span><span class="mm-arrow">↗</span></button>
+        </div>
+
+        <!-- RAMA 4 -->
+        <div class="mm-branch" style="--bc:#fb923c; --bt:#fed7aa;">
+          <div class="mm-branch-head">
+            <span class="mm-branch-title">🚀 Crear Apps y Webs en tu PC</span>
+            <span class="mm-branch-count">3 partes</span>
+          </div>
+          <button type="button" class="mm-node" data-card="antigravity"><span class="mm-node-left"><span class="mm-num">#9</span><span class="mm-label">🚀 Antigravity (IDE, GitHub y Terminal)<span class="mm-sub">9.1 Kit ZIP v1.9 · 9.2 GitHub Pages · 9.3 Terminal</span></span></span><span class="mm-arrow">↗</span></button>
         </div>
       </div>
+      <div class="mm-hint">💡 Pulsa cualquier herramienta para ver sus guías y enlaces. Arriba puedes cambiar a <strong>📋 Vista Tarjetas</strong> si prefieres verlo todo desplegado.</div>
+    </div>
 
-      <!-- 3. GEMINI LIVE -->
-      <div class="card c-cyan" id="gemini-live">
-        <div>
-          <span class="tag" style="background:#0284c7;">HERRAMIENTA · VOZ Y CÁMARA EN MÓVIL</span>
-          <h2><span class="card-num">#3</span>📱 Gemini Live</h2>
-          <p>Conversa de viva voz y enséñale cosas con la cámara del móvil en tiempo real, con ejemplos sencillos para el día a día.</p>
-        </div>
-        <div class="btn-group">
-          <a href="1.%20GEMINI/GUIA_GEMINI_LIVE_VOZ_CAMARA.pdf?v=20261222b" target="_blank" rel="noopener noreferrer" class="btn btn-cyan">📱 Guía y Ejemplos: Gemini Live Voz y Cámara (PDF) ↗</a>
-        </div>
-      </div>
-
-      <!-- 4. NOTEBOOKLM -->
-      <div class="card c-purple" id="notebooklm">
-        <div>
-          <span class="tag" style="background:#7c3aed;">HERRAMIENTA · TUS DOCUMENTOS</span>
-          <h2><span class="card-num">#4</span>📓 NotebookLM</h2>
-          <p>Sube tus PDFs, textos o vídeos para preguntar <strong>sin invenciones</strong>, con citas exactas y su <strong>Audio Inmersivo</strong>. Incluye las 3 fuentes del ejercicio base <strong>Apolo 11</strong>.</p>
-        </div>
-        <div class="btn-group">
-          <a href="2.%20GEMINI_NOTEBOOK/GUIA_COMPLETA_ALUMNO_NOTEBOOKLM_Y_PRACTICAS.pdf?v=20261213" target="_blank" rel="noopener noreferrer" class="btn btn-purple">📘 Guía Completa de NotebookLM (PDF) ↗</a>
-          <a href="2.%20GEMINI_NOTEBOOK/GUIA_AUDIO_INMERSIVO_NOTEBOOKLM.pdf?v=20261217" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📻 Audio Inmersivo: Tu Programa de Radio (PDF) ↗</a>
-          <a href="2.%20GEMINI_NOTEBOOK/2.%20PRACTICA/2.%20FUENTES%20PARA%20EL%20EJEMPLO/%2A.EJEMPLO_A_FUENTE_HISTORIA_APOLO_11.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🚀 Apolo 11 · Fuente 1: Historia (PDF) ↗</a>
-          <a href="2.%20GEMINI_NOTEBOOK/2.%20PRACTICA/2.%20FUENTES%20PARA%20EL%20EJEMPLO/%2A.EJEMPLO_A_FUENTE_TEXTO_RECUERDO_LUNA_1969.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline">✍️ Apolo 11 · Fuente 2: Recuerdo 1969 (TXT) ↗</a>
-          <a href="2.%20GEMINI_NOTEBOOK/2.%20PRACTICA/2.%20FUENTES%20PARA%20EL%20EJEMPLO/%2A.EJEMPLO_A_FUENTE_ENLACE_YOUTUBE_APOLO_11.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline">▶️ Apolo 11 · Fuente 3: Enlace YouTube (TXT) ↗</a>
-        </div>
-      </div>
-
-      <!-- 5. NANO BANANA 3 -->
-      <div class="card c-yellow" id="nano-banana">
-        <div>
-          <span class="tag" style="background:#b45309;">HERRAMIENTA · IMÁGENES</span>
-          <h2><span class="card-num">#5</span>🍌 Nano Banana 3 (Imágenes)</h2>
-          <p>Aprende a crear y editar imágenes fijas de calidad sin gastar puntos, con 8 ejercicios guiados paso a paso.</p>
-        </div>
-        <div class="btn-group">
-          <a href="3.%20GOOGLE_FLOW/EJERCICIOS_NANO_BANANA_3_GRATIS_FLOW.pdf?v=20261219" target="_blank" rel="noopener noreferrer" class="btn btn-amber">🍌 Guía + 8 Ejercicios Gratis 0 Puntos (PDF) ↗</a>
-        </div>
-      </div>
-
-      <!-- 6. GOOGLE FLOW VÍDEO -->
-      <div class="card c-rose" id="flow-video">
-        <div>
-          <span class="tag" style="background:#e11d48;">HERRAMIENTA · VÍDEO CON SONIDO</span>
-          <h2><span class="card-num">#6</span>🎬 Google Flow Vídeo</h2>
-          <p>Crea clips cortos de vídeo con sonido (Omni 1.2 Flash), controla los 4 movimientos de cámara y elige entre 17 estilos visuales.</p>
-        </div>
-        <div class="btn-group">
-          <a href="3.%20GOOGLE_FLOW/GUIA_FLOW_OMNI_1_2_FLASH_VIDEO_AUDIO.pdf?v=20261213" target="_blank" rel="noopener noreferrer" class="btn btn-rose">🎥 Guía Vídeo 15 s con Sonido (PDF) ↗</a>
-          <a href="3.%20GOOGLE_FLOW/2.%20INFO-003B_Taller_Google_Flow_Camara_Cinematica.pdf?v=20261213g" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🎬 4 Movimientos de Cámara + Curro Jiménez (PDF) ↗</a>
-          <a href="3.%20GOOGLE_FLOW/CHULETA_17_ESTILOS_ANIMACION_FLOW.pdf?v=20261219" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🎨 Chuleta: 17 Estilos de Animación (PDF) ↗</a>
-        </div>
-      </div>
-
-      <!-- 7. GOOGLE FLOW MUSIC -->
-      <div class="card c-pink" id="flow-music">
-        <div>
-          <span class="tag" style="background:#be185d;">HERRAMIENTA · MÚSICA 15 S</span>
-          <h2><span class="card-num">#7</span>🎵 Google Flow Music</h2>
-          <p>Crea pequeñas bandas sonoras de época (15 segundos) y descárgalas en MP3. Para unirlas con fotos en una Postal, ve al <em>Taller #4</em>.</p>
-        </div>
-        <div class="btn-group">
-          <a href="3.%20GOOGLE_FLOW/1B.%20INFO-004B_Taller_Google_Music_AI_Banda_Sonora.pdf?v=20261213g" target="_blank" rel="noopener noreferrer" class="btn btn-pink">🎵 Guía y Ejemplo: Flow Music (PDF) ↗</a>
-        </div>
-      </div>
-
-      <!-- 8. GOOGLE AI STUDIO -->
-      <div class="card c-teal" id="ai-studio">
-        <div>
-          <span class="tag" style="background:#0f766e;">HERRAMIENTA · VOCES Y DIÁLOGOS</span>
-          <h2><span class="card-num">#8</span>🎙️ Google AI Studio (Voces y Duplex)</h2>
-          <p>Genera voces realistas y diálogos naturales gratis, o ensaya conversaciones difíciles en voz alta con Duplex 1.</p>
-        </div>
-        <div class="btn-group">
-          <a href="1.%20GEMINI/1.%20INFO-009_Generador_Voz_Realista_Google_AI_Studio.pdf?v=20261216b" target="_blank" rel="noopener noreferrer" class="btn btn-teal">🎙️ Voces y Diálogos en AI Studio (PDF) ↗</a>
-          <a href="1.%20GEMINI/GUIA_ENSAYAR_CONVERSACIONES_GEMINI_DUPLEX.pdf?v=20261221b" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🎤 Ensaya Conversaciones Difíciles · Duplex 1 (PDF) ↗</a>
-        </div>
-      </div>
-
-      <!-- 9. ANTIGRAVITY (ANCHO COMPLETO CON 3 SUBTARJETAS: 9.1, 9.2, 9.3) -->
-      <div class="card card-full c-orange" id="antigravity">
-        <div>
-          <span class="tag" style="background:#ea580c;">HERRAMIENTA · EN TU ORDENADOR · 3 PARTES</span>
-          <h2><span class="card-num">#9</span>🚀 Antigravity (IDE, GitHub y Terminal)</h2>
-          <p>Todo lo necesario para trabajar con Antigravity en tu ordenador: empieza por <strong>9.1</strong> (instalación y Kit ZIP) y usa <strong>9.2</strong> y <strong>9.3</strong> cuando vayas a publicar tus webs en internet o trabajar con la Terminal.</p>
+    <!-- VISTA TARJETAS -->
+    <div id="cards-view">
+      <div class="grid">
+        <!-- 1. SEGURIDAD Y CUENTA -->
+        <div class="card c-red" id="seguridad">
+          <div>
+            <span class="tag" style="background:#dc2626;">TRANSVERSAL · IMPRESCINDIBLE</span>
+            <h2><span class="card-num">#1</span>🛡️ Seguridad y Cuenta Google</h2>
+            <p>Protege tu cuenta, evita compartir datos bancarios o médicos con tu nombre, detecta bulos y elige qué plan te conviene (Gratis vs. AI Plus vs. Pro).</p>
+          </div>
+          <div class="btn-group">
+            <a href="1.%20GEMINI/1.%20INFO-012_Seguridad_Digital_Practica_para_Alumnos.pdf?v=20261213g" target="_blank" rel="noopener noreferrer" class="btn btn-red">📄 Guía de Seguridad Digital (PDF) ↗</a>
+            <a href="1.%20GEMINI/ANONIMIZADOR_LOCAL.html?v=20261225e" target="_blank" rel="noopener noreferrer" class="btn btn-green">🛡️ Anonimizador Local v1.9 (PDF Automático · Offline) ↗</a>
+            <a href="1.%20GEMINI/GUIA_GOOGLE_AI_PLUS_VS_GRATIS_Y_PRO.pdf?v=20261214" target="_blank" rel="noopener noreferrer" class="btn btn-outline">💶 Comparativa Gratis vs. AI Plus vs. Pro (PDF) ↗</a>
+          </div>
         </div>
 
-        <div class="subgrid-3">
-          <!-- 9.1 -->
-          <div class="subcard" style="border-color: rgba(251,146,60,0.65);">
-            <div>
-              <span class="tag" style="background:#ea580c;">BÁSICO · KIT ZIP v1.9</span>
-              <h3><span class="card-num">9.1</span>🚀 Instalación y Kit ZIP</h3>
-              <p>Instálalo una vez, descomprime tu <strong>Kit ZIP</strong> en Documentos y aprende a manejarlo (y a decirle <em>«Actualiza mi Core»</em>).</p>
-            </div>
-            <div class="btn-group">
-              <a href="4.%20ANTIGRAVITY/01.%20GUIA_INSTALACION_Y_PRIMEROS_PASOS_ANTIGRAVITY.pdf?v=20261223c" target="_blank" rel="noopener noreferrer" class="btn btn-blue">📄 01. Guía de Instalación (PDF) ↗</a>
-              <a href="4.%20ANTIGRAVITY/GUIA_DESCARGA_Y_ACTUALIZACION_KIT.html?v=20261225e" target="_blank" rel="noopener noreferrer" class="btn btn-green">🔄 02. Actualizar Kit (v1.9) ➔</a>
-              <a href="4.%20ANTIGRAVITY/GUIA_ANTIGRAVITY_3_0_NOVEDADES.pdf?v=20261220b" target="_blank" rel="noopener noreferrer" class="btn btn-outline">⚡ Novedades 3.0 + Helium (PDF) ↗</a>
-              <a href="4.%20ANTIGRAVITY/%2A.App_SIMULACION.html?v=20261214" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🖥️ Simulador de 5 Vistas (HTML) ↗</a>
-              <a href="4.%20ANTIGRAVITY/ARQUITECTURA_Y_SOLUCIONES_ANTIGRAVITY.pdf?v=20261214" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📘 Manual Completo del Core (PDF) ↗</a>
-            </div>
+        <!-- 2. GEMINI -->
+        <div class="card c-blue" id="gemini">
+          <div>
+            <span class="tag" style="background:#2563eb;">HERRAMIENTA · CHAT Y ARCHIVOS</span>
+            <h2><span class="card-num">#2</span>✨ Gemini (PC, Móvil y Archivos)</h2>
+            <p>Cómo empezar desde cero en ordenador o móvil, usar Gmail/Buscador, crear o corregir archivos gratis dentro del chat y elegir bien el modelo.</p>
+          </div>
+          <div class="btn-group">
+            <a href="../1.%20INTRODUCCION_GEMINI/MAPA_CLASE_1_GEMINI.html?v=20261214" target="_blank" rel="noopener noreferrer" class="btn btn-blue">📱 Primeros Pasos en PC y Móvil ↗</a>
+            <a href="1.%20GEMINI/GUIA_CREAR_EDITAR_ARCHIVOS_GEMINI.pdf?v=20261220" target="_blank" rel="noopener noreferrer" class="btn btn-green">📝 Crear y Editar Archivos Gratis en el Chat (PDF) ↗</a>
+            <a href="1.%20GEMINI/CHULETA_MODELOS_GEMINI_CARA_A_CARA.pdf?v=20261220" target="_blank" rel="noopener noreferrer" class="btn btn-outline">⚖️ Chuleta de Modelos (Gratis vs. Pro) (PDF) ↗</a>
+            <a href="1.%20GEMINI/1.%20INFO-003_Novedades_Gemini_Gmail_y_Buscador_IA.pdf?v=20261213g" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📧 Gemini en Gmail y Buscador (PDF) ↗</a>
+          </div>
+        </div>
+
+        <!-- 3. GEMINI LIVE -->
+        <div class="card c-cyan" id="gemini-live">
+          <div>
+            <span class="tag" style="background:#0284c7;">HERRAMIENTA · VOZ Y CÁMARA EN MÓVIL</span>
+            <h2><span class="card-num">#3</span>📱 Gemini Live</h2>
+            <p>Conversa de viva voz y enséñale cosas con la cámara del móvil en tiempo real, con ejemplos sencillos para el día a día.</p>
+          </div>
+          <div class="btn-group">
+            <a href="1.%20GEMINI/GUIA_GEMINI_LIVE_VOZ_CAMARA.pdf?v=20261222b" target="_blank" rel="noopener noreferrer" class="btn btn-cyan">📱 Guía y Ejemplos: Gemini Live Voz y Cámara (PDF) ↗</a>
+          </div>
+        </div>
+
+        <!-- 4. NOTEBOOKLM -->
+        <div class="card c-purple" id="notebooklm">
+          <div>
+            <span class="tag" style="background:#7c3aed;">HERRAMIENTA · TUS DOCUMENTOS</span>
+            <h2><span class="card-num">#4</span>📓 NotebookLM</h2>
+            <p>Sube tus PDFs, textos o vídeos para preguntar <strong>sin invenciones</strong>, con citas exactas y su <strong>Audio Inmersivo</strong>. Incluye las 3 fuentes del ejercicio base <strong>Apolo 11</strong>.</p>
+          </div>
+          <div class="btn-group">
+            <a href="2.%20GEMINI_NOTEBOOK/GUIA_COMPLETA_ALUMNO_NOTEBOOKLM_Y_PRACTICAS.pdf?v=20261213" target="_blank" rel="noopener noreferrer" class="btn btn-purple">📘 Guía Completa de NotebookLM (PDF) ↗</a>
+            <a href="2.%20GEMINI_NOTEBOOK/GUIA_AUDIO_INMERSIVO_NOTEBOOKLM.pdf?v=20261217" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📻 Audio Inmersivo: Tu Programa de Radio (PDF) ↗</a>
+            <a href="2.%20GEMINI_NOTEBOOK/2.%20PRACTICA/2.%20FUENTES%20PARA%20EL%20EJEMPLO/%2A.EJEMPLO_A_FUENTE_HISTORIA_APOLO_11.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🚀 Apolo 11 · Fuente 1: Historia (PDF) ↗</a>
+            <a href="2.%20GEMINI_NOTEBOOK/2.%20PRACTICA/2.%20FUENTES%20PARA%20EL%20EJEMPLO/%2A.EJEMPLO_A_FUENTE_TEXTO_RECUERDO_LUNA_1969.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline">✍️ Apolo 11 · Fuente 2: Recuerdo 1969 (TXT) ↗</a>
+            <a href="2.%20GEMINI_NOTEBOOK/2.%20PRACTICA/2.%20FUENTES%20PARA%20EL%20EJEMPLO/%2A.EJEMPLO_A_FUENTE_ENLACE_YOUTUBE_APOLO_11.txt" target="_blank" rel="noopener noreferrer" class="btn btn-outline">▶️ Apolo 11 · Fuente 3: Enlace YouTube (TXT) ↗</a>
+          </div>
+        </div>
+
+        <!-- 5. NANO BANANA 3 -->
+        <div class="card c-yellow" id="nano-banana">
+          <div>
+            <span class="tag" style="background:#b45309;">HERRAMIENTA · IMÁGENES</span>
+            <h2><span class="card-num">#5</span>🍌 Nano Banana 3 (Imágenes)</h2>
+            <p>Aprende a crear y editar imágenes fijas de calidad sin gastar puntos, con 8 ejercicios guiados paso a paso.</p>
+          </div>
+          <div class="btn-group">
+            <a href="3.%20GOOGLE_FLOW/EJERCICIOS_NANO_BANANA_3_GRATIS_FLOW.pdf?v=20261219" target="_blank" rel="noopener noreferrer" class="btn btn-amber">🍌 Guía + 8 Ejercicios Gratis 0 Puntos (PDF) ↗</a>
+          </div>
+        </div>
+
+        <!-- 6. GOOGLE FLOW VÍDEO -->
+        <div class="card c-rose" id="flow-video">
+          <div>
+            <span class="tag" style="background:#e11d48;">HERRAMIENTA · VÍDEO CON SONIDO</span>
+            <h2><span class="card-num">#6</span>🎬 Google Flow Vídeo</h2>
+            <p>Crea clips cortos de vídeo con sonido (Omni 1.2 Flash), controla los 4 movimientos de cámara y elige entre 17 estilos visuales.</p>
+          </div>
+          <div class="btn-group">
+            <a href="3.%20GOOGLE_FLOW/GUIA_FLOW_OMNI_1_2_FLASH_VIDEO_AUDIO.pdf?v=20261213" target="_blank" rel="noopener noreferrer" class="btn btn-rose">🎥 Guía Vídeo 15 s con Sonido (PDF) ↗</a>
+            <a href="3.%20GOOGLE_FLOW/2.%20INFO-003B_Taller_Google_Flow_Camara_Cinematica.pdf?v=20261213g" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🎬 4 Movimientos de Cámara + Curro Jiménez (PDF) ↗</a>
+            <a href="3.%20GOOGLE_FLOW/CHULETA_17_ESTILOS_ANIMACION_FLOW.pdf?v=20261219" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🎨 Chuleta: 17 Estilos de Animación (PDF) ↗</a>
+          </div>
+        </div>
+
+        <!-- 7. GOOGLE FLOW MUSIC -->
+        <div class="card c-pink" id="flow-music">
+          <div>
+            <span class="tag" style="background:#be185d;">HERRAMIENTA · MÚSICA 15 S</span>
+            <h2><span class="card-num">#7</span>🎵 Google Flow Music</h2>
+            <p>Crea pequeñas bandas sonoras de época (15 segundos) y descárgalas en MP3. Para unirlas con fotos en una Postal, ve al <em>Taller #11</em>.</p>
+          </div>
+          <div class="btn-group">
+            <a href="3.%20GOOGLE_FLOW/1B.%20INFO-004B_Taller_Google_Music_AI_Banda_Sonora.pdf?v=20261213g" target="_blank" rel="noopener noreferrer" class="btn btn-pink">🎵 Guía y Ejemplo: Flow Music (PDF) ↗</a>
+          </div>
+        </div>
+
+        <!-- 8. GOOGLE AI STUDIO -->
+        <div class="card c-teal" id="ai-studio">
+          <div>
+            <span class="tag" style="background:#0f766e;">HERRAMIENTA · VOCES Y DIÁLOGOS</span>
+            <h2><span class="card-num">#8</span>🎙️ Google AI Studio (Voces y Duplex)</h2>
+            <p>Genera voces realistas y diálogos naturales gratis, o ensaya conversaciones difíciles en voz alta con Duplex 1.</p>
+          </div>
+          <div class="btn-group">
+            <a href="1.%20GEMINI/1.%20INFO-009_Generador_Voz_Realista_Google_AI_Studio.pdf?v=20261216b" target="_blank" rel="noopener noreferrer" class="btn btn-teal">🎙️ Voces y Diálogos en AI Studio (PDF) ↗</a>
+            <a href="1.%20GEMINI/GUIA_ENSAYAR_CONVERSACIONES_GEMINI_DUPLEX.pdf?v=20261221b" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🎤 Ensaya Conversaciones Difíciles · Duplex 1 (PDF) ↗</a>
+          </div>
+        </div>
+
+        <!-- 9. ANTIGRAVITY (ANCHO COMPLETO CON 3 SUBTARJETAS: 9.1, 9.2, 9.3) -->
+        <div class="card card-full c-orange" id="antigravity">
+          <div>
+            <span class="tag" style="background:#ea580c;">HERRAMIENTA · EN TU ORDENADOR · 3 PARTES</span>
+            <h2><span class="card-num">#9</span>🚀 Antigravity (IDE, GitHub y Terminal)</h2>
+            <p>Todo lo necesario para trabajar con Antigravity en tu ordenador: empieza por <strong>9.1</strong> (instalación y Kit ZIP) y usa <strong>9.2</strong> y <strong>9.3</strong> cuando vayas a publicar tus webs en internet o trabajar con la Terminal.</p>
           </div>
 
-          <!-- 9.2 -->
-          <div class="subcard" style="border-color: rgba(74,222,128,0.6);">
-            <div>
-              <span class="tag" style="background:#16a34a;">AVANZADOS · TU WEB EN INTERNET</span>
-              <h3><span class="card-num">9.2</span>🐙 GitHub y GitHub Pages</h3>
-              <p>Publica tus <strong>webs, juegos y proyectos</strong> en un enlace real <code>https://</code> gratis (con casi todo automatizado por Antigravity).</p>
+          <div class="subgrid-3">
+            <!-- 9.1 -->
+            <div class="subcard" style="border-color: rgba(251,146,60,0.65);">
+              <div>
+                <span class="tag" style="background:#ea580c;">BÁSICO · KIT ZIP v1.9</span>
+                <h3><span class="card-num">9.1</span>🚀 Instalación y Kit ZIP</h3>
+                <p>Instálalo una vez, descomprime tu <strong>Kit ZIP</strong> en Documentos y aprende a manejarlo (y a decirle <em>«Actualiza mi Core»</em>).</p>
+              </div>
+              <div class="btn-group">
+                <a href="4.%20ANTIGRAVITY/01.%20GUIA_INSTALACION_Y_PRIMEROS_PASOS_ANTIGRAVITY.pdf?v=20261223c" target="_blank" rel="noopener noreferrer" class="btn btn-blue">📄 01. Guía de Instalación (PDF) ↗</a>
+                <a href="4.%20ANTIGRAVITY/GUIA_DESCARGA_Y_ACTUALIZACION_KIT.html?v=20261225e" target="_blank" rel="noopener noreferrer" class="btn btn-green">🔄 02. Actualizar Kit (v1.9) ➔</a>
+                <a href="4.%20ANTIGRAVITY/GUIA_ANTIGRAVITY_3_0_NOVEDADES.pdf?v=20261220b" target="_blank" rel="noopener noreferrer" class="btn btn-outline">⚡ Novedades 3.0 + Helium (PDF) ↗</a>
+                <a href="4.%20ANTIGRAVITY/%2A.App_SIMULACION.html?v=20261214" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🖥️ Simulador de 5 Vistas (HTML) ↗</a>
+                <a href="4.%20ANTIGRAVITY/ARQUITECTURA_Y_SOLUCIONES_ANTIGRAVITY.pdf?v=20261214" target="_blank" rel="noopener noreferrer" class="btn btn-outline">📘 Manual Completo del Core (PDF) ↗</a>
+              </div>
             </div>
-            <div class="btn-group">
-              <a href="4.%20ANTIGRAVITY/GUIA_GITHUB_Y_GITHUB_PAGES_AVANZADOS.html?v=20261224o" target="_blank" rel="noopener noreferrer" class="btn btn-green">🐙 Abrir Guía GitHub Pages (HTML) ↗</a>
-            </div>
-          </div>
 
-          <!-- 9.3 -->
-          <div class="subcard" style="border-color: rgba(56,189,248,0.6);">
-            <div>
-              <span class="tag" style="background:#0284c7;">NUESTRO MÉTODO · SIN INTERRUPCIONES</span>
-              <h3><span class="card-num">9.3</span>💻 Terminal y «Cero Submits»</h3>
-              <p>Cómo abrir la Terminal (Windows y Mac), pegar bloques numerados (<code>[COMANDO 01]</code>…) y el vigilante de GitHub Pages.</p>
+            <!-- 9.2 -->
+            <div class="subcard" style="border-color: rgba(74,222,128,0.6);">
+              <div>
+                <span class="tag" style="background:#16a34a;">AVANZADOS · TU WEB EN INTERNET</span>
+                <h3><span class="card-num">9.2</span>🐙 GitHub y GitHub Pages</h3>
+                <p>Publica tus <strong>webs, juegos y proyectos</strong> en un enlace real <code>https://</code> gratis (con casi todo automatizado por Antigravity).</p>
+              </div>
+              <div class="btn-group">
+                <a href="4.%20ANTIGRAVITY/GUIA_GITHUB_Y_GITHUB_PAGES_AVANZADOS.html?v=20261224o" target="_blank" rel="noopener noreferrer" class="btn btn-green">🐙 Abrir Guía GitHub Pages (HTML) ↗</a>
+              </div>
             </div>
-            <div class="btn-group">
-              <a href="4.%20ANTIGRAVITY/GUIA_TERMINAL_CERO_SUBMITS_Y_COMANDOS.html?v=20261226" target="_blank" rel="noopener noreferrer" class="btn btn-blue">💻 Abrir Guía Terminal (HTML) ↗</a>
+
+            <!-- 9.3 -->
+            <div class="subcard" style="border-color: rgba(56,189,248,0.6);">
+              <div>
+                <span class="tag" style="background:#0284c7;">NUESTRO MÉTODO · SIN INTERRUPCIONES</span>
+                <h3><span class="card-num">9.3</span>💻 Terminal y «Cero Submits»</h3>
+                <p>Cómo abrir la Terminal (Windows y Mac), pegar bloques numerados (<code>[COMANDO 01]</code>…) y el vigilante de GitHub Pages.</p>
+              </div>
+              <div class="btn-group">
+                <a href="4.%20ANTIGRAVITY/GUIA_TERMINAL_CERO_SUBMITS_Y_COMANDOS.html?v=20261226" target="_blank" rel="noopener noreferrer" class="btn btn-blue">💻 Abrir Guía Terminal (HTML) ↗</a>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- MODAL -->
+  <div id="mm-modal" class="mm-modal" onclick="if (event.target === this) closeModal();">
+    <div class="mm-modal-inner">
+      <div class="mm-modal-bar">
+        <button type="button" class="mm-close" onclick="closeModal()">✕ Cerrar</button>
+      </div>
+      <div id="mm-modal-slot" class="mm-modal-slot"></div>
+    </div>
+  </div>
+
+  <script>
+    var activeCard = null;
+    var activePlaceholder = null;
+
+    function setView(mode) {
+      if (mode === "cards") {
+        closeModal();
+        document.body.classList.add("show-cards");
+        document.getElementById("btn-cards").classList.add("active");
+        document.getElementById("btn-map").classList.remove("active");
+      } else {
+        document.body.classList.remove("show-cards");
+        document.getElementById("btn-map").classList.add("active");
+        document.getElementById("btn-cards").classList.remove("active");
+      }
+    }
+
+    function openCardModal(cardId) {
+      var card = document.getElementById(cardId);
+      if (!card) return;
+      closeModal();
+      activeCard = card;
+      activePlaceholder = document.createComment("ph-" + cardId);
+      card.parentNode.insertBefore(activePlaceholder, card);
+      document.getElementById("mm-modal-slot").appendChild(card);
+      document.getElementById("mm-modal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      var modal = document.getElementById("mm-modal");
+      if (activeCard && activePlaceholder && activePlaceholder.parentNode) {
+        activePlaceholder.parentNode.insertBefore(activeCard, activePlaceholder);
+        activePlaceholder.parentNode.removeChild(activePlaceholder);
+      }
+      activeCard = null;
+      activePlaceholder = null;
+      modal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll(".mm-node").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        openCardModal(btn.getAttribute("data-card"));
+      });
+    });
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // Si llegan con #ancla (ej. #gemini-live), abrir directamente ese nodo en modal
+    window.addEventListener("DOMContentLoaded", function() {
+      var h = (window.location.hash || "").replace("#", "");
+      if (h && document.getElementById(h)) {
+        openCardModal(h);
+      }
+    });
+  </script>
 </body>
 </html>
