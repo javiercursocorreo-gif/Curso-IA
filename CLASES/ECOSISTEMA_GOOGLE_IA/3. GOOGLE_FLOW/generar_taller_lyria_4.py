@@ -281,10 +281,10 @@ def build():
     y -= 13
     y = pdf.draw_card(
         M, y, W,
-        "PRUEBA 7 · Descarga y Postal Musical (o tu Logic Pro)",
+        "PRUEBA 7 · Produce tus MP3 propios",
         [
-            ("Descarga", "Guarda el resultado que más te guste (MP3 o WAV 48 kHz) y, si quieres, únelo a una foto en el Constructor de Postal Musical (.mp4 de 30 s)."),
-            ("Con tus MP3 propios", "También puedes subir un MP3 instrumental exportado desde Logic Pro (sin pista de voz) y repetir esta misma escalera para producir tu propia composición."),
+            ("Descarga cada prueba", "En la página del ejemplo real puedes escuchar y descargar el MP3 correspondiente de cada paso (Memorias-1.mp3, Memorias-2.mp3, Memorias-3.mp3, Memorias-4.mp3...)."),
+            ("Tu propia música", "Con programas de composición como GarageBand (gratis en Mac/iPad) o Logic Pro puedes componer tu propia melodía, exportarla como MP3 instrumental (sin pista de voz) y subirla a Lyria 4 para producirla paso a paso con esta misma escalera."),
         ],
         accent=GREEN, bg=GREEN_SOFT, border=GREEN_BDR, bullet=False
     )
