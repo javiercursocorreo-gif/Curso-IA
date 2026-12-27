@@ -25,6 +25,10 @@ ARCHIVOS_CORE = [
     ".agents/skills/verifica/SKILL.md",
     ".agents/skills/relevo/SKILL.md",
     ".agents/skills/explicador-animado/SKILL.md",
+    "anonimizar_pdf_local.py",
+    "etiquetas_anonimizacion.txt",
+    "ANONIMIZAR_AQUI.command",
+    "ANONIMIZAR_AQUI.bat",
 ]
 
 
