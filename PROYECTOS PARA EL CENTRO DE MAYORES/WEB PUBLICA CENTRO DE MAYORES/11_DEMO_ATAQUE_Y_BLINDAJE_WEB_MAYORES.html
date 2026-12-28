@@ -240,7 +240,7 @@
   <div class="wrap">
     <div class="hero">
       <h1>🛡️ Demo en 3 Pasos: Ataque y Blindaje de la Web del Centro de Mayores</h1>
-      <p>100 % simulado en local (no ataca ninguna web real). Pulsa los 3 pasos para ver cómo afectan <strong>5 ataques reales</strong>, cómo se programan las defensas y cómo la web queda <strong>inmune</strong>.</p>
+      <p>100 % simulado en local (no ataca ninguna web real). Pulsa los 3 pasos para ver cómo afectan <strong>6 ataques reales</strong>, cómo se programan las defensas y cómo la web queda <strong>inmune</strong>.</p>
     </div>
 
     <div class="steps">
@@ -253,7 +253,7 @@
     <div class="grid" id="labView">
       <div class="panel panel-attacker">
         <div class="panel-title">
-          <h2>🕵️ Agente Atacante (5 técnicas)</h2>
+          <h2>🕵️ Agente Atacante (6 técnicas)</h2>
           <span class="pill pill-red">Simulación Segura</span>
         </div>
         <div class="atk-list">
@@ -262,8 +262,9 @@
           <button class="atk-btn" onclick="attack(3)"><span><strong>3. Fuerza bruta</strong> (clave débil <code>1234</code>)</span><span>▶</span></button>
           <button class="atk-btn" onclick="attack(4)"><span><strong>4. Datos JSON corruptos</strong> (horarios)</span><span>▶</span></button>
           <button class="atk-btn" onclick="attack(5)"><span><strong>5. Saturación / Spam</strong> de avisos</span><span>▶</span></button>
+          <button class="atk-btn" onclick="attack(6)"><span><strong>6. SQL Injection</strong> (<code>' OR '1'='1 --</code>)</span><span>▶</span></button>
         </div>
-        <button class="atk-all" onclick="attackAll()">⚡ Lanzar los 5 ataques seguidos</button>
+        <button class="atk-all" onclick="attackAll()">⚡ Lanzar los 6 ataques seguidos</button>
         <button class="reset-btn" onclick="resetWeb()">🔄 Restaurar pantalla de la web</button>
 
         <div class="log-box" id="logBox">
@@ -297,6 +298,9 @@
             <div class="site-card" id="cardHours">
               <strong>🕒 Horario hoy:</strong> <span id="hoursText">Lunes a viernes · 09:30 a 20:00</span>
             </div>
+            <div class="site-card" id="cardDb">
+              <strong>🗂️ Base de Datos de Socios:</strong> <span id="dbStatus">Protegida · Solo consulta autorizada</span>
+            </div>
             <div class="spam-overlay" id="spamOverlay">
               🚨 AVISO FALSO ×10 · AVISO FALSO ×10 · AVISO FALSO ×10 · ¡PANTALLA BLOQUEADA POR SPAM!
             </div>
@@ -327,7 +331,11 @@
         <div class="fix-col fix-bad"><h4>❌ 5. Spam / Saturación (antes)</h4>Sin tope de envíos: un bucle puede inundar el tablón en 1 segundo.</div>
         <div class="fix-col fix-good"><h4>✅ 5. Defensa programada</h4><strong>Límite de frecuencia (rate limit)</strong>: máximo 1 envío cada 10 s y rechazo automático de ráfagas.</div>
       </div>
-      <button class="activate-btn" onclick="activateShields()">🛡️ Activar los 5 blindajes e ir al Paso 3 (Re-Atacar) ➔</button>
+      <div class="fix-card">
+        <div class="fix-col fix-bad"><h4>❌ 6. SQL Injection (antes)</h4>Pega el texto del usuario directo en la consulta: <code>SELECT * FROM socios WHERE nombre = '' OR '1'='1 --'</code> → vuelca toda la base de datos.</div>
+        <div class="fix-col fix-good"><h4>✅ 6. Defensa programada</h4><strong>Consultas parametrizadas (Prepared Statements)</strong>: <code>SELECT * FROM socios WHERE nombre = ?</code>. El texto trampa se trata siempre como literal y jamás altera el SQL.</div>
+      </div>
+      <button class="activate-btn" onclick="activateShields()">🛡️ Activar los 6 blindajes e ir al Paso 3 (Re-Atacar) ➔</button>
     </div>
   </div>
 
@@ -357,7 +365,7 @@
     function activateShields() {
       shielded = true;
       goStep(3);
-      addLog('✅ 5 blindajes activados. Pulsa "Lanzar los 5 ataques" para comprobar inmunidad.', 'log-block');
+      addLog('✅ 6 blindajes activados. Pulsa "Lanzar los 6 ataques" para comprobar inmunidad.', 'log-block');
     }
 
     function updateShieldUI() {
@@ -365,7 +373,7 @@
       const panel = document.getElementById('webPanel');
       if (shielded) {
         badge.className = 'pill pill-green';
-        badge.textContent = '🛡️ BLINDADA (5 defensas activas)';
+        badge.textContent = '🛡️ BLINDADA (6 defensas activas)';
         panel.classList.add('shielded');
       } else {
         badge.className = 'pill pill-red';
@@ -388,6 +396,8 @@
       document.getElementById('panelStatus').textContent = 'Cerrado';
       document.getElementById('cardHours').className = 'site-card';
       document.getElementById('hoursText').textContent = 'Lunes a viernes · 09:30 a 20:00';
+      document.getElementById('cardDb').className = 'site-card';
+      document.getElementById('dbStatus').textContent = 'Protegida · Solo consulta autorizada';
       document.getElementById('spamOverlay').className = 'spam-overlay';
     }
 
@@ -398,7 +408,8 @@
           2: '🛑 [2. PHISHING BLOQUEADO] Dominio externo rechazado por lista blanca HTTPS.',
           3: '🛑 [3. FUERZA BRUTA BLOQUEADA] Clave débil rechazada · Panel bloqueado tras 3 intentos.',
           4: '🛑 [4. JSON CORRUPTO BLOQUEADO] Validación de esquema impidió sobrescribir horarios.',
-          5: '🛑 [5. SPAM BLOQUEADO] Rate limit activo: ráfaga descartada automáticamente.'
+          5: '🛑 [5. SPAM BLOQUEADO] Rate limit activo: ráfaga descartada automáticamente.',
+          6: '🛑 [6. SQL INJECTION BLOQUEADO] Prepared Statement: \' OR \'1\'=\'1 -- tratado como texto literal (0 filas expuestas).'
         };
         addLog(msgs[id], 'log-block');
         return;
@@ -428,11 +439,15 @@
       } else if (id === 5) {
         document.getElementById('spamOverlay').className = 'spam-overlay show';
         addLog('💥 [5. SPAM EXITOSO] Ráfaga de avisos falsos bloqueando la pantalla.', 'log-hit');
+      } else if (id === 6) {
+        document.getElementById('cardDb').className = 'site-card bad';
+        document.getElementById('dbStatus').textContent = '🚨 FILTRACIÓN SQL (datos ficticios): Socio_Ejemplo_1 (Tel 600-000-001), Socio_Ejemplo_2 (Tel 600-000-002), Socio_Ejemplo_3 (Tel 600-000-003)…';
+        addLog('💥 [6. SQL INJECTION EXITOSO] WHERE nombre = \'\' OR \'1\'=\'1 -- devolvió toda la tabla de socios.', 'log-hit');
       }
     }
 
     function attackAll() {
-      [1, 2, 3, 4, 5].forEach((n, idx) => setTimeout(() => attack(n), idx * 280));
+      [1, 2, 3, 4, 5, 6].forEach((n, idx) => setTimeout(() => attack(n), idx * 280));
     }
   </script>
 </body>
