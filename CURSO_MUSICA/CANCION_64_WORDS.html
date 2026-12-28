@@ -26,7 +26,7 @@
 <body>
 <div class="container">
     <div class="top-bar">
-        <a href="REPERTORIO_KORG_EK50.html?v=240" class="btn-back">⬅️ Volver al Repertorio</a>
+        <a href="REPERTORIO_KORG_EK50.html?v=245" class="btn-back">⬅️ Volver al Repertorio</a>
         <div>
             <h1 style="font-size:1.6rem; font-weight:900;">💬 64. Words</h1>
             <p style="font-size:0.9rem; color:#94a3b8;">The Christians · Tono original <b>C (Do Mayor)</b> · Estilos <b>041 Love Ballad / 051 Slow Rock 2</b></p>
@@ -51,7 +51,7 @@
 </div>
 
 <div id="modal-partitura-fullscreen" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#000000; z-index:999999; flex-direction:column;">
-    <a href="REPERTORIO_KORG_EK50.html?v=240" title="Volver al Repertorio (R)" style="position:fixed; top:max(6px, env(safe-area-inset-top)); left:8px; z-index:1000006; width:32px; height:32px; border-radius:8px; background:rgba(30,41,59,0.95); color:#38bdf8; border:1px solid #38bdf8; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:0.95rem; text-decoration:none;">R</a>
+    <a href="REPERTORIO_KORG_EK50.html?v=245" title="Volver al Repertorio (R)" style="position:fixed; top:max(6px, env(safe-area-inset-top)); left:8px; z-index:1000006; width:32px; height:32px; border-radius:8px; background:rgba(30,41,59,0.95); color:#38bdf8; border:1px solid #38bdf8; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:0.95rem; text-decoration:none;">R</a>
     <button id="btn-close-score-modal" onclick="cerrarPartituraPantallaCompleta(this)" title="Cerrar (X)" style="position:fixed; top:max(6px, env(safe-area-inset-top)); right:8px; z-index:1000006; width:32px; height:32px; border-radius:8px; background:rgba(127,29,29,0.95); color:#fecaca; border:1px solid #ef4444; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:0.95rem; cursor:pointer;">X</button>
 
     <div id="hud-top-fixed" style="position:fixed; top:max(6px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:1000005; background:rgba(11,15,23,0.96); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid rgba(56,189,248,0.55); border-radius:12px; padding:7px 12px; display:flex; flex-direction:column; align-items:center; gap:5px; box-shadow:0 10px 30px rgba(0,0,0,0.85); max-width:calc(100vw - 90px); width:max-content; pointer-events:auto; touch-action:manipulation;">
@@ -60,7 +60,8 @@
             <button class="hud-style-btn active-style" data-style="041" onclick="activarEstilo('041', this)" style="background:linear-gradient(180deg, #0284c7 0%, #0369a1 100%); color:#fff; border:1px solid #38bdf8; padding:5px 10px; min-height:32px; border-radius:7px; font-weight:800; font-size:0.76rem; cursor:pointer; touch-action:manipulation;">💛 041 Love Ballad</button>
             <button class="hud-style-btn" data-style="051" onclick="activarEstilo('051', this)" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:5px 10px; min-height:32px; border-radius:7px; font-weight:800; font-size:0.76rem; cursor:pointer; touch-action:manipulation;">🎸 051 Slow Rock 2</button>
             <button onclick="desbloquearKorgEK50(this)" style="background:#7c2d12; color:#fed7aa; border:1px solid #f97316; padding:5px 9px; min-height:32px; border-radius:7px; font-weight:800; font-size:0.74rem; cursor:pointer;">⚡ Reset Korg</button>
-            <button type="button" class="hud-reload-btn" onclick="location.replace(location.pathname + '?v=' + Date.now())" title="Recargar sin caché" style="background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; padding:5px 9px; min-height:32px; border-radius:7px; font-weight:800; font-size:0.74rem; cursor:pointer;">🔄 v240</button>
+            <button type="button" id="hud-midi-btn" onclick="conectarMIDI(true)" title="Estado MIDI Korg EK-50 (pulsa para reconectar)" style="background:#450a0a; color:#fca5a5; border:1px solid #ef4444; padding:5px 9px; min-height:32px; border-radius:7px; font-weight:800; font-size:0.74rem; cursor:pointer; touch-action:manipulation;">🔴 Desconectado</button>
+            <button type="button" class="hud-reload-btn" onclick="location.replace(location.pathname + '?v=' + Date.now())" title="Recargar sin caché" style="background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; padding:5px 9px; min-height:32px; border-radius:7px; font-weight:800; font-size:0.74rem; cursor:pointer;">🔄 v245</button>
         </div>
 
         <!-- LÍNEA 2: SONIDOS (MSB 33) -->
@@ -156,13 +157,45 @@ If I could only find words
         midiOutput = korg || outputs[0] || null;
         const t = document.getElementById('midi-status');
         if (t) { t.innerHTML = midiOutput ? `🟢 Conectado: <b>${midiOutput.name}</b>` : '🟡 Korg no detectado por USB'; t.style.color = midiOutput ? '#10b981' : '#f59e0b'; }
+        const h = document.getElementById('hud-midi-btn');
+        if (h) {
+            if (midiOutput) {
+                h.textContent = '🟢 Conectado';
+                h.style.background = '#064e3b';
+                h.style.color = '#6ee7b7';
+                h.style.borderColor = '#10b981';
+                h.title = midiOutput.name;
+            } else {
+                h.textContent = '🔴 Desconectado';
+                h.style.background = '#450a0a';
+                h.style.color = '#fca5a5';
+                h.style.borderColor = '#ef4444';
+                h.title = 'Pulsa para reconectar el Korg EK-50';
+            }
+        }
         return midiOutput;
     }
-    async function conectarMIDI() {
-        if (conectandoMIDI) return midiOutput; conectandoMIDI = true;
-        if (!navigator.requestMIDIAccess) { conectandoMIDI = false; return null; }
-        try { midiAccessInstance = await navigator.requestMIDIAccess({ sysex: true }).catch(() => navigator.requestMIDIAccess({ sysex: false })); conectandoMIDI = false; midiAccessInstance.onstatechange = () => bindPorts(); return bindPorts(); }
-        catch(e) { conectandoMIDI = false; return null; }
+    async function conectarMIDI(forzar = false) {
+        if (forzar) { midiOutput = null; }
+        if (conectandoMIDI) return midiOutput;
+        conectandoMIDI = true;
+        if (!navigator.requestMIDIAccess) {
+            conectandoMIDI = false;
+            bindPorts();
+            return null;
+        }
+        try {
+            if (!midiAccessInstance || forzar) {
+                midiAccessInstance = await navigator.requestMIDIAccess({ sysex: false });
+                midiAccessInstance.onstatechange = () => bindPorts();
+            }
+            conectandoMIDI = false;
+            return bindPorts();
+        } catch(e) {
+            conectandoMIDI = false;
+            bindPorts();
+            return null;
+        }
     }
     async function enviarMidiGlobal(bytes) {
         if (!midiOutput && (!midiAccessInstance || obtenerSalidasDisponibles().length === 0)) await conectarMIDI();
