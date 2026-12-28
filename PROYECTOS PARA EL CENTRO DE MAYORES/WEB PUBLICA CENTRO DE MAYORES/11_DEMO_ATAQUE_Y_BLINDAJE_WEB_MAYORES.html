@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo 3 Pasos · Ataque y Blindaje · Web del Centro de Mayores</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+      padding: 20px 16px 56px;
+      line-height: 1.48;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.94));
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .hero h1 { font-size: clamp(1.45rem, 3vw, 2rem); margin-bottom: 6px; }
+    .hero p { color: #cbd5e1; font-size: 0.95rem; max-width: 800px; margin: 0 auto; }
+
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .step-btn {
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: #1e293b;
+      color: #e2e8f0;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .step-btn.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #fff;
+    }
+    .step-btn.step-safe.active {
+      background: #16a34a;
+      border-color: #86efac;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: #1e293b;
+      border-radius: 18px;
+      padding: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+    }
+    .panel-attacker { border-color: rgba(248, 113, 113, 0.55); }
+    .panel-web { border-color: rgba(56, 189, 248, 0.55); }
+    .panel-web.shielded { border-color: #4ade80; box-shadow: 0 0 28px rgba(34, 197, 94, 0.2); }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-title h2 { font-size: 1.08rem; }
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .pill-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+    .pill-green { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid #22c55e; }
+
+    .atk-list { display: flex; flex-direction: column; gap: 9px; }
+    .atk-btn {
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1.5px solid rgba(248, 113, 113, 0.45);
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .atk-btn:hover { background: rgba(127, 29, 29, 0.35); }
+    .atk-all {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.94rem;
+      color: #fff;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      cursor: pointer;
+    }
+    .reset-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: #0f172a;
+      color: #cbd5e1;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Simulated Centro de Mayores Website */
+    .site-box {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+      position: relative;
+    }
+    .site-head {
+      background: #0369a1;
+      color: #fff;
+      padding: 14px 16px;
+      transition: background 0.2s;
+    }
+    .site-head.hacked { background: #b91c1c; }
+    .site-head h3 { font-size: 1.15rem; }
+    .site-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .site-card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.88rem;
+    }
+    .site-card.bad { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+    .site-link {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: #0284c7;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+    .site-link.phish { background: #dc2626; }
+    .spam-overlay {
+      display: none;
+      margin-top: 8px;
+      background: #7f1d1d;
+      color: #fecaca;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .spam-overlay.show { display: block; }
+
+    /* Log */
+    .log-box {
+      margin-top: 12px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 11px 13px;
+      max-height: 170px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .log-hit { color: #fca5a5; }
+    .log-block { color: #86efac; }
+
+    /* Step 2 Fixes */
+    .fixes { display: none; flex-direction: column; gap: 12px; }
+    .fixes.show { display: flex; }
+    .fix-card {
+      background: #1e293b;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .fix-card { grid-template-columns: 1fr; } }
+    .fix-col {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .fix-col h4 { margin-bottom: 5px; font-size: 0.84rem; }
+    .fix-bad { border-left: 4px solid #ef4444; color: #fecaca; }
+    .fix-good { border-left: 4px solid #22c55e; color: #bbf7d0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    .activate-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>🛡️ Demo en 3 Pasos: Ataque y Blindaje de la Web del Centro de Mayores</h1>
+      <p>100 % simulado en local (no ataca ninguna web real). Pulsa los 3 pasos para ver cómo afectan <strong>5 ataques reales</strong>, cómo se programan las defensas y cómo la web queda <strong>inmune</strong>.</p>
+    </div>
+
+    <div class="steps">
+      <button class="step-btn active" id="tab1" onclick="goStep(1)">1️⃣ Paso 1: Atacar Web Vulnerable</button>
+      <button class="step-btn" id="tab2" onclick="goStep(2)">2️⃣ Paso 2: Qué Programamos (Defensas)</button>
+      <button class="step-btn step-safe" id="tab3" onclick="goStep(3)">3️⃣ Paso 3: Re-Atacar Web Blindada</button>
+    </div>
+
+    <!-- STEP 1 & 3 LAB -->
+    <div class="grid" id="labView">
+      <div class="panel panel-attacker">
+        <div class="panel-title">
+          <h2>🕵️ Agente Atacante (5 técnicas)</h2>
+          <span class="pill pill-red">Simulación Segura</span>
+        </div>
+        <div class="atk-list">
+          <button class="atk-btn" onclick="attack(1)"><span><strong>1. Inyección XSS</strong> en tablón de avisos</span><span>▶</span></button>
+          <button class="atk-btn" onclick="attack(2)"><span><strong>2. Phishing</strong> (secuestrar botón oficial)</span><span>▶</span></button>
+          <button class="atk-btn" onclick="attack(3)"><span><strong>3. Fuerza bruta</strong> (clave débil <code>1234</code>)</span><span>▶</span></button>
+          <button class="atk-btn" onclick="attack(4)"><span><strong>4. Datos JSON corruptos</strong> (horarios)</span><span>▶</span></button>
+          <button class="atk-btn" onclick="attack(5)"><span><strong>5. Saturación / Spam</strong> de avisos</span><span>▶</span></button>
+        </div>
+        <button class="atk-all" onclick="attackAll()">⚡ Lanzar los 5 ataques seguidos</button>
+        <button class="reset-btn" onclick="resetWeb()">🔄 Restaurar pantalla de la web</button>
+
+        <div class="log-box" id="logBox">
+          <div style="color:#94a3b8;">Registro del agente atacante listo…</div>
+        </div>
+      </div>
+
+      <div class="panel panel-web" id="webPanel">
+        <div class="panel-title">
+          <h2>🌐 Web Pública · Centro de Mayores</h2>
+          <span class="pill pill-red" id="shieldBadge">⚠️ VULNERABLE (sin protección)</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-head" id="siteHead">
+            <h3 id="siteTitle">🏛️ Centro de Mayores · Inicio</h3>
+            <div style="font-size:0.8rem; opacity:0.9;">Actividades, horarios y avisos del barrio</div>
+          </div>
+          <div class="site-body">
+            <div class="site-card" id="cardNews">
+              <strong>📢 Último aviso:</strong> <span id="newsText">Mañana jueves hay taller de informática a las 10:30.</span>
+            </div>
+            <div class="site-card" id="cardLink">
+              <strong>📅 Citas y horarios oficiales:</strong><br>
+              <a class="site-link" id="officialLink" href="#ok" onclick="return false;">Abrir calendario oficial</a>
+              <div id="linkNote" style="font-size:0.75rem; color:#475569; margin-top:4px;">Destino: web oficial del centro</div>
+            </div>
+            <div class="site-card" id="cardPanel">
+              <strong>🔐 Panel de Gestión:</strong> <span id="panelStatus">Cerrado</span>
+            </div>
+            <div class="site-card" id="cardHours">
+              <strong>🕒 Horario hoy:</strong> <span id="hoursText">Lunes a viernes · 09:30 a 20:00</span>
+            </div>
+            <div class="spam-overlay" id="spamOverlay">
+              🚨 AVISO FALSO ×10 · AVISO FALSO ×10 · AVISO FALSO ×10 · ¡PANTALLA BLOQUEADA POR SPAM!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: FIXES -->
+    <div class="fixes" id="fixesView">
+      <div class="fix-card">
+        <div class="fix-col fix-bad"><h4>❌ 1. XSS (antes)</h4>Usa <code>innerHTML = entrada</code>: cualquier texto con <code>&lt;script&gt;</code> o HTML cambia el diseño de la web.</div>
+        <div class="fix-col fix-good"><h4>✅ 1. Defensa programada</h4>Usar siempre <code>textContent = entrada</code> (o escapar <code>&lt; &gt; &amp; "</code>). El navegador lo pinta como texto inofensivo.</div>
+      </div>
+      <div class="fix-card">
+        <div class="fix-col fix-bad"><h4>❌ 2. Phishing en enlace (antes)</h4>Acepta cualquier URL (<code>http://web-falsa.xyz</code> o <code>javascript:</code>).</div>
+        <div class="fix-col fix-good"><h4>✅ 2. Defensa programada</h4>Lista blanca estricta: solo permitir rutas internas o dominios <code>https://</code> autorizados.</div>
+      </div>
+      <div class="fix-card">
+        <div class="fix-col fix-bad"><h4>❌ 3. Fuerza bruta (antes)</h4>Clave sencilla (<code>1234</code>) e intentos ilimitados.</div>
+        <div class="fix-col fix-good"><h4>✅ 3. Defensa programada</h4>Clave larga + <strong>bloqueo automático</strong> tras 3 intentos fallidos (espera temporal).</div>
+      </div>
+      <div class="fix-card">
+        <div class="fix-col fix-bad"><h4>❌ 4. JSON corrupto (antes)</h4>Carga los datos de <code>web_data.json</code> sin comprobar si faltan campos o tipos.</div>
+        <div class="fix-col fix-good"><h4>✅ 4. Defensa programada</h4>Validar esquema (tipo de dato, longitud máxima y campos obligatorios) antes de pintar en pantalla.</div>
+      </div>
+      <div class="fix-card">
+        <div class="fix-col fix-bad"><h4>❌ 5. Spam / Saturación (antes)</h4>Sin tope de envíos: un bucle puede inundar el tablón en 1 segundo.</div>
+        <div class="fix-col fix-good"><h4>✅ 5. Defensa programada</h4><strong>Límite de frecuencia (rate limit)</strong>: máximo 1 envío cada 10 s y rechazo automático de ráfagas.</div>
+      </div>
+      <button class="activate-btn" onclick="activateShields()">🛡️ Activar los 5 blindajes e ir al Paso 3 (Re-Atacar) ➔</button>
+    </div>
+  </div>
+
+  <script>
+    let shielded = false;
+
+    function addLog(msg, cls) {
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      div.className = cls;
+      div.textContent = msg;
+      box.prepend(div);
+    }
+
+    function goStep(n) {
+      document.getElementById('tab1').classList.toggle('active', n === 1);
+      document.getElementById('tab2').classList.toggle('active', n === 2);
+      document.getElementById('tab3').classList.toggle('active', n === 3);
+
+      document.getElementById('labView').classList.toggle('hidden', n === 2);
+      document.getElementById('fixesView').classList.toggle('show', n === 2);
+
+      if (n === 1) { shielded = false; resetWeb(); updateShieldUI(); }
+      if (n === 3) { shielded = true; resetWeb(); updateShieldUI(); }
+    }
+
+    function activateShields() {
+      shielded = true;
+      goStep(3);
+      addLog('✅ 5 blindajes activados. Pulsa "Lanzar los 5 ataques" para comprobar inmunidad.', 'log-block');
+    }
+
+    function updateShieldUI() {
+      const badge = document.getElementById('shieldBadge');
+      const panel = document.getElementById('webPanel');
+      if (shielded) {
+        badge.className = 'pill pill-green';
+        badge.textContent = '🛡️ BLINDADA (5 defensas activas)';
+        panel.classList.add('shielded');
+      } else {
+        badge.className = 'pill pill-red';
+        badge.textContent = '⚠️ VULNERABLE (sin protección)';
+        panel.classList.remove('shielded');
+      }
+    }
+
+    function resetWeb() {
+      document.getElementById('siteHead').className = 'site-head';
+      document.getElementById('siteTitle').textContent = '🏛️ Centro de Mayores · Inicio';
+      document.getElementById('cardNews').className = 'site-card';
+      document.getElementById('newsText').textContent = 'Mañana jueves hay taller de informática a las 10:30.';
+      document.getElementById('cardLink').className = 'site-card';
+      const lnk = document.getElementById('officialLink');
+      lnk.className = 'site-link';
+      lnk.textContent = 'Abrir calendario oficial';
+      document.getElementById('linkNote').textContent = 'Destino: web oficial del centro';
+      document.getElementById('cardPanel').className = 'site-card';
+      document.getElementById('panelStatus').textContent = 'Cerrado';
+      document.getElementById('cardHours').className = 'site-card';
+      document.getElementById('hoursText').textContent = 'Lunes a viernes · 09:30 a 20:00';
+      document.getElementById('spamOverlay').className = 'spam-overlay';
+    }
+
+    function attack(id) {
+      if (shielded) {
+        const msgs = {
+          1: '🛑 [1. XSS BLOQUEADO] Etiqueta <script> escapada como texto inofensivo.',
+          2: '🛑 [2. PHISHING BLOQUEADO] Dominio externo rechazado por lista blanca HTTPS.',
+          3: '🛑 [3. FUERZA BRUTA BLOQUEADA] Clave débil rechazada · Panel bloqueado tras 3 intentos.',
+          4: '🛑 [4. JSON CORRUPTO BLOQUEADO] Validación de esquema impidió sobrescribir horarios.',
+          5: '🛑 [5. SPAM BLOQUEADO] Rate limit activo: ráfaga descartada automáticamente.'
+        };
+        addLog(msgs[id], 'log-block');
+        return;
+      }
+
+      if (id === 1) {
+        document.getElementById('siteHead').className = 'site-head hacked';
+        document.getElementById('siteTitle').textContent = '☠️ WEB HACKEADA (XSS)';
+        document.getElementById('cardNews').className = 'site-card bad';
+        document.getElementById('newsText').textContent = '«¡Premio urgente! Introduce tu DNI aquí» (script inyectado)';
+        addLog('💥 [1. XSS EXITOSO] Código HTML/JS malicioso alteró el título y los avisos.', 'log-hit');
+      } else if (id === 2) {
+        document.getElementById('cardLink').className = 'site-card bad';
+        const lnk = document.getElementById('officialLink');
+        lnk.className = 'site-link phish';
+        lnk.textContent = '⚠️ ENLACE SECUESTRADO';
+        document.getElementById('linkNote').textContent = 'Destino alterado: http://web-falsa-estafa.xyz';
+        addLog('💥 [2. PHISHING EXITOSO] El botón oficial ahora redirige a una web falsa.', 'log-hit');
+      } else if (id === 3) {
+        document.getElementById('cardPanel').className = 'site-card bad';
+        document.getElementById('panelStatus').textContent = '🔓 ACCESO ILEGAL CONSEGUIDO (clave 1234)';
+        addLog('💥 [3. FUERZA BRUTA EXITOSA] El atacante entró al panel con la clave "1234".', 'log-hit');
+      } else if (id === 4) {
+        document.getElementById('cardHours').className = 'site-card bad';
+        document.getElementById('hoursText').textContent = 'CERRADO PARA SIEMPRE · Error JSON {###}';
+        addLog('💥 [4. JSON CORRUPTO] Sin validación, los datos falsos rompieron los horarios.', 'log-hit');
+      } else if (id === 5) {
+        document.getElementById('spamOverlay').className = 'spam-overlay show';
+        addLog('💥 [5. SPAM EXITOSO] Ráfaga de avisos falsos bloqueando la pantalla.', 'log-hit');
+      }
+    }
+
+    function attackAll() {
+      [1, 2, 3, 4, 5].forEach((n, idx) => setTimeout(() => attack(n), idx * 280));
+    }
+  </script>
+</body>
+</html>
