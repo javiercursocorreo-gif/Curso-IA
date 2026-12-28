@@ -175,6 +175,7 @@
   - **1. Canciones Existentes Intocables:** Al añadir una canción nueva, queda terminantemente prohibido editar en masa (`perl`/`sed`), tocar el `sysex`, cambiar botones o reescribir ninguna canción anterior que ya funciona.
   - **2. Alta de Nueva Canción = Solo 3 Cambios Mínimos:** (a) Crear el nuevo `CANCION_XX_NOMBRE.html` clonado de la plantilla estable (siempre con `{ sysex: false }` y botón visible `#hud-midi-btn` `🔴 Desconectado` / `🟢 Conectado` en la fila 1 del HUD), (b) Añadir **1 sola fila** en `REPERTORIO_KORG_EK50.html`, (c) Subir el número de versión `vXXX` en `REPERTORIO_KORG_EK50.html` (y en el nuevo archivo).
   - **3. Etiqueta Git de Seguridad (`musica-estable-v245`):** Cada versión confirmada como estable en iPad se etiqueta con `git tag` para poder volver atrás en 1 segundo si alguna vez algo falla.
+  - **4. Notas de Inicio de Melodía (`M.D.`) Obligatorias:** En toda canción nueva, incluir siempre `(🎵 M.D.: ...)` en cada sección (`[INTRO]`, `[ESTROFA]`, `[ESTRIBILLO]`, etc.) y `[M.D.: ...]` en cada verso para saber con qué nota arranca la mano derecha.
 - **Repertorio Korg EK-50 & Atril Digital Web MIDI:**
   - Cero intervención manual del usuario en el teclado Korg EK-50: todos los cambios de instrumento, volumen, estilo y efectos se automatizan mediante Web MIDI (mensajes SysEx, Program Change y Bank Select CC00/CC32).
   - Canales MIDI canónicos: Upper 1 (Ch 1), Upper 2 (Ch 2), Lower (Ch 3).
