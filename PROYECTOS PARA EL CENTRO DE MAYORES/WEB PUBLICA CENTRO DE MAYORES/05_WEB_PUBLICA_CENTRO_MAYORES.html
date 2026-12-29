@@ -1300,9 +1300,20 @@
 
     function formatTextForSpeech(raw) {
       return raw
-        // Horas: "08:30 h" -> "8:30 horas", "10:00 h:" -> "10:00 horas,"
-        .replace(/\b0?(\d{1,2}):(\d{2})\s*h\.?\s*:/gi, '$1:$2 horas, ')
-        .replace(/\b0?(\d{1,2}):(\d{2})\s*h\.?\b/gi, '$1:$2 horas')
+        // Horas en español natural sin ':' para que ninguna voz se salte la palabra "horas"
+        .replace(/\b0?(\d{1,2}):(\d{2})\s*h\.?\s*(:)?/gi, (_, hStr, mStr, colon) => {
+          const h = parseInt(hStr, 10);
+          const m = parseInt(mStr, 10);
+          const tail = colon ? ', ' : '';
+          if (m === 0) return `${h} horas${tail}`;
+          return `${h} y ${m} horas${tail}`;
+        })
+        .replace(/\b0?(\d{1,2}):(\d{2})\b/g, (_, hStr, mStr) => {
+          const h = parseInt(hStr, 10);
+          const m = parseInt(mStr, 10);
+          if (m === 0) return `${h} horas`;
+          return `${h} y ${m} horas`;
+        })
         .replace(/\b(\d{1,2})\s*h\.?\b/gi, '$1 horas')
         // Símbolos para lectura natural
         .replace(/€/g, ' euros')
