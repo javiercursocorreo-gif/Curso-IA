@@ -266,7 +266,7 @@
 
   <div class="controls">
     <div class="input-row">
-      <button id="talkBtn" class="btn btn-talk" onclick="runShortcut()">🎙️ HABLAR</button>
+      <button id="talkBtn" class="btn btn-talk" onclick="startTalk()">🎙️ HABLAR</button>
       <input id="textInput" type="text" placeholder="Dicta con el 🎙️ del teclado..." autocomplete="off">
       <button class="btn btn-show" onclick="showFullscreen()">✅ VER</button>
       <button class="btn btn-clear" onclick="clearScreen()">Borrar</button>
@@ -303,7 +303,7 @@
   <div id="drawer-history" class="drawer" onclick="if(event.target===this) closeDrawers()">
     <div class="drawer-box">
       <div class="drawer-head">
-        <h2>🕘 Historial <small style="font-size:13px; color:#64748b; font-weight:700;">v18 · pasa frases con ◀ ▶ o desliza</small></h2>
+        <h2>🕘 Historial <small style="font-size:13px; color:#64748b; font-weight:700;">v19 · pasa frases con ◀ ▶ o desliza</small></h2>
         <div style="display:flex; gap:8px;">
           <button class="btn" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:15px; padding:8px 12px;" onclick="clearHistory()">🗑️ Borrar todo</button>
           <button class="btn btn-clear" onclick="closeDrawers()">Cerrar</button>
@@ -432,9 +432,89 @@
       }
     });
 
+    const NO_SHORTCUT = new URLSearchParams(window.location.search).get('sin_atajo') === '1';
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    const talkBtn = document.getElementById('talkBtn');
+
+    function setTalkListening(active) {
+      isListening = active;
+      if (!talkBtn) return;
+      if (active) {
+        talkBtn.textContent = '⏹️ PARAR';
+        talkBtn.style.background = '#dc2626';
+      } else {
+        talkBtn.textContent = '🎙️ HABLAR';
+        talkBtn.style.background = '#16a34a';
+      }
+    }
+
     function runShortcut() {
       if (textInput.value.trim()) addHistory(textInput.value);
       window.location.href = 'shortcuts://run-shortcut?name=Transcribir';
+    }
+
+    function startTalk() {
+      // Por defecto mantiene el Atajo de Apple (tu iPad intacto).
+      // Solo usa dictado directo sin atajo si se abre con ?sin_atajo=1
+      if (!NO_SHORTCUT) {
+        runShortcut();
+        return;
+      }
+
+      // Si ya está escuchando, parar
+      if (isListening && recognition) {
+        try { recognition.stop(); } catch (e) {}
+        return;
+      }
+
+      // Dictado directo integrado en el navegador (sin necesidad de Atajos)
+      if (!SpeechRec) {
+        showHint('Pulsa el micrófono 🎙️ del teclado del iPhone para dictar.');
+        textInput.focus();
+        return;
+      }
+
+      try {
+        if (textInput.value.trim()) addHistory(textInput.value);
+        recognition = new SpeechRec();
+        recognition.lang = 'es-ES';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          setTalkListening(true);
+          showHint('Escuchando... habla ahora.');
+        };
+        recognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          textInput.value = transcript;
+          setDisplay(transcript, false);
+        };
+        recognition.onerror = () => {
+          setTalkListening(false);
+          showHint('No se pudo usar el micrófono directo. Toca la caja y pulsa el 🎙️ del teclado.');
+          textInput.focus();
+        };
+        recognition.onend = () => {
+          setTalkListening(false);
+          showHint('');
+          if (textInput.value.trim()) {
+            addHistory(textInput.value);
+            currentSlideIdx = history.length - 1;
+            updateSlideCounter();
+          }
+        };
+        recognition.start();
+      } catch (e) {
+        setTalkListening(false);
+        showHint('Toca la caja y pulsa el micrófono 🎙️ del teclado del iPhone.');
+        textInput.focus();
+      }
     }
 
     function openKeyboard() {
