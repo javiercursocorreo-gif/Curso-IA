@@ -82,7 +82,7 @@
         <div class="step"><b>3. Constructores (2–3 alumnos)</b>Reciben el Google Sheet en modo <strong>Lector</strong>. En casa le pasan las filas nuevas a su Antigravity, que redacta, genera foto y sube solo a <strong>su propio repo aislado</strong>.</div>
         <div class="step"><b>4. Profesor + Antigravity Maestro</b>Aviso en Classroom → tu Antigravity recoge y audita la entrega, la añade a <code>datos/web_data.json</code> como <code>borrador</code> y tú pulsas <strong>✓ Aprobar y Publicar</strong> en <code>05B</code>.</div>
       </div>
-      <div class="note">🔒 <strong>Regla de seguridad:</strong> ningún constructor tiene permisos de escritura en <code>main</code> de <code>Curso-IA</code>. Cada uno entrega desde la URL de su propio repositorio (<code>GUIA_GITHUB_Y_GITHUB_PAGES_AVANZADOS.html</code>).</div>
+      <div class="note">🔒 <strong>Seguridad y RGPD:</strong> ningún constructor tiene permisos de escritura en <code>main</code> de <code>Curso-IA</code> (<code>GUIA_GITHUB_Y_GITHUB_PAGES_AVANZADOS.html</code>). Configura el Google Form pidiendo <strong>inicio de sesión con cuenta Google</strong> (evita spam) y añade al final una <strong>casilla obligatoria</strong>: <em>«Confirmo que no incluyo DNI, teléfonos privados ni fotos de caras sin permiso»</em>. Al exportar el Google Sheet a CSV, evita celdas que empiecen por <code>=</code>, <code>+</code>, <code>-</code> o <code>@</code>.</div>
     </section>
 
     <section class="card">
@@ -170,22 +170,33 @@
       <div class="copy-box" id="prompt-constructor">Lee las filas nuevas que te paso del Google Sheet del Centro de Mayores Santa Eugenia. Con esos datos:
 1. Redacta cada ficha con tono cordial, frases cortas y sin faltas (convirtiendo las horas sin ":" para lectura por voz).
 2. Genera su imagen panorámica 16:9 realista cuando corresponda (sin texto ni marcas de agua).
-3. Sube únicamente estos archivos nuevos a MI repositorio de GitHub (nunca al repo principal Curso-IA).
-4. Al terminar, dame el nombre exacto de cada archivo subido y su URL para avisar al profesor en Classroom.</div>
+3. Guarda además un archivo entrega.json con la estructura { "seccion", "titulo", "fecha", "precio", "imagen", "cuerpo", "estado": "borrador" }.
+4. Sube únicamente estos archivos nuevos a MI repositorio de GitHub (nunca al repo principal Curso-IA).
+5. Al terminar, dame el nombre exacto de cada archivo subido y su URL para avisar al profesor en Classroom.</div>
       <button class="btn" id="btn-copy-c" onclick="copyText('prompt-constructor', 'btn-copy-c')">📋 Copiar frase para el constructor</button>
     </section>
   </div>
 
   <script>
+    function fallbackCopy(txt, done) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { alert('No se pudo copiar automáticamente. Selecciona el texto y pulsa Ctrl/Cmd+C.'); }
+      document.body.removeChild(ta);
+    }
     function copyText(id, btnId) {
       const txt = document.getElementById(id).textContent.trim();
       const btn = document.getElementById(btnId);
       const prev = btn.textContent;
+      const done = () => { btn.textContent = '✅ ¡Copiado!'; setTimeout(() => { btn.textContent = prev; }, 2000); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => {
-          btn.textContent = '✅ ¡Copiado!';
-          setTimeout(() => { btn.textContent = prev; }, 2000);
-        });
+        navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+      } else {
+        fallbackCopy(txt, done);
       }
     }
   </script>

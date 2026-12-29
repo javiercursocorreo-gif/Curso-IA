@@ -143,7 +143,7 @@ def build_pdf():
 
     story.append(make_callout(
         "⚖️ Idea Clave para Dirección: Prototipo de Clase vs. Web Oficial en Producción",
-        "El trabajo realizado en el taller de IA genera un <b>prototipo funcional completo</b> (Frontend, Backend y Pantalla TV). "
+        "El trabajo realizado en el taller de IA genera un <b>prototipo funcional completo</b> (Frontend y Panel de Gestión/Estadísticas). "
         "Sin embargo, una web pública oficial de un Centro de Mayores de la Comunidad de Madrid <b>no puede quedar alojada en servidores "
         "personales ni gratuitos</b> (como GitHub Pages o cuentas privadas). Para pasar a uso real con socios, debe entregarse a "
         "<b>Informática de la Comunidad de Madrid (ICM / Madrid Digital)</b> para que la auditen, la alojen en sus servidores oficiales "
@@ -220,7 +220,7 @@ def build_pdf():
         [
             Paragraph("<b>Paso 1</b><br/>Validación Interna", t_cell_b),
             Paragraph("Coordinadora del Centro", t_cell),
-            Paragraph("Revisar y aprobar la maqueta funcional (<code>WEB_PUBLICA_CENTRO_MAYORES.html</code>) y la especificación de requisitos junto al profesor.", t_cell)
+            Paragraph("Revisar y aprobar la maqueta funcional (<code>05_WEB_PUBLICA_CENTRO_MAYORES.html</code>) y la especificación de requisitos junto al profesor.", t_cell)
         ],
         [
             Paragraph("<b>Paso 2</b><br/>Solicitud Formal a ICM", t_cell_b),

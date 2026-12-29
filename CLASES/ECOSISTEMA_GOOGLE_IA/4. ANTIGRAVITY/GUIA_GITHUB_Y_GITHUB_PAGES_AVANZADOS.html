@@ -138,14 +138,24 @@
   </div>
 
   <script>
+    function fallbackCopy(txt, done) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { alert('No se pudo copiar automáticamente. Selecciona el texto y pulsa Ctrl/Cmd+C.'); }
+      document.body.removeChild(ta);
+    }
     function copiar(preId, btnId, originalLabel) {
       const txt = document.getElementById(preId).textContent;
       const btn = document.getElementById(btnId);
+      const done = () => { btn.textContent = '✅ ¡Copiado!'; setTimeout(() => { btn.textContent = originalLabel; }, 2200); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => {
-          btn.textContent = '✅ ¡Copiado!';
-          setTimeout(() => { btn.textContent = originalLabel; }, 2200);
-        });
+        navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+      } else {
+        fallbackCopy(txt, done);
       }
     }
   </script>

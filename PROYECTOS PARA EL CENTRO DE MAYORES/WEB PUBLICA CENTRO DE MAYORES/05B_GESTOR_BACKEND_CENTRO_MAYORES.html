@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Gestor Backend · Web Pública Centro de Mayores Santa Eugenia</title>
   <style>
     :root {
@@ -255,10 +256,10 @@
       <div class="card" style="grid-column: 1 / -1;">
         <h2>🕹️ Catálogo del Rincón de Juegos</h2>
         <div style="background:rgba(15,23,42,0.7); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:0.86rem; color:#cbd5e1; line-height:1.5;">
-          <strong style="color:#7dd3fc;">Flujo de trabajo (sin tocar URLs):</strong>
-          1. Los alumnos entregan el juego (<code>.html</code>) en Classroom / correo. &nbsp;
-          2. El profesor o los constructores lo suben directamente desde su <strong>Antigravity</strong> al repositorio de GitHub y lo registran en <code>datos/web_data.json</code> como pendiente. &nbsp;
-          3. Aquí solo revisas, lo pruebas y pulsas <strong>✓ Aprobar y Publicar</strong>.
+          <strong style="color:#7dd3fc;">Flujo de trabajo (sin tocar URLs ni el repo principal):</strong>
+          1. Los alumnos entregan el juego (<code>.html</code>) y dejan aviso en Classroom. &nbsp;
+          2. Los constructores lo suben solo a <strong>su propio repositorio aislado</strong> en GitHub. &nbsp;
+          3. El profesor + su <strong>Antigravity Maestro</strong> lo recogen, auditan e integran en <code>datos/web_data.json</code> como pendiente; aquí lo pruebas y pulsas <strong>✓ Aprobar y Publicar</strong>.
         </div>
         <div id="listJuegos" class="item-list"></div>
       </div>
@@ -269,10 +270,10 @@
       <div class="card" style="grid-column: 1 / -1;">
         <h2>🎬 Contenidos Multimedia Registrados (Radio, Postales, Guías y Explicadores)</h2>
         <div style="background:rgba(15,23,42,0.7); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:0.86rem; color:#cbd5e1; line-height:1.5;">
-          <strong style="color:#7dd3fc;">Flujo de trabajo (sin tocar URLs):</strong>
-          1. Los alumnos pasan sus postales musicales (<code>.mp4</code>), audios de radio (<code>.mp3</code>), guías (<code>.pdf</code>) o explicadores (<code>.html</code>) al profesor / constructores. &nbsp;
-          2. El profesor o los constructores los suben directamente desde su <strong>Antigravity</strong> al repositorio de GitHub y los registran en <code>datos/web_data.json</code> como pendientes. &nbsp;
-          3. Aquí solo revisas, escuchas/pruebas y pulsas <strong>✓ Aprobar y Publicar</strong>.
+          <strong style="color:#7dd3fc;">Flujo de trabajo (sin tocar URLs ni el repo principal):</strong>
+          1. Los alumnos entregan sus postales musicales (<code>.mp4</code>), audios de radio (<code>.mp3</code>), guías (<code>.pdf</code>) o explicadores (<code>.html</code>) y dejan aviso en Classroom. &nbsp;
+          2. Los constructores los suben solo a <strong>su propio repositorio aislado</strong> en GitHub. &nbsp;
+          3. El profesor + su <strong>Antigravity Maestro</strong> los recogen, auditan e integran en <code>datos/web_data.json</code> como pendientes; aquí los pruebas y pulsas <strong>✓ Aprobar y Publicar</strong>.
         </div>
         <div id="listMedia" class="item-list"></div>
       </div>
@@ -281,7 +282,8 @@
     <!-- TAB 4: ESTADÍSTICAS (SMART TV ELIMINADA: EL CENTRO YA GESTIONA SU PROPIO CARRUSEL) -->
     <section id="tab-tv" class="tab-panel">
       <div class="card" style="grid-column: 1 / -1;">
-        <h2>📊 Estadísticas Reales de la Web Pública</h2>
+        <h2>📊 Estadísticas de Demostración (locales de este dispositivo)</h2>
+        <p style="color:#94a3b8; font-size:0.84rem; margin-bottom:12px;">Nota: en esta maqueta sin servidor, las métricas se guardan solo en el navegador de este dispositivo (no suman visitas de otros socios).</p>
         <div class="kpi-grid" id="statsKpis"></div>
         <div id="statsSections" style="font-size:0.92rem; color:#cbd5e1; margin-bottom:14px;"></div>
         <div class="form-actions">
@@ -442,138 +444,52 @@
       toast('🪄 Texto pulido con tono cordial');
     }
 
+    // --- SANITIZACIÓN CONTRA XSS Y URLS MALICIOSAS ---
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function safeUrl(u) {
+      const s = String(u || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^(javascript|data|vbscript):/i.test(s)) return '';
+      if (/^[a-z0-9_.\-\/%?=&]+$/i.test(s)) return s;
+      return '';
+    }
+
     // --- JUEGOS ---
-    function saveGame(estadoOverride) {
-      const titulo = document.getElementById('gTitulo').value.trim();
-      if (!titulo) return alert('Escribe el nombre del juego.');
-      const id = document.getElementById('gId').value || ('j_' + Date.now());
-      const item = {
-        id,
-        titulo,
-        autor: document.getElementById('gAutor').value.trim(),
-        estado: estadoOverride || document.getElementById('gEstado').value,
-        descripcion: document.getElementById('gDesc').value.trim(),
-        urlMaquina: document.getElementById('gUrlMaq').value.trim(),
-        urlRemoto: document.getElementById('gUrlRem').value.trim(),
-        imagen: document.getElementById('gImagen').value.trim()
-      };
-      const idx = cmsData.juegos.findIndex(x => x.id === id);
-      if (idx >= 0) cmsData.juegos[idx] = item; else cmsData.juegos.push(item);
-      persist();
-      resetGameForm();
-      toast(item.estado === 'publicado' ? '🎮 Juego publicado' : '💾 Borrador de juego guardado');
-    }
-    function editGame(id) {
-      const x = cmsData.juegos.find(i => i.id === id);
-      if (!x) return;
-      document.getElementById('gId').value = x.id;
-      document.getElementById('gTitulo').value = x.titulo || '';
-      document.getElementById('gAutor').value = x.autor || '';
-      document.getElementById('gEstado').value = x.estado || 'borrador';
-      document.getElementById('gDesc').value = x.descripcion || '';
-      document.getElementById('gUrlMaq').value = x.urlMaquina || '';
-      document.getElementById('gUrlRem').value = x.urlRemoto || '';
-      document.getElementById('gImagen').value = x.imagen || '';
-      document.getElementById('formGameHeading').textContent = '✏️ Editando Juego';
-    }
     function toggleGame(id) {
       const x = cmsData.juegos.find(i => i.id === id);
       if (!x) return;
       x.estado = x.estado === 'publicado' ? 'borrador' : 'publicado';
       persist();
-      toast(x.estado === 'publicado' ? '✅ Juego publicado' : '📝 Juego en borrador');
+      toast(x.estado === 'publicado' ? '✅ Aprobado en local (exporta web_data.json y sube a GitHub para publicarlo)' : '📝 Juego en borrador local');
     }
     function deleteGame(id) {
       if (!confirm('¿Borrar este juego del catálogo?')) return;
       cmsData.juegos = cmsData.juegos.filter(i => i.id !== id);
       persist();
-      toast('🗑️ Juego borrado');
-    }
-    function resetGameForm() {
-      ['gId','gTitulo','gAutor','gDesc','gUrlMaq','gUrlRem','gImagen'].forEach(k => document.getElementById(k).value = '');
-      document.getElementById('gEstado').value = 'borrador';
-      document.getElementById('formGameHeading').textContent = '🎮 Alta / Edición de Juego';
+      toast('🗑️ Juego borrado en local');
     }
 
     // --- MULTIMEDIA ---
-    function saveMedia(estadoOverride) {
-      const titulo = document.getElementById('mTitulo').value.trim();
-      if (!titulo) return alert('Escribe un título.');
-      const id = document.getElementById('mId').value || ('m_' + Date.now());
-      const item = {
-        id,
-        tipo: document.getElementById('mTipo').value,
-        estado: estadoOverride || document.getElementById('mEstado').value,
-        titulo,
-        fecha: document.getElementById('mFecha').value.trim(),
-        autor: document.getElementById('mAutor').value.trim(),
-        url: document.getElementById('mUrl').value.trim(),
-        descripcion: document.getElementById('mDesc').value.trim()
-      };
-      const idx = cmsData.multimedia.findIndex(x => x.id === id);
-      if (idx >= 0) cmsData.multimedia[idx] = item; else cmsData.multimedia.unshift(item);
-      persist();
-      resetMediaForm();
-      toast(item.estado === 'publicado' ? '📻 Multimedia publicado' : '💾 Borrador multimedia guardado');
-    }
-    function editMedia(id) {
-      const x = cmsData.multimedia.find(i => i.id === id);
-      if (!x) return;
-      document.getElementById('mId').value = x.id;
-      document.getElementById('mTipo').value = x.tipo || 'postal';
-      document.getElementById('mEstado').value = x.estado || 'borrador';
-      document.getElementById('mTitulo').value = x.titulo || '';
-      document.getElementById('mFecha').value = x.fecha || '';
-      document.getElementById('mAutor').value = x.autor || '';
-      document.getElementById('mUrl').value = x.url || '';
-      document.getElementById('mDesc').value = x.descripcion || '';
-      document.getElementById('formMediaHeading').textContent = '✏️ Editando Contenido Multimedia';
-    }
     function toggleMedia(id) {
       const x = cmsData.multimedia.find(i => i.id === id);
       if (!x) return;
       x.estado = x.estado === 'publicado' ? 'borrador' : 'publicado';
       persist();
-      toast(x.estado === 'publicado' ? '✅ Contenido publicado' : '📝 Pasado a borrador');
+      toast(x.estado === 'publicado' ? '✅ Aprobado en local (exporta web_data.json y sube a GitHub para publicarlo)' : '📝 Pasado a borrador local');
     }
     function deleteMedia(id) {
       if (!confirm('¿Borrar este contenido multimedia?')) return;
       cmsData.multimedia = cmsData.multimedia.filter(i => i.id !== id);
       persist();
-      toast('🗑️ Contenido borrado');
-    }
-    function resetMediaForm() {
-      ['mId','mTitulo','mFecha','mAutor','mUrl','mDesc'].forEach(k => document.getElementById(k).value = '');
-      document.getElementById('mEstado').value = 'borrador';
-      document.getElementById('formMediaHeading').textContent = '📻 Subir Postal, Radio, Guía o Explicador';
-    }
-
-    // --- SMART TV ---
-    function saveTvSlide() {
-      const titulo = document.getElementById('tTitulo').value.trim();
-      if (!titulo) return alert('Escribe el título de la diapositiva.');
-      const id = document.getElementById('tId').value || ('tv_' + Date.now());
-      const item = {
-        id,
-        badge: document.getElementById('tBadge').value,
-        duracion: Number(document.getElementById('tDur').value) || 12,
-        titulo,
-        meta: document.getElementById('tMeta').value.trim(),
-        cuerpo: document.getElementById('tCuerpo').value.trim()
-      };
-      const idx = cmsData.tvSlides.findIndex(x => x.id === id);
-      if (idx >= 0) cmsData.tvSlides[idx] = item; else cmsData.tvSlides.push(item);
-      persist();
-      resetTvForm();
-      toast('📺 Diapositiva guardada');
-    }
-    function deleteTvSlide(id) {
-      cmsData.tvSlides = cmsData.tvSlides.filter(x => x.id !== id);
-      persist();
-      toast('🗑️ Diapositiva borrada');
-    }
-    function resetTvForm() {
-      ['tId','tTitulo','tMeta','tCuerpo'].forEach(k => document.getElementById(k).value = '');
+      toast('🗑️ Contenido borrado en local');
     }
 
     // --- RENDER ---
@@ -587,72 +503,62 @@
           <div class="item-row">
             <div class="item-head">
               <div>
-                <div class="item-title">${n.titulo}</div>
-                <div class="item-meta">${n.seccion.toUpperCase()} · ${n.fecha || 'Sin fecha'} ${n.precio ? '· ' + n.precio : ''}</div>
+                <div class="item-title">${escapeHtml(n.titulo)}</div>
+                <div class="item-meta">${escapeHtml((n.seccion || '').toUpperCase())} · ${escapeHtml(n.fecha || 'Sin fecha')} ${n.precio ? '· ' + escapeHtml(n.precio) : ''}</div>
               </div>
-              <span class="pill ${n.estado === 'publicado' ? 'pill-pub' : 'pill-draft'}">${n.estado}</span>
+              <span class="pill ${n.estado === 'publicado' ? 'pill-pub' : 'pill-draft'}">${escapeHtml(n.estado)}</span>
             </div>
             <div class="item-btns">
-              <button class="btn btn-sm ${n.estado === 'publicado' ? 'btn-amber' : 'btn-green'}" onclick="toggleNews('${n.id}')">${n.estado === 'publicado' ? 'Pasar a Borrador' : '✓ Aprobar y Publicar'}</button>
-              <button class="btn btn-sm btn-blue" onclick="editNews('${n.id}')">✏️ Editar</button>
-              <button class="btn btn-sm btn-rose" onclick="deleteNews('${n.id}')">🗑️</button>
+              <button class="btn btn-sm ${n.estado === 'publicado' ? 'btn-amber' : 'btn-green'}" data-id="${escapeHtml(n.id)}" onclick="toggleNews(this.dataset.id)">${n.estado === 'publicado' ? 'Pasar a Borrador' : '✓ Aprobar y Publicar'}</button>
+              <button class="btn btn-sm btn-blue" data-id="${escapeHtml(n.id)}" onclick="editNews(this.dataset.id)">✏️ Editar</button>
+              <button class="btn btn-sm btn-rose" data-id="${escapeHtml(n.id)}" onclick="deleteNews(this.dataset.id)">🗑️</button>
             </div>
           </div>
         `).join('')
         : '<p style="color:var(--muted);">No hay noticias extra. Crea una a la izquierda o pulsa «Cargar Datos de Prueba».</p>';
 
-      document.getElementById('listJuegos').innerHTML = cmsData.juegos.map(j => `
+      document.getElementById('listJuegos').innerHTML = cmsData.juegos.map(j => {
+        const uMaq = safeUrl(j.urlMaquina);
+        const uRem = safeUrl(j.urlRemoto);
+        return `
         <div class="item-row">
           <div class="item-head">
             <div>
-              <div class="item-title">${j.titulo}</div>
-              <div class="item-meta">Autor: ${j.autor || 'Sin especificar'} · ${j.urlMaquina ? 'Máquina ✅' : ''} ${j.urlRemoto ? '· 6 Mesas ✅' : ''}</div>
+              <div class="item-title">${escapeHtml(j.titulo)}</div>
+              <div class="item-meta">Autor: ${escapeHtml(j.autor || 'Sin especificar')} · ${uMaq ? 'Máquina ✅' : ''} ${uRem ? '· 6 Mesas ✅' : ''}</div>
             </div>
-            <span class="pill ${j.estado === 'publicado' ? 'pill-pub' : 'pill-draft'}">${j.estado}</span>
+            <span class="pill ${j.estado === 'publicado' ? 'pill-pub' : 'pill-draft'}">${escapeHtml(j.estado)}</span>
           </div>
           <div class="item-btns">
-            ${j.urlMaquina ? `<a class="btn btn-sm btn-blue" href="${j.urlMaquina}" target="_blank" rel="noopener noreferrer">👁️ Probar 1J ↗</a>` : ''}
-            ${j.urlRemoto ? `<a class="btn btn-sm btn-outline" href="${j.urlRemoto}" target="_blank" rel="noopener noreferrer">👥 Probar Remoto ↗</a>` : ''}
-            <button class="btn btn-sm ${j.estado === 'publicado' ? 'btn-amber' : 'btn-green'}" onclick="toggleGame('${j.id}')">${j.estado === 'publicado' ? 'Pasar a Borrador' : '✓ Aprobar y Publicar'}</button>
-            <button class="btn btn-sm btn-rose" onclick="deleteGame('${j.id}')">🗑️</button>
+            ${uMaq ? `<a class="btn btn-sm btn-blue" href="${escapeHtml(uMaq)}" target="_blank" rel="noopener noreferrer">👁️ Probar 1J ↗</a>` : ''}
+            ${uRem ? `<a class="btn btn-sm btn-outline" href="${escapeHtml(uRem)}" target="_blank" rel="noopener noreferrer">👥 Probar Remoto ↗</a>` : ''}
+            <button class="btn btn-sm ${j.estado === 'publicado' ? 'btn-amber' : 'btn-green'}" data-id="${escapeHtml(j.id)}" onclick="toggleGame(this.dataset.id)">${j.estado === 'publicado' ? 'Pasar a Borrador' : '✓ Aprobar y Publicar'}</button>
+            <button class="btn btn-sm btn-rose" data-id="${escapeHtml(j.id)}" onclick="deleteGame(this.dataset.id)">🗑️</button>
           </div>
         </div>
-      `).join('');
+      `; }).join('');
 
       document.getElementById('listMedia').innerHTML = cmsData.multimedia.length
-        ? cmsData.multimedia.map(m => `
+        ? cmsData.multimedia.map(m => {
+          const uMed = safeUrl(m.url);
+          return `
           <div class="item-row">
             <div class="item-head">
               <div>
-                <div class="item-title">${m.titulo}</div>
-                <div class="item-meta">${(m.tipo || '').toUpperCase()} · ${m.fecha || ''} · ${m.autor || ''}</div>
+                <div class="item-title">${escapeHtml(m.titulo)}</div>
+                <div class="item-meta">${escapeHtml((m.tipo || '').toUpperCase())} · ${escapeHtml(m.fecha || '')} · ${escapeHtml(m.autor || '')}</div>
               </div>
-              <span class="pill ${m.estado === 'publicado' ? 'pill-pub' : 'pill-draft'}">${m.estado}</span>
+              <span class="pill ${m.estado === 'publicado' ? 'pill-pub' : 'pill-draft'}">${escapeHtml(m.estado)}</span>
             </div>
-            <div class="item-meta" style="word-break:break-all;">${m.url || 'Sin archivo/URL asignado todavía'}</div>
+            <div class="item-meta" style="word-break:break-all;">${uMed ? escapeHtml(uMed) : 'Sin archivo/URL asignado todavía'}</div>
             <div class="item-btns">
-              ${m.url ? `<a class="btn btn-sm btn-blue" href="${m.url}" target="_blank" rel="noopener noreferrer">👁️ Ver / Escuchar ↗</a>` : ''}
-              <button class="btn btn-sm ${m.estado === 'publicado' ? 'btn-amber' : 'btn-green'}" onclick="toggleMedia('${m.id}')">${m.estado === 'publicado' ? 'Pasar a Borrador' : '✓ Aprobar y Publicar'}</button>
-              <button class="btn btn-sm btn-rose" onclick="deleteMedia('${m.id}')">🗑️</button>
+              ${uMed ? `<a class="btn btn-sm btn-blue" href="${escapeHtml(uMed)}" target="_blank" rel="noopener noreferrer">👁️ Ver / Escuchar ↗</a>` : ''}
+              <button class="btn btn-sm ${m.estado === 'publicado' ? 'btn-amber' : 'btn-green'}" data-id="${escapeHtml(m.id)}" onclick="toggleMedia(this.dataset.id)">${m.estado === 'publicado' ? 'Pasar a Borrador' : '✓ Aprobar y Publicar'}</button>
+              <button class="btn btn-sm btn-rose" data-id="${escapeHtml(m.id)}" onclick="deleteMedia(this.dataset.id)">🗑️</button>
             </div>
           </div>
-        `).join('')
-        : '<p style="color:var(--muted);">Sin contenidos multimedia todavía. Aquí subirán los alumnos sus postales, radios y guías.</p>';
-
-      const tvEl = document.getElementById('listTv');
-      if (tvEl) tvEl.innerHTML = cmsData.tvSlides.length
-        ? cmsData.tvSlides.map(t => `
-          <div class="item-row">
-            <div class="item-head">
-              <div>
-                <div class="item-title">${t.badge} · ${t.titulo}</div>
-                <div class="item-meta">${t.meta || ''} (${t.duracion}s)</div>
-              </div>
-              <button class="btn btn-sm btn-rose" onclick="deleteTvSlide('${t.id}')">🗑️</button>
-            </div>
-          </div>
-        `).join('')
-        : '<p style="color:var(--muted);">Sin diapositivas de TV configuradas.</p>';
+        `; }).join('')
+        : '<p style="color:var(--muted);">Sin contenidos multimedia todavía. Aquí aparecerán las postales, radios y guías.</p>';
     }
 
     function renderStats() {
@@ -776,19 +682,23 @@
 
     (async function init() {
       try {
-        const raw = localStorage.getItem(CMS_KEY);
-        if (raw) {
-          cmsData = JSON.parse(raw);
+        const resp = await fetch('datos/web_data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (resp.ok) {
+          cmsData = await resp.json();
         } else {
-          const resp = await fetch('datos/web_data.json?v=20261223');
-          if (resp.ok) cmsData = await resp.json();
+          const raw = localStorage.getItem(CMS_KEY);
+          if (raw) cmsData = JSON.parse(raw);
         }
-      } catch (e) {}
+      } catch (e) {
+        try {
+          const raw = localStorage.getItem(CMS_KEY);
+          if (raw) cmsData = JSON.parse(raw);
+        } catch (err) {}
+      }
       if (!cmsData) cmsData = JSON.parse(JSON.stringify(BASE_CLEAN_DATA));
       cmsData.juegos = cmsData.juegos || [];
       cmsData.multimedia = cmsData.multimedia || [];
       cmsData.noticiasExtra = cmsData.noticiasExtra || [];
-      cmsData.tvSlides = cmsData.tvSlides || [];
       renderAll();
       renderStats();
     })();

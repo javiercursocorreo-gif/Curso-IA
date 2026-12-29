@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Portal del Centro de Mayores Santa Eugenia • Información y Actividades</title>
   <style>
     :root {
@@ -10,6 +11,7 @@
       --bg-page: #f1f5f9;
       --text-main: #0f172a;
       --text-muted: #334155;
+      --border-color: #cbd5e1;
       
       /* Colores temáticos de alto contraste */
       --c-excursiones: #0d7a57;
@@ -254,6 +256,7 @@
       --bg-page: #000000;
       --text-main: #ffffff;
       --text-muted: #fde047;
+      --border-color: #facc15;
     }
     body.high-contrast .top-header,
     body.high-contrast .card-giant-btn,
@@ -716,7 +719,7 @@
     <div class="header-row">
       <div>
         <div class="brand-title">🏛️ Centro de Mayores Santa Eugenia</div>
-        <div class="brand-subtitle">Tablón Digital Oficial • Madrid</div>
+        <div class="brand-subtitle">Tablón Digital del Taller · Proyecto Educativo (No Oficial)</div>
       </div>
       <div class="access-controls">
         <button class="btn-pill" onclick="changeFontSize(-2)" title="Reducir letra">A−</button>
@@ -1031,12 +1034,12 @@
     </main>
 
   <footer class="page-footer">
-    Centro de Mayores Santa Eugenia • Información mantenida por el Equipo de Redacción de Socios con IA • Actualizado hoy
+    Centro de Mayores Santa Eugenia • Proyecto educativo del taller (sin validez oficial; para inscripciones, acude a Secretaría) • <span id="footerUpdated">Actualizado desde datos/web_data.json</span>
   </footer>
 
   <script>
-    // ESTADO DE NAVEGACIÓN SIMPLE (PILA DE HISTORIAL)
-    let navHistory = ['view-home'];
+    // ESTADO DE NAVEGACIÓN (PILA { viewId, itemKey } + HISTORIAL DEL NAVEGADOR)
+    let navHistory = [{ viewId: 'view-home', itemKey: null }];
     let currentFontSize = 20;
 
     // BASE DE DATOS LOCAL DE PRUEBA (ALIMENTADA POR EL CMS)
@@ -1338,23 +1341,23 @@
         newsDatabase['menu-mensual'].title = `Menús de la Cafetería · ${MESES_ES[month]} ${year}`;
         newsDatabase['menu-mensual'].body = weeksHtml + `
           <p><em>Todos los menús incluyen pan, copa de vino o agua y postre (fruta fresca del tiempo, flan o arroz con leche).</em></p>
+          <p style="font-size:0.9rem; background:#fff7ed; color:#9a3412; border:1px solid #fdba74; border-radius:10px; padding:10px 12px; margin-top:10px;">⚠️ <strong>Aviso de alérgenos (Reglamento UE 1169/2011):</strong> consulta siempre en barra o cocina la carta oficial de los 14 alérgenos (gluten, crustáceos, huevos, pescado, cacahuetes, soja, lácteos, frutos de cáscara, apio, mostaza, sésamo, sulfitos, altramuces y moluscos).</p>
         `;
       }
     }
 
     updateDynamicCafeteriaMenus();
 
-    function openDetail(itemKey) {
+    function renderDetailContent(itemKey) {
       const item = newsDatabase[itemKey];
       if (!item) return;
-
       document.getElementById('detailBadge').innerHTML = `
         <span class="subitem-badge" style="background: ${item.badgeBg}; color: ${item.badgeColor}; font-size: 1.15rem;">
           ${item.badge}
         </span>
       `;
       if (item.image) {
-        document.getElementById('detailBannerImg').src = item.image;
+        document.getElementById('detailBannerImg').src = safeUrl(item.image);
         document.getElementById('detailBannerImg').style.display = 'block';
       } else {
         document.getElementById('detailBannerImg').style.display = 'none';
@@ -1362,17 +1365,25 @@
       document.getElementById('detailTitle').textContent = item.title;
       document.getElementById('detailMeta').textContent = item.meta;
       document.getElementById('detailBody').innerHTML = item.body;
-
-      showView('view-detail');
     }
 
-    function showView(viewId) {
+    function openDetail(itemKey) {
+      if (!newsDatabase[itemKey]) return;
+      renderDetailContent(itemKey);
+      showView('view-detail', itemKey);
+    }
+
+    function showView(viewId, itemKey = null, fromPop = false) {
       stopSpeaking();
       document.querySelectorAll('.screen-view').forEach(el => el.classList.remove('active'));
       const target = document.getElementById(viewId);
       if (target) {
         target.classList.add('active');
-        navHistory.push(viewId);
+        if (!fromPop) {
+          const entry = { viewId, itemKey };
+          navHistory.push(entry);
+          try { history.pushState(entry, '', '#' + (itemKey || viewId)); } catch (e) {}
+        }
         updateBackBar();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -1381,19 +1392,27 @@
     function goBack() {
       stopSpeaking();
       if (navHistory.length > 1) {
-        navHistory.pop(); // Sacar la actual
-        const previousView = navHistory[navHistory.length - 1];
+        navHistory.pop();
+        const prev = navHistory[navHistory.length - 1];
+        if (prev.viewId === 'view-detail' && prev.itemKey) {
+          renderDetailContent(prev.itemKey);
+        }
         document.querySelectorAll('.screen-view').forEach(el => el.classList.remove('active'));
-        document.getElementById(previousView).classList.add('active');
+        const prevEl = document.getElementById(prev.viewId);
+        if (prevEl) prevEl.classList.add('active');
         updateBackBar();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
 
+    window.addEventListener('popstate', () => {
+      if (navHistory.length > 1) goBack();
+    });
+
     function updateBackBar() {
       const current = navHistory[navHistory.length - 1];
       const backBar = document.getElementById('backBar');
-      if (current === 'view-home') {
+      if (current.viewId === 'view-home') {
         backBar.style.display = 'none';
       } else {
         backBar.style.display = 'block';
@@ -1450,9 +1469,13 @@
     function buildSpeechChunks() {
       const chunks = [];
       const titleEl = document.getElementById('detailTitle');
+      const metaEl = document.getElementById('detailMeta');
       const bodyEl = document.getElementById('detailBody');
       if (titleEl && titleEl.textContent.trim()) {
-        chunks.push({ text: formatTextForSpeech(titleEl.textContent), pauseMs: 650 });
+        chunks.push({ text: formatTextForSpeech(titleEl.textContent), pauseMs: 600 });
+      }
+      if (metaEl && metaEl.textContent.trim()) {
+        chunks.push({ text: formatTextForSpeech(metaEl.textContent), pauseMs: 550 });
       }
       if (!bodyEl) return chunks;
 
@@ -1485,6 +1508,9 @@
       const item = speechChunks[speechIndex++];
       const utterance = new SpeechSynthesisUtterance(item.text);
       utterance.lang = 'es-ES';
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es-es')) || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+      if (esVoice) utterance.voice = esVoice;
       utterance.rate = 0.82; // Velocidad natural pausada para máxima claridad
       utterance.onend = () => {
         if (!isSpeaking) return;
@@ -1512,15 +1538,39 @@
       speakNextChunk();
     }
 
-    // ACCESIBILIDAD: TAMAÑO DE LETRA Y ALTO CONTRASTE
+    // ACCESIBILIDAD: TAMAÑO DE LETRA Y MODO OSCURO (PERSISTENTES)
     function changeFontSize(delta) {
       currentFontSize = Math.min(28, Math.max(16, currentFontSize + delta));
       document.documentElement.style.setProperty('--font-base', currentFontSize + 'px');
+      try { localStorage.setItem('cm_font_size', String(currentFontSize)); } catch (e) {}
     }
     function toggleContrast() {
       const isDark = document.body.classList.toggle('high-contrast');
       const btn = document.getElementById('btnContrast');
       if (btn) btn.textContent = isDark ? '☀️ Modo claro' : '🌙 Modo oscuro';
+      try { localStorage.setItem('cm_dark_mode', isDark ? '1' : '0'); } catch (e) {}
+    }
+    (function restoreAccessPrefs() {
+      try {
+        const fs = Number(localStorage.getItem('cm_font_size'));
+        if (fs >= 16 && fs <= 28) {
+          currentFontSize = fs;
+          document.documentElement.style.setProperty('--font-base', fs + 'px');
+        }
+        if (localStorage.getItem('cm_dark_mode') === '1') {
+          document.body.classList.add('high-contrast');
+          const btn = document.getElementById('btnContrast');
+          if (btn) btn.textContent = '☀️ Modo claro';
+        }
+      } catch (e) {}
+    })();
+    function safeUrl(u) {
+      const s = String(u || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^(javascript|data|vbscript):/i.test(s)) return '';
+      if (/^[a-z0-9_.\-\/%?=&]+$/i.test(s)) return s;
+      return '';
     }
 
     // ==========================================
@@ -1535,8 +1585,8 @@
           descripcion: 'Aprende desde cero con el Profesor (Enroque, Coronación y 5 Arranques) o juega en directo con un compañero en las 6 Mesas del Club.',
           autor: 'Equipo Inicial del Curso',
           estado: 'publicado',
-          urlMaquina: 'https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/JUEGOS/1.%20AJEDREZ/PROFESOR_AJEDREZ.html?v=20261213',
-          urlRemoto: 'https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/JUEGOS/1.%20AJEDREZ/AJEDREZ_REMOTO_2_ALUMNOS.html?v=20261215f',
+          urlMaquina: 'https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/JUEGOS/1.%20AJEDREZ/PROFESOR_AJEDREZ.html?v=20261225',
+          urlRemoto: 'https://javiercursocorreo-gif.github.io/Curso-IA/CLASES/JUEGOS/1.%20AJEDREZ/AJEDREZ_REMOTO_2_ALUMNOS.html?v=20261225',
           imagen: 'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=800&q=80'
         },
         {
@@ -1641,13 +1691,16 @@
       list.innerHTML = publicados.map(m => {
         let playerHtml = '';
         if (m.url) {
-          const safeUrl = escapeHtml(m.url);
-          if (m.tipo === 'radio' || m.url.toLowerCase().endsWith('.mp3')) {
-            playerHtml = `<audio controls style="width:100%; margin-top:8px;"><source src="${safeUrl}" type="audio/mpeg">Tu navegador no soporta audio.</audio>`;
-          } else if (m.tipo === 'postal' || m.url.toLowerCase().endsWith('.mp4')) {
-            playerHtml = `<video controls style="width:100%; border-radius:12px; margin-top:8px; max-height:240px;"><source src="${safeUrl}" type="video/mp4">Tu navegador no soporta vídeo.</video>`;
+          const cleanUrl = safeUrl(m.url);
+          const safeHref = escapeHtml(cleanUrl);
+          if (!cleanUrl) {
+            playerHtml = '';
+          } else if (m.tipo === 'radio' || cleanUrl.toLowerCase().endsWith('.mp3')) {
+            playerHtml = `<audio controls style="width:100%; margin-top:8px;"><source src="${safeHref}" type="audio/mpeg">Tu navegador no soporta audio.</audio>`;
+          } else if (m.tipo === 'postal' || cleanUrl.toLowerCase().endsWith('.mp4')) {
+            playerHtml = `<video controls style="width:100%; border-radius:12px; margin-top:8px; max-height:240px;"><source src="${safeHref}" type="video/mp4">Tu navegador no soporta vídeo.</video>`;
           } else {
-            playerHtml = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-play btn-play-rose" style="margin-top:8px;">Abrir contenido ↗</a>`;
+            playerHtml = `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="btn-play btn-play-rose" style="margin-top:8px;">Abrir contenido ↗</a>`;
           }
         } else {
           playerHtml = `<div style="margin-top:8px; padding:10px 12px; background:#f8fafc; border:1px dashed #94a3b8; border-radius:10px; font-size:0.92rem; color:#475569;">📥 Espacio listo para subir el archivo desde el Gestor del Centro.</div>`;
@@ -1672,7 +1725,7 @@
       extras.forEach(n => {
         const key = 'cms_' + n.id;
         newsDatabase[key] = {
-          image: n.imagen || '',
+          image: safeUrl(n.imagen || ''),
           badge: escapeHtml(n.badge || '📢 Novedad del Centro'),
           badgeColor: '#0f172a',
           badgeBg: '#e2e8f0',
@@ -1685,9 +1738,13 @@
           const card = document.createElement('div');
           card.id = 'card-' + key;
           card.className = 'subitem-card';
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
           card.onclick = () => openDetail(key);
+          card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(key); } };
+          const imgSafe = safeUrl(n.imagen || '');
           card.innerHTML = `
-            ${n.imagen ? `<img src="${escapeHtml(n.imagen)}" alt="${escapeHtml(n.titulo)}" class="subitem-img">` : ''}
+            ${imgSafe ? `<img src="${escapeHtml(imgSafe)}" loading="lazy" alt="${escapeHtml(n.titulo)}" class="subitem-img">` : ''}
             <div class="subitem-info">
               <span class="subitem-badge" style="background:#dcfce7; color:#166534;">✨ Nuevo • ${escapeHtml(n.fecha || 'Hoy')}</span>
               <h3>${escapeHtml(n.titulo)}</h3>
@@ -1695,28 +1752,31 @@
             </div>
             <div class="subitem-arrow">➔</div>
           `;
-          viewEl.appendChild(card);
+          const firstCard = viewEl.querySelector('.subitem-card');
+          if (firstCard) viewEl.insertBefore(card, firstCard);
+          else viewEl.appendChild(card);
         }
       });
     }
 
     (async function initDynamicWebData() {
       try {
-        const localRaw = localStorage.getItem(CMS_STORAGE_KEY);
-        if (localRaw) {
-          activeWebData = JSON.parse(localRaw);
+        // Leer siempre la versión publicada en GitHub Pages (sin caché zombi de localStorage)
+        const resp = await fetch('datos/web_data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (resp.ok) {
+          const remoteData = await resp.json();
+          activeWebData = remoteData;
+          const upd = document.getElementById('footerUpdated');
+          if (upd && remoteData.updatedAt) upd.textContent = 'Actualizado: ' + remoteData.updatedAt;
         } else {
-          const resp = await fetch('datos/web_data.json?v=20261225');
-          if (resp.ok) {
-            const remoteData = await resp.json();
-            if (!Array.isArray(remoteData.multimedia) || remoteData.multimedia.length === 0) {
-              remoteData.multimedia = DEFAULT_WEB_DATA.multimedia;
-            }
-            activeWebData = remoteData;
-          }
+          const localRaw = localStorage.getItem(CMS_STORAGE_KEY);
+          if (localRaw) activeWebData = JSON.parse(localRaw);
         }
       } catch (e) {
-        // En file:// o sin conexión se mantiene DEFAULT_WEB_DATA
+        try {
+          const localRaw = localStorage.getItem(CMS_STORAGE_KEY);
+          if (localRaw) activeWebData = JSON.parse(localRaw);
+        } catch (err) {}
       }
       renderGames();
       renderMultimedia();
