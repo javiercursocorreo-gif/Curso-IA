@@ -287,6 +287,65 @@ def build_pdf():
         bg_hex='#ECFDF5', border_hex='#059669'
     ))
 
+    # =========================================================================
+    # SECCIÓN 4: ALTERNATIVAS DE ACCESO (INTRANET, KIOSCO Y WEB DISCRETA)
+    # =========================================================================
+    story.append(PageBreak())
+    story.append(make_section_banner(
+        "4. Alternativas de Acceso: Intranet Local, Kiosco y Web Discreta",
+        "Opciones técnicas reales para limitar la exposición en Internet mientras se decide el despliegue oficial en ICM.",
+        bg_hex='#FFFBEB', border_hex='#D97706'
+    ))
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph(
+        "Dado que el prototipo está formado exclusivamente por archivos estáticos (<code>HTML</code>, imágenes y <code>web_data.json</code>), "
+        "es técnicamente viable elegir distintos niveles de exposición según las necesidades del <b>Centro de Mayores Santa Eugenia</b>:",
+        body_style
+    ))
+    story.append(Spacer(1, 4))
+
+    alt_data = [
+        [Paragraph("Opción", t_head), Paragraph("Cómo funciona", t_head), Paragraph("Ventajas / Limitaciones", t_head)],
+        [
+            Paragraph("<b>A. Intranet pura</b><br/>(Solo Wi-Fi del centro)", t_cell_b),
+            Paragraph("Un ordenador o Raspberry Pi conectado a la red local sirve la carpeta (<code>http://192.168.X.X:8000</code>). Los socios entran escaneando un QR en el tablón.", t_cell),
+            Paragraph("<b>Ventaja:</b> 0 € y no sale a Internet.<br/><b>Limitación:</b> muchas redes municipales aplican <i>aislamiento Wi-Fi</i> (requiere permiso técnico) y <b>no se puede consultar desde casa</b> en el móvil.", t_cell)
+        ],
+        [
+            Paragraph("<b>B. Modo Kiosco</b><br/>(Solo pantalla del hall)", t_cell_b),
+            Paragraph("La web se abre en local desde una TV táctil, tablet o PC situado en la entrada del centro, sin necesidad de conexión externa.", t_cell),
+            Paragraph("<b>Ventaja:</b> exposición nula a Internet y máxima fiabilidad.<br/><b>Limitación:</b> no permite consultarla desde el móvil ni desde casa.", t_cell)
+        ],
+        [
+            Paragraph("<b>C. Web discreta</b><br/>(<i>noindex</i> + QR / clave opcional)", t_cell_b),
+            Paragraph("Publicada en HTTPS normal añadiendo <code>&lt;meta name=\"robots\" content=\"noindex, nofollow\"&gt;</code> para que <b>no aparezca en buscadores</b> (Google/Bing). Opcionalmente se añade una clave sencilla de socio o acceso tipo Cloudflare Access.", t_cell),
+            Paragraph("<b>Ventaja:</b> funciona 24 h <b>en el centro y desde casa</b> (enlace por WhatsApp/Classroom o QR).<br/><b>Nota:</b> <code>noindex</code> aporta discreción, no seguridad fuerte; para bloquear accesos externos se necesita clave o autenticación.", t_cell)
+        ],
+    ]
+    story.append(styled_table(alt_data, [110, 195, 210.27], c_blue))
+    story.append(Spacer(1, 10))
+
+    story.append(make_callout(
+        "🌐 ¿Cómo funciona en el DNS si no está en Google?",
+        "<b>DNS y Google son sistemas distintos.</b> El <b>DNS</b> es la guía telefónica de Internet: traduce el nombre de la web a la IP del servidor "
+        "para que cualquier navegador la encuentre cuando ya conoce la dirección. <b>Google</b> es solo un escaparate de búsqueda. "
+        "Con la etiqueta <code>noindex</code> la página sigue viva en el DNS y accesible 24 h desde casa mediante enlace directo o QR, "
+        "pero pide a los buscadores que <b>no la muestren en sus resultados</b>.",
+        bg_hex='#EFF6FF', border_hex='#1D4ED8'
+    ))
+    story.append(Spacer(1, 8))
+
+    story.append(make_callout(
+        "🏛️ Encaje Práctico con la Administración (Ayuntamiento / Comunidad de Madrid)",
+        "<b>1) Como «web oficial»:</b> no debe alojarse externamente ni usar escudos o dominios oficiales sin autorización y validación de ICM / Informática municipal (ENS, accesibilidad y RGPD).<br/>"
+        "<b>2) Como «tablón / proyecto didáctico del taller»:</b> resulta mucho más viable si cumple tres reglas: "
+        "(a) <b>cero datos personales</b> (sin DNI, teléfonos privados ni formularios que guarden datos), "
+        "(b) <b>aviso visible</b> de proyecto educativo / no oficial remitiendo siempre a secretaría para inscripciones, y "
+        "(c) <b>visto bueno previo de la dirección del centro</b>.",
+        bg_hex='#FFFBEB', border_hex='#D97706'
+    ))
+
     doc.build(story)
     print(f"PDF generado correctamente: {PDF_OUT}")
 
