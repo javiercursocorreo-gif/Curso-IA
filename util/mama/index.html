@@ -254,6 +254,7 @@
       margin-right: 4px;
       vertical-align: middle;
     }
+    body.simple-mode .hist-only { display: none !important; }
     .net-dot.offline { background: #f59e0b; }
   </style>
 </head>
@@ -272,15 +273,15 @@
       <button class="btn btn-clear" onclick="clearScreen()">Borrar</button>
     </div>
     <div class="tools-row">
-      <button class="btn btn-nav" onclick="stepSlide(-1)" title="Frase anterior">◀</button>
-      <span id="slideCounter" class="slide-counter">—</span>
-      <button class="btn btn-nav" onclick="stepSlide(1)" title="Siguiente frase">▶</button>
+      <button class="btn btn-nav hist-only" onclick="stepSlide(-1)" title="Frase anterior">◀</button>
+      <span id="slideCounter" class="slide-counter hist-only">—</span>
+      <button class="btn btn-nav hist-only" onclick="stepSlide(1)" title="Siguiente frase">▶</button>
       <button class="btn btn-tool" onclick="changeSize(-14)">A−</button>
       <button class="btn btn-tool" onclick="changeSize(14)">A+</button>
       <button class="btn btn-tool" onclick="toggleContrast()">🌙 Contraste</button>
       <button class="btn btn-tool" onclick="toggleFlip()">🔄 Girar</button>
       <button class="btn btn-tool" onclick="openDrawer('phrases')">💬 Frases</button>
-      <button class="btn btn-tool" onclick="openDrawer('history')">🕘 Historial</button>
+      <button class="btn btn-tool hist-only" onclick="openDrawer('history')">🕘 Historial</button>
     </div>
   </div>
 
@@ -303,7 +304,7 @@
   <div id="drawer-history" class="drawer" onclick="if(event.target===this) closeDrawers()">
     <div class="drawer-box">
       <div class="drawer-head">
-        <h2>🕘 Historial <small style="font-size:13px; color:#64748b; font-weight:700;">v20 · pasa frases con ◀ ▶ o desliza</small></h2>
+        <h2>🕘 Historial <small style="font-size:13px; color:#64748b; font-weight:700;">v22 · pasa frases con ◀ ▶ o desliza</small></h2>
         <div style="display:flex; gap:8px;">
           <button class="btn" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:15px; padding:8px 12px;" onclick="clearHistory()">🗑️ Borrar todo</button>
           <button class="btn btn-clear" onclick="closeDrawers()">Cerrar</button>
@@ -411,7 +412,11 @@
       }
     }
 
+    const NO_SHORTCUT = new URLSearchParams(window.location.search).get('sin_atajo') === '1';
+    if (NO_SHORTCUT) document.body.classList.add('simple-mode');
+
     function addHistory(txt) {
+      if (NO_SHORTCUT) return;
       const clean = (txt || '').trim();
       if (!clean) return;
       const key = clean.toLowerCase();
@@ -432,141 +437,28 @@
       }
     });
 
-    const NO_SHORTCUT = new URLSearchParams(window.location.search).get('sin_atajo') === '1';
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let isListening = false;
-    const talkBtn = document.getElementById('talkBtn');
-
-    function setTalkListening(active) {
-      isListening = active;
-      if (!talkBtn) return;
-      if (active) {
-        talkBtn.textContent = '⏹️ PARAR';
-        talkBtn.style.background = '#dc2626';
-      } else {
-        talkBtn.textContent = '🎙️ HABLAR';
-        talkBtn.style.background = '#16a34a';
-      }
-    }
-
     function runShortcut() {
       if (textInput.value.trim()) addHistory(textInput.value);
       window.location.href = 'shortcuts://run-shortcut?name=Transcribir';
     }
 
-    function destroyRecognition() {
-      if (recognition) {
-        try {
-          recognition.onstart = null;
-          recognition.onresult = null;
-          recognition.onerror = null;
-          recognition.onend = null;
-          recognition.abort();
-        } catch (e) {}
-        recognition = null;
-      }
-      setTalkListening(false);
-    }
-
     function startTalk() {
       // Por defecto mantiene el Atajo de Apple (tu iPad intacto).
-      // Solo usa dictado directo sin atajo si se abre con ?sin_atajo=1
       if (!NO_SHORTCUT) {
         runShortcut();
         return;
       }
 
-      // Si ya está escuchando, parar y limpiar bien la sesión de audio
-      if (isListening) {
-        destroyRecognition();
-        showHint('');
-        if (textInput.value.trim()) {
-          addHistory(textInput.value);
-          currentSlideIdx = history.length - 1;
-          updateSlideCounter();
-        }
-        return;
-      }
-
-      // Dictado directo integrado en el navegador (sin necesidad de Atajos)
-      if (!SpeechRec) {
-        showHint('Pulsa el micrófono 🎙️ del teclado del iPhone para dictar.');
-        textInput.focus();
-        return;
-      }
-
-      // Guardar la frase anterior en Historial y limpiar pantalla para la nueva
+      // Modo hermanos (?sin_atajo=1): 100 % infalible en iPhone usando el 🎙️ nativo del teclado
       if (textInput.value.trim()) {
         addHistory(textInput.value);
         currentSlideIdx = history.length - 1;
         updateSlideCounter();
       }
       textInput.value = '';
-      textInput.blur();
-      bigText.classList.add('placeholder');
-      bigText.textContent = 'Escuchando...';
-
-      // Cerrar cualquier sesión previa colgada en Safari iOS
-      destroyRecognition();
-
-      try {
-        const myRec = new SpeechRec();
-        recognition = myRec;
-        myRec.lang = 'es-ES';
-        myRec.interimResults = true;
-        myRec.continuous = false;
-        let gotResult = false;
-
-        myRec.onstart = () => {
-          if (recognition !== myRec) return;
-          setTalkListening(true);
-          showHint('Escuchando... habla ahora.');
-        };
-        myRec.onresult = (event) => {
-          if (recognition !== myRec) return;
-          let transcript = '';
-          for (let i = 0; i < event.results.length; i++) {
-            transcript += event.results[i][0].transcript;
-          }
-          if (transcript.trim()) {
-            gotResult = true;
-            textInput.value = transcript;
-            setDisplay(transcript, false);
-          }
-        };
-        myRec.onerror = () => {
-          if (recognition !== myRec) return;
-          destroyRecognition();
-          if (!gotResult) {
-            setDisplay('', false);
-            showHint('El micro no captó voz. Pulsa HABLAR otra vez o usa el 🎙️ del teclado.');
-          } else {
-            showHint('');
-          }
-        };
-        myRec.onend = () => {
-          if (recognition !== myRec) return;
-          recognition = null;
-          setTalkListening(false);
-          showHint('');
-          if (textInput.value.trim()) {
-            addHistory(textInput.value);
-            currentSlideIdx = history.length - 1;
-            updateSlideCounter();
-          } else {
-            setDisplay('', false);
-          }
-        };
-
-        setTalkListening(true);
-        showHint('Escuchando... habla ahora.');
-        myRec.start();
-      } catch (e) {
-        destroyRecognition();
-        showHint('Toca la caja y pulsa el micrófono 🎙️ del teclado del iPhone.');
-        textInput.focus();
-      }
+      setDisplay('', false);
+      showHint('Pulsa el micrófono 🎙️ del teclado (abajo a la derecha) y habla.');
+      textInput.focus();
     }
 
     function openKeyboard() {
@@ -595,12 +487,11 @@
     });
 
     function clearScreen() {
-      if (NO_SHORTCUT) destroyRecognition();
       if (textInput.value.trim()) addHistory(textInput.value);
       textInput.value = '';
       setDisplay('', false);
       showHint('');
-      if (!NO_SHORTCUT) textInput.focus();
+      textInput.focus();
     }
 
     function changeSize(delta) {
