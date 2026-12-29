@@ -229,12 +229,12 @@
           </div>
         </div>
         <div class="field">
-          <label>URL de imagen (opcional)</label>
-          <input type="text" id="nImagen" placeholder="https://... o ruta relativa">
-        </div>
-        <div class="field">
-          <label>Texto completo</label>
-          <textarea id="nCuerpo" placeholder="Escribe los detalles claros para los socios..."></textarea>
+          <label style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>Texto completo</span>
+            <button type="button" class="btn" style="background:linear-gradient(135deg,#7c3aed,#2563eb); padding:6px 12px; font-size:0.82rem;" onclick="polishTextDemo()">🪄 Pulir con IA (Gemini)</button>
+          </label>
+          <textarea id="nCuerpo" placeholder="Escribe 3 o 4 notas sueltas y pulsa la varita mágica..."></textarea>
+          <small id="polishHint" style="display:none; color:#93c5fd; font-size:0.78rem; margin-top:4px;"></small>
         </div>
         <div class="form-actions">
           <button class="btn btn-amber" onclick="saveNews('borrador')">💾 Guardar Borrador</button>
@@ -245,6 +245,7 @@
 
       <div class="card">
         <h2>📋 Noticias y Borradores</h2>
+        <p style="color:#94a3b8; font-size:0.84rem; margin-bottom:10px;">Agrupa las 5 secciones de texto: <strong>Excursiones, Talleres, Cafetería, Normas y Guías</strong>.</p>
         <div id="listNoticias" class="item-list"></div>
       </div>
     </section>
@@ -479,6 +480,7 @@
       const titulo = document.getElementById('nTitulo').value.trim();
       if (!titulo) return alert('Escribe un título.');
       const id = document.getElementById('nId').value || ('n_' + Date.now());
+      const prev = cmsData.noticiasExtra.find(x => x.id === id);
       const item = {
         id,
         seccion: document.getElementById('nSeccion').value,
@@ -486,7 +488,7 @@
         titulo,
         fecha: document.getElementById('nFecha').value.trim(),
         precio: document.getElementById('nPrecio').value.trim(),
-        imagen: document.getElementById('nImagen').value.trim(),
+        imagen: prev ? (prev.imagen || '') : '',
         cuerpo: document.getElementById('nCuerpo').value.trim()
       };
       const idx = cmsData.noticiasExtra.findIndex(x => x.id === id);
@@ -504,7 +506,6 @@
       document.getElementById('nTitulo').value = x.titulo || '';
       document.getElementById('nFecha').value = x.fecha || '';
       document.getElementById('nPrecio').value = x.precio || '';
-      document.getElementById('nImagen').value = x.imagen || '';
       document.getElementById('nCuerpo').value = x.cuerpo || '';
       document.getElementById('formNewsHeading').textContent = '✏️ Editando Noticia';
     }
@@ -522,9 +523,46 @@
       toast('🗑️ Noticia borrada');
     }
     function resetNewsForm() {
-      ['nId','nTitulo','nFecha','nPrecio','nImagen','nCuerpo'].forEach(k => document.getElementById(k).value = '');
+      ['nId','nTitulo','nFecha','nPrecio','nCuerpo'].forEach(k => document.getElementById(k).value = '');
       document.getElementById('nEstado').value = 'borrador';
       document.getElementById('formNewsHeading').textContent = '➕ Nueva Noticia / Actividad';
+      const hint = document.getElementById('polishHint');
+      if (hint) hint.style.display = 'none';
+    }
+    function polishTextDemo() {
+      const box = document.getElementById('nCuerpo');
+      const hint = document.getElementById('polishHint');
+      const raw = (box.value || '').trim();
+      const titulo = (document.getElementById('nTitulo').value || '').trim() || 'esta actividad';
+      const fecha = (document.getElementById('nFecha').value || '').trim();
+      const precio = (document.getElementById('nPrecio').value || '').trim();
+      if (!raw) {
+        alert('Escribe primero unas notas sueltas en "Texto completo" y vuelve a pulsar la varita mágica.');
+        box.focus();
+        return;
+      }
+      const frases = raw
+        .split(/[\n\r.;]+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(s => s.charAt(0).toUpperCase() + s.slice(1) + '.');
+      const detalles = [
+        fecha ? `• Cuándo: ${fecha}` : '',
+        precio ? `• Precio / plazas: ${precio}` : ''
+      ].filter(Boolean).join('\n');
+      box.value = [
+        `¡Os invitamos a disfrutar de ${titulo}!`,
+        '',
+        frases.join(' '),
+        detalles ? '\nDetalles principales:\n' + detalles : '',
+        '',
+        'Para apuntaros o consultar cualquier duda, pasad por Secretaría del Centro de Mayores Santa Eugenia. ¡Os esperamos!'
+      ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n').trim();
+      if (hint) {
+        hint.textContent = '✨ Texto mejorado (vista previa de demostración en el aula; en la versión final con servidor usa Gemini real).';
+        hint.style.display = 'block';
+      }
+      toast('🪄 Texto pulido con tono cordial');
     }
 
     // --- JUEGOS ---
