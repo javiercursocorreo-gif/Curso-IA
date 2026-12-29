@@ -322,6 +322,11 @@ def build_pdf():
             Paragraph("Publicada en HTTPS normal añadiendo <code>&lt;meta name=\"robots\" content=\"noindex, nofollow\"&gt;</code> para que <b>no aparezca en buscadores</b> (Google/Bing). Opcionalmente se añade una clave sencilla de socio o acceso tipo Cloudflare Access.", t_cell),
             Paragraph("<b>Ventaja:</b> funciona 24 h <b>en el centro y desde casa</b> (enlace por WhatsApp/Classroom o QR).<br/><b>Nota:</b> <code>noindex</code> aporta discreción, no seguridad fuerte; para bloquear accesos externos se necesita clave o autenticación.", t_cell)
         ],
+        [
+            Paragraph("<b>D. Canal de WhatsApp</b><br/>(o Telegram Mini App)", t_cell_b),
+            Paragraph("En <b>Canal de WhatsApp</b> (unidireccional) se fija el enlace de la web discreta y los socios entran con 1 toque sin ver teléfonos ajenos. En <b>Telegram</b> puede abrirse como Mini App sin salir del chat.", t_cell),
+            Paragraph("<b>Ventaja:</b> los mayores ya usan WhatsApp a diario.<br/><b>Ojo RGPD:</b> evitar <i>grupos clásicos</i> gestionados con teléfonos de socios (exponen números). Usar siempre acceso <b>voluntario</b> (QR/enlace) y aviso no oficial.", t_cell)
+        ],
     ]
     story.append(styled_table(alt_data, [110, 195, 210.27], c_blue))
     story.append(Spacer(1, 10))
@@ -342,7 +347,8 @@ def build_pdf():
         "<b>2) Como «tablón / proyecto didáctico del taller»:</b> resulta mucho más viable si cumple tres reglas: "
         "(a) <b>cero datos personales</b> (sin DNI, teléfonos privados ni formularios que guarden datos), "
         "(b) <b>aviso visible</b> de proyecto educativo / no oficial remitiendo siempre a secretaría para inscripciones, y "
-        "(c) <b>visto bueno previo de la dirección del centro</b>.",
+        "(c) <b>visto bueno previo de la dirección del centro</b>.<br/>"
+        "<b>3) Si se difunde por WhatsApp:</b> usar preferentemente un <b>Canal unidireccional</b> (nadie ve el teléfono de nadie) y alta <b>voluntaria</b> mediante QR o enlace, nunca añadiendo teléfonos de socios por cuenta propia.",
         bg_hex='#FFFBEB', border_hex='#D97706'
     ))
 
