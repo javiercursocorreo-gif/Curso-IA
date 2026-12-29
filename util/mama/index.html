@@ -255,6 +255,14 @@
       vertical-align: middle;
     }
     body.simple-mode .hist-only { display: none !important; }
+    body.simple-mode .ipad-clear { display: none !important; }
+    body.simple-mode .controls { padding: 7px 9px calc(7px + env(safe-area-inset-bottom)); gap: 6px; }
+    body.simple-mode .btn { font-size: 15px; padding: 9px 11px; border-radius: 11px; }
+    body.simple-mode .btn-talk { background: #dc2626; min-width: 84px; }
+    body.simple-mode .btn-show { min-width: 72px; }
+    body.simple-mode #textInput { font-size: 17px; padding: 8px 10px; border-radius: 11px; }
+    body.simple-mode .display-wrap { padding: 12px 16px; }
+    body.simple-mode #bigText.placeholder { font-size: 30px; }
     .net-dot.offline { background: #f59e0b; }
   </style>
 </head>
@@ -270,7 +278,7 @@
       <button id="talkBtn" class="btn btn-talk" onclick="startTalk()">🎙️ HABLAR</button>
       <input id="textInput" type="text" placeholder="Dicta con el 🎙️ del teclado..." autocomplete="off">
       <button class="btn btn-show" onclick="showFullscreen()">✅ VER</button>
-      <button class="btn btn-clear" onclick="clearScreen()">Borrar</button>
+      <button class="btn btn-clear ipad-clear" onclick="clearScreen()">Borrar</button>
     </div>
     <div class="tools-row">
       <button class="btn btn-nav hist-only" onclick="stepSlide(-1)" title="Frase anterior">◀</button>
@@ -282,7 +290,7 @@
       <button class="btn btn-tool" onclick="toggleFlip()">🔄 Girar</button>
       <button class="btn btn-tool" onclick="openDrawer('phrases')">💬 Frases</button>
       <button class="btn btn-tool hist-only" onclick="openDrawer('history')">🕘 Historial</button>
-      <span id="appVersion" style="font-size:11px; font-weight:700; opacity:0.45; margin-left:auto; align-self:center;">v23</span>
+      <span id="appVersion" style="font-size:11px; font-weight:700; opacity:0.45; margin-left:auto; align-self:center;">v24</span>
     </div>
   </div>
 
@@ -305,7 +313,7 @@
   <div id="drawer-history" class="drawer" onclick="if(event.target===this) closeDrawers()">
     <div class="drawer-box">
       <div class="drawer-head">
-        <h2>🕘 Historial <small style="font-size:13px; color:#64748b; font-weight:700;">v23 · pasa frases con ◀ ▶ o desliza</small></h2>
+        <h2>🕘 Historial <small style="font-size:13px; color:#64748b; font-weight:700;">v24 · pasa frases con ◀ ▶ o desliza</small></h2>
         <div style="display:flex; gap:8px;">
           <button class="btn" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:15px; padding:8px 12px;" onclick="clearHistory()">🗑️ Borrar todo</button>
           <button class="btn btn-clear" onclick="closeDrawers()">Cerrar</button>
@@ -401,7 +409,7 @@
     function setDisplay(txt, saveToHist) {
       const clean = (txt || '').trim();
       if (!clean) {
-        bigText.textContent = 'Toca HABLAR y pulsa el 🎙️ del teclado';
+        bigText.textContent = NO_SHORTCUT ? 'Pulsa aquí y usa el 🎙️ del teclado' : 'Toca HABLAR y pulsa el 🎙️ del teclado';
         bigText.classList.add('placeholder');
         return;
       }
@@ -414,7 +422,17 @@
     }
 
     const NO_SHORTCUT = new URLSearchParams(window.location.search).get('sin_atajo') === '1';
-    if (NO_SHORTCUT) document.body.classList.add('simple-mode');
+    if (NO_SHORTCUT) {
+      document.body.classList.add('simple-mode');
+      const tb = document.getElementById('talkBtn');
+      if (tb) tb.textContent = 'Borrar';
+      textInput.placeholder = 'Pulsa el 🎙️ del teclado...';
+      // Tamaño inicial más cómodo en iPhone si el usuario no lo ha ajustado aún
+      if (!localStorage.getItem(SIZE_KEY)) {
+        fontSize = 62;
+        document.documentElement.style.setProperty('--font-size', fontSize + 'px');
+      }
+    }
 
     function addHistory(txt) {
       if (NO_SHORTCUT) return;
@@ -450,15 +468,10 @@
         return;
       }
 
-      // Modo hermanos (?sin_atajo=1): 100 % infalible en iPhone usando el 🎙️ nativo del teclado
-      if (textInput.value.trim()) {
-        addHistory(textInput.value);
-        currentSlideIdx = history.length - 1;
-        updateSlideCounter();
-      }
+      // Modo hermanos (?sin_atajo=1): el botón izquierdo ahora es «Borrar» (sin aviso amarillo que coma pantalla)
       textInput.value = '';
       setDisplay('', false);
-      showHint('Pulsa el micrófono 🎙️ del teclado (abajo a la derecha) y habla.');
+      showHint('');
       textInput.focus();
     }
 
