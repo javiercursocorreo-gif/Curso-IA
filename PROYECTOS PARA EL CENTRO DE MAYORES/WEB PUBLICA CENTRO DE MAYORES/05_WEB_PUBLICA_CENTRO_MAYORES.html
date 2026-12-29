@@ -904,7 +904,7 @@
         <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=80" alt="menu-semanal" class="subitem-img">
         <div class="subitem-info">
           <span class="subitem-badge" style="background: #fee2e2; color: #991b1b;">Semana en Curso</span>
-          <h3>Menú de la Cafetería (De Lunes a Domingo)</h3>
+          <h3 id="menuWeekCardTitle">Menú de la Cafetería (semana actual)</h3>
           <p class="subitem-desc">Primer plato a elegir (cuchara/ensalada), segundo (pescado/carne), pan, bebida y postre casero. <strong>Precio: 6,50 €</strong></p>
         </div>
         <div class="subitem-arrow">➔</div>
@@ -1140,7 +1140,19 @@
           <p><strong>Sábado:</strong> Ensalada templada de la casa + Pollo asado al limón con patatas.</p>
           <p><strong>Domingo:</strong> Sopa de pescado casera + Dorada a la plancha con guarnición de verduras.</p>
           <p><em>Todos los menús incluyen pan, copa de vino o agua y postre (fruta fresca del tiempo, flan o arroz con leche).</em></p>
+          <div style="margin-top: 22px;">
+            <button class="btn-tool" style="background: var(--c-menu); color: #ffffff; border: none; padding: 14px 20px; font-size: 1.05rem; width: 100%; justify-content: center;" onclick="openDetail('menu-mensual')">📅 Ver Menús de Todo el Mes (por semanas) ➔</button>
+          </div>
         `
+      },
+      'menu-mensual': {
+        image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=80',
+        badge: '📅 Cafetería · Menú Mensual',
+        badgeColor: '#9b2c2c',
+        badgeBg: '#fff0f0',
+        title: 'Menús de la Cafetería del Mes',
+        meta: '💶 Precio Socio: 6,50 € | De Lunes a Domingo de 13:00 a 15:30 h',
+        body: '<p>Cargando menús del mes...</p>'
       },
       'desayunos': {
         image: 'https://images.unsplash.com/photo-1517256064527-09c73fc73e38?auto=format&fit=crop&w=900&q=80',
@@ -1220,6 +1232,117 @@
       const viewId = 'view-' + sectionId;
       showView(viewId);
     }
+
+    // FECHA AUTOMÁTICA PARA EL MENÚ DE LA CAFETERÍA (SEMANA ACTUAL Y TODO EL MES)
+    const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const PLANTILLAS_MENU_SEMANAL = [
+      [
+        ['Lunes', 'Lentejas caseras con verduras + Filete de merluza a la romana con ensalada.'],
+        ['Martes', 'Paella mixta tradicional + Pechuga de pollo a la plancha con patatas panaderas.'],
+        ['Miércoles', 'Cocido madrileño completo en dos vuelcos con su sopa de fideos.'],
+        ['Jueves', 'Judías verdes salteadas con jamón + Albóndigas en salsa con arroz blanco.'],
+        ['Viernes', 'Crema de calabacín suave + Salmón al horno con verduras al vapor.'],
+        ['Sábado', 'Ensalada templada de la casa + Pollo asado al limón con patatas.'],
+        ['Domingo', 'Sopa de pescado casera + Dorada a la plancha con guarnición de verduras.']
+      ],
+      [
+        ['Lunes', 'Puré de verduras de temporada + Tortilla española con ensalada mixta.'],
+        ['Martes', 'Macarrones a la boloñesa casera + Lomo de cerdo a la plancha con pimientos.'],
+        ['Miércoles', 'Garbanzos con espinacas y bacalao + Filete de ternera con patatas.'],
+        ['Jueves', 'Arroz a la cubana con tomate casero + Bacalao al horno con cebolla.'],
+        ['Viernes', 'Sopa de pollo con fideos + Pescadilla rebozada con ensalada verde.'],
+        ['Sábado', 'Crema de zanahoria + Estofado suave de pavo con guisantes.'],
+        ['Domingo', 'Ensalada ilustrada de la casa + Paella de marisco tradicional.']
+      ],
+      [
+        ['Lunes', 'Alubias blancas estofadas con verduras + Boquerones o gallo a la plancha.'],
+        ['Martes', 'Ensalada de pasta fresca + Ragú de ternera con patatas al vapor.'],
+        ['Miércoles', 'Coliflor gratinada suave + Pollo guisado a la jardinera.'],
+        ['Jueves', 'Lentejas con arroz + Merluza en salsa verde con guisantes.'],
+        ['Viernes', 'Gazpacho o crema de puerros + Revuelto de champiñones y gambas.'],
+        ['Sábado', 'Sopa castellana suave + Chuletas de cordero o pollo al ajillo con ensalada.'],
+        ['Domingo', 'Espárragos con mayonesa suave + Roast beef o asado de ternera con verduras.']
+      ],
+      [
+        ['Lunes', 'Crema de calabaza casera + Filete de pollo empanado con ensalada.'],
+        ['Martes', 'Fideuá de pescado + Pisto manchego con huevo poché.'],
+        ['Miércoles', 'Fabada asturiana ligera + Emperador o lubina a la plancha.'],
+        ['Jueves', 'Espinacas con pasas y piñones + Croquetas caseras de jamón con ensalada.'],
+        ['Viernes', 'Sopa de verduras y pasta + Trucha al horno con limón y patatas.'],
+        ['Sábado', 'Salmorejo o crema templada + Albóndigas de pavo en salsa de tomate.'],
+        ['Domingo', 'Entremeses variados de la casa + Caldereta de pescado tradicional.']
+      ]
+    ];
+
+    function formatWeekRangeText(monDate, sunDate) {
+      const d1 = monDate.getDate();
+      const d2 = sunDate.getDate();
+      const m1 = MESES_ES[monDate.getMonth()];
+      const m2 = MESES_ES[sunDate.getMonth()];
+      if (monDate.getMonth() === sunDate.getMonth()) {
+        return `semana ${d1} al ${d2} de ${m2}`;
+      }
+      return `semana ${d1} de ${m1} al ${d2} de ${m2}`;
+    }
+
+    function getMonday(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay(); // 0=Dom, 1=Lun ... 6=Sáb
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function updateDynamicCafeteriaMenus() {
+      const now = new Date();
+      const mon = getMonday(now);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      const rangeText = formatWeekRangeText(mon, sun);
+      const titleText = `Menú de la Cafetería (${rangeText})`;
+
+      const cardTitle = document.getElementById('menuWeekCardTitle');
+      if (cardTitle) cardTitle.textContent = titleText;
+
+      if (newsDatabase['menu-semanal']) {
+        newsDatabase['menu-semanal'].title = titleText;
+      }
+
+      // Generar todas las semanas (lunes a domingo) que caen en el mes actual
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const firstOfMonth = new Date(year, month, 1);
+      const lastOfMonth = new Date(year, month + 1, 0);
+      let cursor = getMonday(firstOfMonth);
+      let weekNum = 1;
+      let weeksHtml = '';
+
+      while (cursor <= lastOfMonth) {
+        const wEnd = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 6);
+        const isCurrent = cursor.getTime() === mon.getTime();
+        const label = formatWeekRangeText(cursor, wEnd);
+        const template = PLANTILLAS_MENU_SEMANAL[(weekNum - 1) % PLANTILLAS_MENU_SEMANAL.length];
+        const rowsHtml = template.map(([dia, plato]) => `<p style="margin:4px 0;"><strong>${dia}:</strong> ${plato}</p>`).join('');
+        weeksHtml += `
+          <div style="border:2px solid ${isCurrent ? 'var(--c-menu)' : 'var(--border-color)'}; border-radius:14px; padding:14px 16px; margin-bottom:16px; background:${isCurrent ? 'rgba(220,38,38,0.06)' : 'transparent'};">
+            <h3 style="margin:0 0 8px 0; color:${isCurrent ? 'var(--c-menu)' : 'inherit'}; font-size:1.15rem;">
+              ${isCurrent ? '⭐ Semana actual · ' : '📅 '}Menú de la Cafetería (${label})
+            </h3>
+            ${rowsHtml}
+          </div>
+        `;
+        cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 7);
+        weekNum++;
+      }
+
+      if (newsDatabase['menu-mensual']) {
+        newsDatabase['menu-mensual'].title = `Menús de la Cafetería · ${MESES_ES[month]} ${year}`;
+        newsDatabase['menu-mensual'].body = weeksHtml + `
+          <p><em>Todos los menús incluyen pan, copa de vino o agua y postre (fruta fresca del tiempo, flan o arroz con leche).</em></p>
+        `;
+      }
+    }
+
+    updateDynamicCafeteriaMenus();
 
     function openDetail(itemKey) {
       const item = newsDatabase[itemKey];
