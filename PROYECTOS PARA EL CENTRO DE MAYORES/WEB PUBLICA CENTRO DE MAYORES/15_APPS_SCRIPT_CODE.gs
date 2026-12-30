@@ -135,3 +135,51 @@ function doPost(e) {
     }
   }
 }
+
+/**
+ * Lectura segura de propuestas desde Antigravity o el panel del profesor.
+ * Uso: GET ?pin=2026  (opcional: &estado=pendiente)
+ */
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) ? e.parameter : {};
+    const props = PropertiesService.getScriptProperties();
+    const expectedPin = String(props.getProperty('PIN_AULA') || '').trim();
+    if (!expectedPin) {
+      return jsonResponse({ ok: false, error: 'Falta configurar PIN_AULA en Propiedades del script.' });
+    }
+    if (String(params.pin || '').trim() !== expectedPin) {
+      return jsonResponse({ ok: false, error: 'Código incorrecto.' });
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(SHEET_NAME);
+    if (!sheet) {
+      return jsonResponse({ ok: true, total: 0, filas: [] });
+    }
+
+    const filtroEstado = String(params.estado || '').trim().toLowerCase();
+    const values = sheet.getDataRange().getValues();
+    const filas = [];
+    for (let i = 1; i < values.length; i++) {
+      const row = values[i];
+      const estado = String(row[4] || '').trim().toLowerCase();
+      if (filtroEstado && estado !== filtroEstado) continue;
+      let json = null;
+      try { json = JSON.parse(String(row[6] || '')); } catch (err) {}
+      filas.push({
+        fila: i + 1,
+        fechaHora: String(row[0] || ''),
+        id: String(row[1] || ''),
+        seccion: String(row[2] || ''),
+        titulo: String(row[3] || ''),
+        estado: estado,
+        detalles: String(row[5] || ''),
+        datos: json
+      });
+    }
+    return jsonResponse({ ok: true, total: filas.length, filas: filas });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: 'No se pudieron leer las propuestas.' });
+  }
+}
