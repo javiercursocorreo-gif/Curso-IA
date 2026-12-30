@@ -22,7 +22,7 @@ def build_pdf():
         leftMargin=40,
         topMargin=40,
         bottomMargin=40,
-        title="Informe Legal y Procedimiento ICM: Web Pública del Centro de Mayores",
+        title="Informe Legal y Procedimiento IAM: Web Pública del Centro de Mayores Santa Eugenia",
         author="Curso de Inteligencia Artificial (+65)"
     )
 
@@ -132,11 +132,11 @@ def build_pdf():
     # =========================================================================
     # PORTADA / RESUMEN EJECUTIVO PARA LA COORDINADORA
     # =========================================================================
-    story.append(Paragraph("Informe Legal, Entrega a ICM y Mantenimiento de la Web", title_style))
+    story.append(Paragraph("Informe Legal, Entrega a IAM y Mantenimiento de la Web", title_style))
     story.append(Paragraph(
-        "<b>Documento Ejecutivo para la Coordinadora del Centro de Mayores</b><br/>"
+        "<b>Documento Ejecutivo para la Coordinadora del Centro de Mayores Santa Eugenia (Ayuntamiento de Madrid)</b><br/>"
         "Análisis de consecuencias legales de publicar una web institucional, procedimiento oficial de traslado "
-        "a <b>Informática de la Comunidad de Madrid (ICM / Madrid Digital)</b> y reparto del mantenimiento técnico.",
+        "a <b>Informática del Ayuntamiento de Madrid (IAM)</b> y reparto del mantenimiento técnico.",
         subtitle_style
     ))
     story.append(HRFlowable(width="100%", thickness=1.4, color=c_red, spaceBefore=0, spaceAfter=10))
@@ -144,9 +144,9 @@ def build_pdf():
     story.append(make_callout(
         "⚖️ Idea Clave para Dirección: Prototipo de Clase vs. Web Oficial en Producción",
         "El trabajo realizado en el taller de IA genera un <b>prototipo funcional completo</b> (Frontend y Panel de Gestión/Estadísticas). "
-        "Sin embargo, una web pública oficial de un Centro de Mayores de la Comunidad de Madrid <b>no puede quedar alojada en servidores "
+        "Sin embargo, una web pública oficial de un Centro Municipal de Mayores del <b>Ayuntamiento de Madrid</b> <b>no puede quedar alojada en servidores "
         "personales ni gratuitos</b> (como GitHub Pages o cuentas privadas). Para pasar a uso real con socios, debe entregarse a "
-        "<b>Informática de la Comunidad de Madrid (ICM / Madrid Digital)</b> para que la auditen, la alojen en sus servidores oficiales "
+        "<b>Informática del Ayuntamiento de Madrid (IAM)</b> para que la auditen, la alojen en sus servidores oficiales "
         "y asuman su mantenimiento técnico.",
         bg_hex='#FEF2F2', border_hex='#B91C1C'
     ))
@@ -154,8 +154,8 @@ def build_pdf():
 
     story.append(Paragraph("Resumen de los 3 Pilares de este Informe", h2_style))
     story.append(Paragraph("1. <b>Consecuencias Legales y Riesgos:</b> Qué normativa aplica (LOPD/RGPD, Derecho a la Propia Imagen, Responsabilidad Civil, Alérgenos y Esquema Nacional de Seguridad) y cómo cumplirla sin riesgos.", bullet_style))
-    story.append(Paragraph("2. <b>Procedimiento de Entrega a ICM (Madrid Digital):</b> Pasos formales para entregar el proyecto a los técnicos de la Comunidad de Madrid y alojarlo en servidores oficiales.", bullet_style))
-    story.append(Paragraph("3. <b>Modelo de Mantenimiento Futuro:</b> Separación clara entre el mantenimiento técnico (ICM) y la actualización diaria de contenidos (Centro / Secretaría bajo supervisión).", bullet_style))
+    story.append(Paragraph("2. <b>Procedimiento de Entrega a IAM (Ayuntamiento de Madrid):</b> Pasos formales para entregar el proyecto a los técnicos municipales y alojarlo en servidores oficiales.", bullet_style))
+    story.append(Paragraph("3. <b>Modelo de Mantenimiento Futuro:</b> Separación clara entre el mantenimiento técnico (IAM) y la actualización diaria de contenidos (Centro / Secretaría bajo supervisión).", bullet_style))
 
     # =========================================================================
     # SECCIÓN 1: CONSECUENCIAS LEGALES PARA LA COORDINADORA
@@ -193,25 +193,25 @@ def build_pdf():
         [
             Paragraph("<b>5. Esquema Nacional de Seguridad y Accesibilidad</b><br/>ENS (RD 311/2022) y RD 1112/2018", t_cell_b),
             Paragraph("Web institucional no autorizada en servidores externos o sin control de acceso al Backend.", t_cell),
-            Paragraph("• Alojamiento exclusivo en servidores de <b>ICM</b>, acceso al Backend con usuario autenticado (Cl@ve / Corporativo) y diseño accesible WCAG 2.1 AA.", t_cell)
+            Paragraph("• Alojamiento exclusivo en servidores de <b>IAM</b>, acceso al Backend con usuario autenticado (Cl@ve / Corporativo) y diseño accesible WCAG 2.1 AA.", t_cell)
         ],
     ]
     story.append(styled_table(leg_data, [125, 160, 230.27], c_red))
 
     # =========================================================================
-    # SECCIÓN 2: PROCEDIMIENTO DE ENTREGA A ICM (MADRID DIGITAL)
+    # SECCIÓN 2: PROCEDIMIENTO DE ENTREGA A IAM (AYUNTAMIENTO DE MADRID)
     # =========================================================================
     story.append(PageBreak())
     story.append(make_section_banner(
-        "2. Procedimiento Oficial de Entrega a ICM (Madrid Digital)",
-        "Cómo trasladar el proyecto desde el aula hasta los servidores corporativos de Informática de la Comunidad de Madrid.",
+        "2. Procedimiento Oficial de Entrega a IAM (Ayuntamiento de Madrid)",
+        "Cómo trasladar el proyecto desde el aula hasta los servidores corporativos de Informática del Ayuntamiento de Madrid.",
         bg_hex='#EFF6FF', border_hex='#1D4ED8'
     ))
     story.append(Spacer(1, 8))
 
     story.append(Paragraph(
         "Para que la web pase de ser un prototipo educativo a un servicio oficial del centro, debe seguirse el circuito técnico "
-        "establecido con <b>Informática de la Comunidad de Madrid (ICM / Madrid Digital)</b>:",
+        "establecido con <b>Informática del Ayuntamiento de Madrid (IAM)</b>:",
         body_style
     ))
 
@@ -223,19 +223,19 @@ def build_pdf():
             Paragraph("Revisar y aprobar la maqueta funcional (<code>05_WEB_PUBLICA_CENTRO_MAYORES.html</code>) y la especificación de requisitos junto al profesor.", t_cell)
         ],
         [
-            Paragraph("<b>Paso 2</b><br/>Solicitud Formal a ICM", t_cell_b),
+            Paragraph("<b>Paso 2</b><br/>Solicitud Formal a IAM", t_cell_b),
             Paragraph("Dirección del Centro", t_cell),
-            Paragraph("Abrir petición oficial a <b>ICM (Madrid Digital)</b> adjuntando el paquete del prototipo (HTML/JS/CSS), los PDFs de requisitos y este informe.", t_cell)
+            Paragraph("Abrir petición oficial a <b>IAM (Ayuntamiento de Madrid)</b> adjuntando el paquete del prototipo (HTML/JS/CSS), los PDFs de requisitos y este informe.", t_cell)
         ],
         [
             Paragraph("<b>Paso 3</b><br/>Auditoría Técnica y ENS", t_cell_b),
-            Paragraph("Técnicos de ICM", t_cell),
-            Paragraph("ICM revisa el código, sustituye la memoria local de pruebas (<code>localStorage</code>) por base de datos corporativa, añade autenticación segura al Backend y valida accesibilidad y LOPD.", t_cell)
+            Paragraph("Técnicos de IAM", t_cell),
+            Paragraph("IAM revisa el código, sustituye la memoria local de pruebas (<code>localStorage</code>) por base de datos corporativa, añade autenticación segura al Backend y valida accesibilidad y RGPD.", t_cell)
         ],
         [
             Paragraph("<b>Paso 4</b><br/>Alojamiento y Puesta en Marcha", t_cell_b),
-            Paragraph("Técnicos de ICM", t_cell),
-            Paragraph("Despliegue en los servidores oficiales de la Comunidad de Madrid (entorno de pruebas ➔ producción) con dominio institucional y certificado SSL.", t_cell)
+            Paragraph("Técnicos de IAM", t_cell),
+            Paragraph("Despliegue en los servidores oficiales del Ayuntamiento de Madrid (entorno de pruebas ➔ producción) con dominio institucional y certificado SSL.", t_cell)
         ],
     ]
     story.append(styled_table(icm_data, [75, 115, 325.27], c_blue))
@@ -246,7 +246,7 @@ def build_pdf():
     story.append(PageBreak())
     story.append(make_section_banner(
         "3. Modelo de Mantenimiento Futuro (Técnicos vs. Centro)",
-        "Quién se encarga de cada tarea una vez la web está publicada en los servidores de la Comunidad de Madrid.",
+        "Quién se encarga de cada tarea una vez la web está publicada en los servidores del Ayuntamiento de Madrid.",
         bg_hex='#ECFDF5', border_hex='#047857'
     ))
     story.append(Spacer(1, 8))
@@ -255,7 +255,7 @@ def build_pdf():
         [Paragraph("Tipo de Mantenimiento", t_head), Paragraph("Responsable", t_head), Paragraph("Tareas que Incluye", t_head)],
         [
             Paragraph("<b>Mantenimiento Técnico y Seguridad</b>", t_cell_b),
-            Paragraph("<b>ICM (Madrid Digital)</b><br/>Técnicos informáticos CM", t_cell),
+            Paragraph("<b>IAM (Ayuntamiento de Madrid)</b><br/>Técnicos informáticos municipales", t_cell),
             Paragraph(
                 "• Operación de servidores 24/7 y monitorización.<br/>"
                 "• Copias de seguridad automáticas (backups) y recuperación ante fallos.<br/>"
@@ -282,7 +282,7 @@ def build_pdf():
     story.append(make_callout(
         "🛡️ Regla de Oro para Participación de los Alumnos en el Futuro",
         "Los alumnos del curso pueden colaborar redactando borradores o preparando propuestas en el entorno de prácticas, "
-        "pero <b>nunca deben tener acceso directo de administrador al servidor oficial de ICM sin supervisión</b>. Toda "
+        "pero <b>nunca deben tener acceso directo de administrador al servidor oficial de IAM sin supervisión</b>. Toda "
         "publicación definitiva en la web oficial del centro debe ser aprobada previamente por la Coordinadora o Secretaría.",
         bg_hex='#ECFDF5', border_hex='#059669'
     ))
@@ -293,7 +293,7 @@ def build_pdf():
     story.append(PageBreak())
     story.append(make_section_banner(
         "4. Alternativas de Acceso: Intranet Local, Kiosco y Web Discreta",
-        "Opciones técnicas reales para limitar la exposición en Internet mientras se decide el despliegue oficial en ICM.",
+        "Opciones técnicas reales para limitar la exposición en Internet mientras se decide el despliegue oficial en IAM.",
         bg_hex='#FFFBEB', border_hex='#D97706'
     ))
     story.append(Spacer(1, 8))
@@ -345,7 +345,7 @@ def build_pdf():
 
     story.append(make_callout(
         "🏛️ Encaje Legal, RGPD, Accesibilidad y Administración Titular",
-        "<b>1) Administración titular:</b> si el centro es municipal depende del <b>Ayuntamiento de Madrid (IAM)</b>; si es autonómico, de la <b>Comunidad de Madrid (Madrid Digital, antes ICM)</b>. El despliegue como «web oficial» requiere validación del organismo titular (ENS, accesibilidad RD 1112/2018 con Declaración de Accesibilidad y RGPD).<br/>"
+        "<b>1) Administración titular:</b> el Centro Municipal de Mayores Santa Eugenia depende del <b>Ayuntamiento de Madrid — Informática del Ayuntamiento de Madrid (IAM)</b>. El despliegue como «web oficial» requiere validación de IAM (ENS, accesibilidad RD 1112/2018 con Declaración de Accesibilidad y RGPD).<br/>"
         "<b>2) Uso actual como tablón didáctico del taller:</b> viable cumpliendo: (a) <b>cero datos personales de socios</b> (se autoriza el formulario de aula <code>15</code> solo para textos públicos, sin correo ni IP), (b) <b>aviso visible de proyecto educativo / no oficial</b> remitiendo a Secretaría, (c) <b>consentimiento Art. 4.1 y 6.1.a RGPD + LO 1/1982</b> revocable si aparecieran fotos identificables, (d) <b>alérgenos Reglamento UE 1169/2011 y RD 126/2015</b> verificables en cafetería, y (e) <b>sin cookies de rastreo</b> (el <code>localStorage</code> técnico para letra/modo oscuro está exento según la Guía AEPD).<br/>"
         "<b>3) Canal de WhatsApp:</b> siempre unidireccional, alta voluntaria mediante QR/enlace y descripción explícita de <i>«Canal no oficial del taller»</i> sin escudos institucionales ni datos personales.",
         bg_hex='#FFFBEB', border_hex='#D97706'

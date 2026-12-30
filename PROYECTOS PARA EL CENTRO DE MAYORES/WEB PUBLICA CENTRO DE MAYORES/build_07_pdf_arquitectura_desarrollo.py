@@ -145,7 +145,7 @@ def build_pdf():
     story.append(Spacer(1, 10))
     story.append(callout(
         "🔒 Nota Importante sobre Registro de Socios (Fase Futura vs. Prototipo Actual)",
-        "Cualquier alta presencial de socios con <i>Nº de Socio + PIN</i> o base de datos SQL parametrizada aplica <b>únicamente en la fase futura bajo servidores oficiales</b> (Ayuntamiento/IAM o Comunidad/Madrid Digital-ICM). <b>Nunca</b> se implementa en el prototipo didáctico actual de GitHub Pages.",
+        "Cualquier alta presencial de socios con <i>Nº de Socio + PIN</i> o base de datos SQL parametrizada aplica <b>únicamente en la fase futura bajo servidores oficiales</b> del <b>Ayuntamiento de Madrid (IAM)</b>. <b>Nunca</b> se implementa en el prototipo didáctico actual de GitHub Pages.",
         '#FFFBEB', '#D97706'
     ))
     story.append(Spacer(1, 8))
