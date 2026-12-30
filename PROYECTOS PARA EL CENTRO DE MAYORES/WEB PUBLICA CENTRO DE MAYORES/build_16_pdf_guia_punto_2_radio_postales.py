@@ -161,7 +161,7 @@ def build_pdf():
     story.append(Spacer(1, 4))
     story.append(Paragraph('PROMPT PRINCIPAL listo para copiar y pegar (opción recomendada):', s_h2))
     story.append(st_box(
-        'Sintonía instrumental de 15 segundos exactos para la radio del Centro de Mayores Santa Eugenia en Madrid. Estilo guitarra española alegre y acordeón suave, ritmo tranquilo, luminoso y acogedor, sin letra ni voz, volumen constante ideal como música de fondo, con final suave.',
+        'Sintonía instrumental de 15 segundos exactos. Guitarra española alegre y acordeón suave, ritmo tranquilo, luminoso y acogedor, sin letra ni voz, volumen constante ideal como música de fondo, con final suave.',
         s_prompt, AMBER_BG, AMBER_BD, pad=10, left_stripe=AMBER_BD
     ))
 
@@ -169,13 +169,13 @@ def build_pdf():
     story.append(Paragraph('Otras 2 ideas listas para copiar (solo si prefieres otro estilo):', s_h2))
     story.append(st_box(
         '<b>Opción B · Elegante de tarde (piano y violín):</b><br/>'
-        'Sintonía instrumental de 15 segundos exactos para la radio de un centro de mayores en Madrid. Estilo piano cálido y violín suave de cafetería clásica, tranquila, serena y sin letra, con final suave.',
+        'Sintonía instrumental de 15 segundos exactos. Piano cálido y violín suave de cafetería clásica, ritmo tranquilo, melodía serena y acogedora, sin letra ni voz, con final suave.',
         s_small, GRAY_BG, GRAY_BD, pad=9
     ))
     story.append(Spacer(1, 6))
     story.append(st_box(
         '<b>Opción C · Castiza madrileña suave (organillo instrumental):</b><br/>'
-        'Sintonía instrumental de 15 segundos exactos con aire castizo madrileño alegre y muy suave (chotis ligero instrumental de organillo sin estridencias), ideal para un saludo matinal de radio, sin letra ni voz.',
+        'Sintonía instrumental de 15 segundos exactos. Chotis ligero instrumental de organillo, alegre y muy suave, sin estridencias, sin letra ni voz, con final suave.',
         s_small, GRAY_BG, GRAY_BD, pad=9
     ))
 
