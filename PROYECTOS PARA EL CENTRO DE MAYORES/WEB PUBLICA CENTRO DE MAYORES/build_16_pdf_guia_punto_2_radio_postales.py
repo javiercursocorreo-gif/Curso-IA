@@ -115,13 +115,13 @@ def build_pdf():
 
     story.append(Paragraph('TEXTO DE EJEMPLO para pegar como fuente (copia todo el recuadro):', s_h2))
     story.append(st_box(
-        'Centro de Mayores Santa Eugenia (Madrid) - Bienvenida para nuevos socios y visitantes.\n\n'
-        '• Quiénes somos: un lugar acogedor de encuentro en el barrio para compartir tiempo, aprender cosas nuevas y disfrutar en compañía.\n'
-        '• Qué puedes encontrar: excursiones culturales por España, talleres de gimnasia, baile e informática, cafetería con menú casero y un ambiente muy cercano.\n'
-        '• En nuestra web digital puedes consultar todo con letra grande, escuchar las fichas en voz alta, jugar en el Rincón de Juegos y ver las postales y sintonías creadas en el taller.\n'
-        '• Cómo empezar: acércate a secretaría o pregunta a cualquier compañero. ¡Las puertas están siempre abiertas!',
-        ParagraphStyle('ex1', fontName='Helvetica', fontSize=9.4, leading=13, textColor=TEXT),
-        GRAY_BG, GRAY_BD, pad=9
+        '<b>Centro de Mayores Santa Eugenia (Madrid) — Bienvenida para nuevos socios y visitantes.</b><br/><br/>'
+        '• <b>Quiénes somos:</b> un lugar acogedor de encuentro en el barrio para compartir tiempo, aprender cosas nuevas y disfrutar en compañía.<br/><br/>'
+        '• <b>Qué puedes encontrar:</b> excursiones culturales por España, talleres de gimnasia, baile e informática, cafetería con menú casero y un ambiente muy cercano.<br/><br/>'
+        '• <b>En nuestra web digital:</b> puedes consultar todo con letra grande, escuchar las fichas en voz alta, jugar en el Rincón de Juegos y ver las postales y sintonías creadas en el taller.<br/><br/>'
+        '• <b>Cómo empezar:</b> acércate a secretaría o pregunta a cualquier compañero. ¡Las puertas están siempre abiertas!',
+        ParagraphStyle('ex1', fontName='Helvetica', fontSize=9.6, leading=13.5, textColor=TEXT),
+        GRAY_BG, GRAY_BD, pad=10
     ))
 
     story.append(Paragraph('PROMPT para pegar en «Resumen de audio → Personalizar»:', s_h2))
