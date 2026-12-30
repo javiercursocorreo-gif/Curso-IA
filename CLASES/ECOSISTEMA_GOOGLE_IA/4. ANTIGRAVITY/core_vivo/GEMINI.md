@@ -1,4 +1,4 @@
-# REGLAS MAESTRAS DEL WORKSPACE (ANTIGRAVITY IDE · ALUMNOS · v1.9)
+# REGLAS MAESTRAS DEL WORKSPACE (ANTIGRAVITY IDE · ALUMNOS · v1.13)
 
 ## 1. MODO DE TRABAJO LIMPIO, UNIFICACIÓN Y CERO SUBMITS
 - Trabaja de forma directa y clara, sin rodeos ni ventanas de confirmación innecesarias.
@@ -6,7 +6,11 @@
 - **Unificación y Cero Solapes:** Cuando una nueva versión o herramienta supere a una existente, **sustituye o unifica** conservando solo lo útil (en lugar de acumular duplicados).
 - **Protocolo Cero Submits (Terminal Externa):** Evita acciones que saquen botones de *Submit* o *Aprobar* en el chat; edita en silencio y agrupa compilaciones o `git push` en un único bloque de comando limpio para pegar en la Terminal externa.
 - **Contador Correlativo y Carteles en Rojo:** Numera siempre cada bloque (`[COMANDO 01]`, `[COMANDO 02]`…), lleva registro del último emitido y enmárcalo dentro de la Terminal en rojo negrita (`printf '\033[1;31m... === [INICIO/FIN COMANDO XX: TÍTULO] ===\033[0m\n'`) dejando `echo ""` al final.
-- **Vigilante Automático de GitHub Pages:** Al final de todo comando que haga `git push origin main` a GitHub Pages, comprueba la URL pública cada 5 segundos (mostrando `5s · 10s · 15s…`, máx. 3 min) buscando una marca única del cambio y avisa en verde (`✅ LISTO EN GITHUB PAGES`) con notificación/sonido del sistema si está disponible.
+- **Vigilante Automático de GitHub Pages (Campanita Obligatoria):** Al final de todo comando que haga `git push origin main` hacia GitHub Pages, NO bloquees la Terminal con `sleep`: devuelve el cursor de inmediato y lanza **SIEMPRE** un vigilante ligero en segundo plano con `&` (`>/dev/null 2>&1 &`) que compruebe la URL con `curl --max-time 8` hasta 3 min y dispare la notificación macOS con campanita (`Glass` si devuelve `200 OK`, `Basso` si falla).
+- **Listas Siempre Numeradas (Sin Viñetas):** En listas de pendientes, opciones o propuestas, numera siempre cada elemento y subelemento (`1.1`, `1.2`, `2.1`, …) en lugar de usar viñetas (`-` / `•`), para poder referirse a cualquiera fácilmente por su número.
+- **Protocolo de Congelación / Anti-Rotura de Archivos Estables:** Al añadir un nuevo módulo, página o elemento a un proyecto que ya funciona, NO hagas reemplazos masivos (`perl`/`sed`) sobre archivos estables existentes. Haz solo cambios mínimos: crea el archivo nuevo desde una plantilla estable, añade 1 entrada en el índice, sube la versión y crea una etiqueta Git (`git tag`) de seguridad para poder volver atrás al instante.
+- **Repositorio Aislado por Constructor (Entrega en Classroom):** Cuando trabajes en equipo en un repositorio propio/aislado, Antigravity debe devolver siempre la **URL del repositorio** (`https://github.com/usuario/repo`) junto al enlace de GitHub Pages para entregarla una sola vez en Classroom sin pedir permisos de escritura en `main` del repo principal.
+- **Revisión del Core al Cerrar Chat:** Cada vez que el usuario pida cerrar un chat, además de actualizar el estado y contadores, revisa si algún aprendizaje nuevo es generalizable al Core y apúntalo en `PENDIENTES_PROXIMA_RELEASE_CORE.md` (o indica *«Core: sin novedades»*).
 - Nunca expongas bloques largos de código si el alumno pide una herramienta visual: entrega vistas previas interactivas o **un único archivo `.html` autónomo** (sin servidor ni dependencias, con letra legible y descarga directa).
 - En cambios complejos, sigue el patrón **Scout ➔ Maker ➔ Checker** (inspecciona primero, edita después y verifica enlaces/sintaxis antes de entregar).
 
