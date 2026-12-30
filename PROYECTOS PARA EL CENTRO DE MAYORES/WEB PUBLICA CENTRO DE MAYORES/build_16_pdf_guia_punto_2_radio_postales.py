@@ -95,8 +95,8 @@ def build_pdf():
     page_header(
         '1',
         'GUÍA PASO A PASO EN CLASE · WEB CENTRO DE MAYORES SANTA EUGENIA',
-        'Boletín hablado de la Radio (NotebookLM)',
-        'Vas a crear un audio corto de radio (aprox. 2 minutos) leyendo las noticias semanales del centro.'
+        'Bienvenida en audio al Centro (NotebookLM)',
+        'Vas a crear una bienvenida cálida de radio (aprox. 2 minutos) para el botón «Bienvenida» de la portada.'
     )
 
     story.append(Paragraph('<b>Dirección web oficial:</b> <a href="https://notebooklm.google.com/" color="#1D4ED8">https://notebooklm.google.com/</a> (haz clic para abrirla en el navegador).', s_body))
@@ -115,25 +115,25 @@ def build_pdf():
 
     story.append(Paragraph('TEXTO DE EJEMPLO para pegar como fuente (copia todo el recuadro):', s_h2))
     story.append(st_box(
-        'Centro de Mayores Santa Eugenia (Madrid) - Noticias de esta semana.\n\n'
-        '• Excursión de primavera a Segovia: gran éxito de participación en nuestra salida cultural por el Acueducto y el casco antiguo.\n'
-        '• Campeonato de ajedrez del centro: esta semana comienzan las primeras partidas amistosas entre socios en la sala social.\n'
-        '• Baile de salón: este viernes por la tarde celebramos una nueva sesión con música de siempre y muy buen ambiente.\n'
-        '• En la cafetería: vuelve el tradicional cocido casero de los viernes.',
+        'Centro de Mayores Santa Eugenia (Madrid) - Bienvenida para nuevos socios y visitantes.\n\n'
+        '• Quiénes somos: un lugar acogedor de encuentro en el barrio para compartir tiempo, aprender cosas nuevas y disfrutar en compañía.\n'
+        '• Qué puedes encontrar: excursiones culturales por España, talleres de gimnasia, baile e informática, cafetería con menú casero y un ambiente muy cercano.\n'
+        '• En nuestra web digital puedes consultar todo con letra grande, escuchar las fichas en voz alta, jugar en el Rincón de Juegos y ver las postales y sintonías creadas en el taller.\n'
+        '• Cómo empezar: acércate a secretaría o pregunta a cualquier compañero. ¡Las puertas están siempre abiertas!',
         ParagraphStyle('ex1', fontName='Helvetica', fontSize=9.4, leading=13, textColor=TEXT),
         GRAY_BG, GRAY_BD, pad=9
     ))
 
     story.append(Paragraph('PROMPT para pegar en «Resumen de audio → Personalizar»:', s_h2))
     story.append(st_box(
-        'Haz un boletín de radio alegre, cercano y pausado en español para los socios del Centro de Mayores Santa Eugenia en Madrid, de unos 2 minutos. Empieza saludando con cariño, resume como noticias de la semana la excursión a Segovia, el campeonato de ajedrez, la tarde de baile de salón y el cocido casero del viernes, y cierra deseando una feliz semana a todos. Sin datos de precios ni horarios largos, y sin palabras en inglés.',,
+        'Haz una charla de bienvenida alegre, cercana y pausada en español para el botón de Bienvenida de la web del Centro de Mayores Santa Eugenia en Madrid, de unos 2 minutos. Imagina que dos locutores saludan con cariño a un socio nuevo, le cuentan el buen ambiente del centro, todo lo que puede disfrutar (excursiones, talleres, cafetería, juegos y postales) y le animan a participar sin miedo. Sin datos de precios ni horarios largos, y sin palabras en inglés.',,,
         s_prompt, AMBER_BG, AMBER_BD, pad=10, left_stripe=AMBER_BD
     ))
 
     story.append(Spacer(1, 6))
-    story.append(Paragraph('<b>Si te atreves a cambiar algo (opcional):</b> en el texto de ejemplo puedes cambiar «Segovia» por otra excursión o «cocido madrileño» por el plato que te apetezca.', s_sub))
+    story.append(Paragraph('<b>Si te atreves a cambiar algo (opcional):</b> añade una anécdota cariñosa del centro o el nombre de tu taller favorito en el recuadro de ejemplo.', s_sub))
 
-    entrega_box('radio_boletin_semana_15_febrero_TUNOMBRE.mp3')
+    entrega_box('bienvenida_centro_TUNOMBRE.mp3')
     story.append(PageBreak())
 
     # ==================== PÁGINA 2: GOOGLE FLOW MUSIC ====================
