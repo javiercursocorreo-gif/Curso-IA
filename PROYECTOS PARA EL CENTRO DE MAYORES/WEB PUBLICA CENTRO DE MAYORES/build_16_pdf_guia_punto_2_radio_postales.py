@@ -4,8 +4,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    HRFlowable, PageBreak
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +19,6 @@ AMBER_BG = colors.HexColor('#FFFBEB')
 AMBER_BD = colors.HexColor('#F59E0B')
 GREEN_BG = colors.HexColor('#ECFDF5')
 GREEN_BD = colors.HexColor('#10B981')
-GREEN_TX = colors.HexColor('#065F46')
 GRAY_BG = colors.HexColor('#F8FAFC')
 GRAY_BD = colors.HexColor('#CBD5E1')
 TEXT = colors.HexColor('#1E293B')
@@ -30,7 +28,7 @@ RED_BG = colors.HexColor('#FEF2F2')
 RED_BD = colors.HexColor('#FCA5A5')
 
 
-def st_box(text, style, bg, bd, pad=10, left_stripe=None):
+def st_box(text, style, bg, bd, pad=9, left_stripe=None):
     t = Table([[Paragraph(text, style)]], colWidths=[CONTENT_W])
     cmds = [
         ('BACKGROUND', (0, 0), (-1, -1), bg),
@@ -53,64 +51,58 @@ def build_pdf():
         pagesize=A4,
         rightMargin=40,
         leftMargin=40,
-        topMargin=36,
-        bottomMargin=36,
-        title="Guía Paso a Paso · Radio y Postales · Centro de Mayores Santa Eugenia",
+        topMargin=32,
+        bottomMargin=32,
+        title="Guía Paso a Paso · Bienvenida al Centro · Santa Eugenia",
         author="Curso de Inteligencia Artificial (+65)"
     )
 
-    s_kicker = ParagraphStyle('kicker', fontName='Helvetica-Bold', fontSize=9.5, leading=12, textColor=BLUE)
-    s_title = ParagraphStyle('title', fontName='Helvetica-Bold', fontSize=14.5, leading=18, textColor=NAVY)
-    s_sub = ParagraphStyle('sub', fontName='Helvetica', fontSize=9.5, leading=13, textColor=MUTED)
-    s_h2 = ParagraphStyle('h2', fontName='Helvetica-Bold', fontSize=11.5, leading=15, textColor=NAVY, spaceBefore=8, spaceAfter=4)
-    s_body = ParagraphStyle('body', fontName='Helvetica', fontSize=10, leading=13.5, textColor=TEXT, spaceAfter=4)
-    s_step = ParagraphStyle('step', fontName='Helvetica', fontSize=10, leading=13.5, textColor=TEXT, leftIndent=14, spaceAfter=4)
-    s_prompt = ParagraphStyle('prompt', fontName='Helvetica-Bold', fontSize=10, leading=13.5, textColor=NAVY)
-    s_small = ParagraphStyle('small', fontName='Helvetica', fontSize=9.2, leading=12.5, textColor=TEXT)
-    s_green = ParagraphStyle('green', fontName='Helvetica-Bold', fontSize=9.8, leading=13, textColor=GREEN_TX)
-    s_warn = ParagraphStyle('warn', fontName='Helvetica-Bold', fontSize=9.5, leading=12.8, textColor=RED_TX)
+    s_sub = ParagraphStyle('sub', fontName='Helvetica', fontSize=9.2, leading=12.5, textColor=MUTED)
+    s_h2 = ParagraphStyle('h2', fontName='Helvetica-Bold', fontSize=11, leading=14, textColor=NAVY, spaceBefore=7, spaceAfter=3)
+    s_body = ParagraphStyle('body', fontName='Helvetica', fontSize=9.8, leading=13, textColor=TEXT, spaceAfter=3)
+    s_step = ParagraphStyle('step', fontName='Helvetica', fontSize=9.6, leading=12.8, textColor=TEXT, leftIndent=12, spaceAfter=3)
+    s_prompt = ParagraphStyle('prompt', fontName='Helvetica-Bold', fontSize=9.6, leading=12.8, textColor=NAVY)
+    s_small = ParagraphStyle('small', fontName='Helvetica', fontSize=9.0, leading=12, textColor=TEXT)
+    s_warn = ParagraphStyle('warn', fontName='Helvetica-Bold', fontSize=9.0, leading=12, textColor=RED_TX)
 
     story = []
 
     def page_header(num, badge, title, subtitle):
         story.append(st_box(
-            f'<font size="8.5" color="#1D4ED8"><b>{badge}</b></font><br/>'
-            f'<font size="14" color="#0F172A"><b>{num}. {title}</b></font><br/>'
-            f'<font size="9.2" color="#475569">{subtitle}</font>',
-            s_sub, BLUE_BG, BLUE_BD, pad=10, left_stripe=BLUE
+            f'<font size="8.2" color="#1D4ED8"><b>{badge}</b></font><br/>'
+            f'<font size="13.5" color="#0F172A"><b>{num}. {title}</b></font><br/>'
+            f'<font size="9.0" color="#475569">{subtitle}</font>',
+            s_sub, BLUE_BG, BLUE_BD, pad=9, left_stripe=BLUE
         ))
-        story.append(Spacer(1, 10))
+        story.append(Spacer(1, 8))
 
     def entrega_box(filename_hint):
-        story.append(Spacer(1, 8))
+        story.append(Spacer(1, 7))
         story.append(st_box(
-            '<b>DÓNDE Y CÓMO ENTREGARLO (igual para las 3 piezas)</b><br/>'
-            '1. Ve a <b>Google Classroom</b> → entra en la tarea <b>«Entregas Web Centro de Mayores»</b>.<br/>'
-            f'2. Pulsa <b>«Añadir o crear» → «Archivo»</b> y sube el archivo descargado (nombre sugerido: <b>{filename_hint}</b>).<br/>'
-            '3. Pulsa <b>«Entregar»</b> y listo. El profesor elegirá los mejores y los publicará en la Web del Centro.',
-            s_small, GREEN_BG, GREEN_BD, pad=9, left_stripe=GREEN_BD
+            '<b>DÓNDE Y CÓMO ENTREGARLO</b><br/>'
+            '1. Ve a <b>Google Classroom</b> → tarea <b>«Entregas Web Centro de Mayores»</b>.<br/>'
+            f'2. Pulsa <b>«Añadir o crear» → «Archivo»</b> y sube tu archivo (nombre sugerido: <b>{filename_hint}</b>).<br/>'
+            '3. Pulsa <b>«Entregar»</b>. El profesor integrará la mejor versión en el botón <b>«Bienvenida al Centro»</b> de la portada.',
+            s_small, GREEN_BG, GREEN_BD, pad=8, left_stripe=GREEN_BD
         ))
 
-    # ==================== PÁGINA 1: NOTEBOOKLM ====================
+    # ==================== PÁGINA 1: BIENVENIDA EN AUDIO (NOTEBOOKLM) ====================
     page_header(
         '1',
-        'GUÍA PASO A PASO EN CLASE · WEB CENTRO DE MAYORES SANTA EUGENIA',
-        'Bienvenida en audio al Centro (NotebookLM)',
-        'Vas a crear una bienvenida cálida de radio (aprox. 2 minutos) para el botón «Bienvenida» de la portada.'
+        'BIENVENIDA AL CENTRO · GUÍA PASO A PASO EN CLASE',
+        'Voz de Bienvenida al Centro (NotebookLM)',
+        'Audio cercano de 2 minutos en formato charla de radio para saludar a quien entra por primera vez en la web.'
     )
 
-    story.append(Paragraph('<b>Dirección web oficial:</b> <a href="https://notebooklm.google.com/" color="#1D4ED8">https://notebooklm.google.com/</a> (haz clic para abrirla en el navegador).', s_body))
-    story.append(Spacer(1, 4))
-
+    story.append(Paragraph('<b>Dirección web oficial:</b> <a href="https://notebooklm.google.com/" color="#1D4ED8">https://notebooklm.google.com/</a>', s_body))
     story.append(Paragraph('Pasos exactos (hazlos en este orden):', s_h2))
-    steps_p1 = [
-        '<b>Paso 1.</b> Entra en <b>notebooklm.google.com</b> con tu cuenta de Google y pulsa el botón <b>«+ Crear»</b> (o «Nuevo cuaderno»).',
-        '<b>Paso 2.</b> Cuando te pregunte de dónde sacar la información, pulsa <b>«Texto copiado»</b>.',
-        '<b>Paso 3.</b> Copia el <b>TEXTO DE EJEMPLO</b> del recuadro gris de abajo, pégalo dentro y pulsa <b>«Insertar»</b>. <i>(Si quieres, cambia el día o la excursión.)</i>',
-        '<b>Paso 4.</b> Mira a la derecha, en el panel <b>«Studio»</b>. En <b>«Resumen de audio»</b> pulsa el botón de <b>lápiz / «Personalizar»</b>, pega el <b>PROMPT</b> del recuadro amarillo de abajo y pulsa <b>«Generar»</b>.',
-        '<b>Paso 5.</b> Espera 1 o 2 minutos hasta que termine de crearse el audio. Pulsa <b>Play</b> para escucharlo. Si te gusta, pulsa los <b>3 puntos</b> del reproductor → <b>«Descargar»</b> (se guardará un archivo de audio en tu carpeta de Descargas).'
-    ]
-    for s in steps_p1:
+    for s in [
+        '<b>Paso 1.</b> Entra en <b>notebooklm.google.com</b> y pulsa <b>«+ Crear»</b> (o «Nuevo cuaderno»).',
+        '<b>Paso 2.</b> Pulsa <b>«Texto copiado»</b>.',
+        '<b>Paso 3.</b> Copia el <b>TEXTO DE EJEMPLO</b> de abajo, pégalo y pulsa <b>«Insertar»</b>.',
+        '<b>Paso 4.</b> A la derecha, en <b>Studio → Resumen de audio</b>, pulsa el <b>lápiz / «Personalizar»</b>, pega el <b>PROMPT</b> amarillo y pulsa <b>«Generar»</b>.',
+        '<b>Paso 5.</b> Espera 1–2 minutos, escúchalo con <b>Play</b> y pulsa los <b>3 puntos → «Descargar»</b>.'
+    ]:
         story.append(Paragraph(s, s_step))
 
     story.append(Paragraph('TEXTO DE EJEMPLO para pegar como fuente (copia todo el recuadro):', s_h2))
@@ -118,124 +110,78 @@ def build_pdf():
         '<b>Centro de Mayores Santa Eugenia (Madrid) — Bienvenida para nuevos socios y visitantes.</b><br/><br/>'
         '• <b>Quiénes somos:</b> un lugar acogedor de encuentro en el barrio para compartir tiempo, aprender cosas nuevas y disfrutar en compañía.<br/><br/>'
         '• <b>Qué puedes encontrar:</b> excursiones culturales por España, talleres de gimnasia, baile e informática, cafetería con menú casero y un ambiente muy cercano.<br/><br/>'
-        '• <b>En nuestra web digital:</b> puedes consultar todo con letra grande, escuchar las fichas en voz alta, jugar en el Rincón de Juegos y ver las postales y sintonías creadas en el taller.<br/><br/>'
+        '• <b>En nuestra web digital:</b> puedes consultar todo con letra grande, escuchar las fichas en voz alta, jugar en el Rincón de Juegos y ver la postal de bienvenida.<br/><br/>'
         '• <b>Cómo empezar:</b> acércate a secretaría o pregunta a cualquier compañero. ¡Las puertas están siempre abiertas!',
-        ParagraphStyle('ex1', fontName='Helvetica', fontSize=9.6, leading=13.5, textColor=TEXT),
+        ParagraphStyle('ex1', fontName='Helvetica', fontSize=9.6, leading=13.2, textColor=TEXT),
         GRAY_BG, GRAY_BD, pad=10
     ))
 
     story.append(Paragraph('PROMPT para pegar en «Resumen de audio → Personalizar»:', s_h2))
     story.append(st_box(
-        'Haz una charla de bienvenida alegre, cercana y pausada en español para el botón de Bienvenida de la web del Centro de Mayores Santa Eugenia en Madrid, de unos 2 minutos. Imagina que dos locutores saludan con cariño a un socio nuevo, le cuentan el buen ambiente del centro, todo lo que puede disfrutar (excursiones, talleres, cafetería, juegos y postales) y le animan a participar sin miedo. Sin datos de precios ni horarios largos, y sin palabras en inglés.',,,
-        s_prompt, AMBER_BG, AMBER_BD, pad=10, left_stripe=AMBER_BD
+        'Haz una charla de bienvenida alegre, cercana y pausada en español para el botón de Bienvenida de la web del Centro de Mayores Santa Eugenia en Madrid, de unos 2 minutos. Dos locutores saludan con cariño a un socio nuevo, le cuentan el buen ambiente del centro, todo lo que puede disfrutar y le animan a participar sin miedo. Sin precios ni horarios largos, y sin palabras en inglés.',
+        s_prompt, AMBER_BG, AMBER_BD, pad=9, left_stripe=AMBER_BD
     ))
 
-    story.append(Spacer(1, 6))
-    story.append(Paragraph('<b>Si te atreves a cambiar algo (opcional):</b> añade una anécdota cariñosa del centro o el nombre de tu taller favorito en el recuadro de ejemplo.', s_sub))
-
-    entrega_box('bienvenida_centro_TUNOMBRE.mp3')
+    entrega_box('bienvenida_voz_TUNOMBRE.mp3')
     story.append(PageBreak())
 
-    # ==================== PÁGINA 2: GOOGLE AI STUDIO (LYRIA 4 / FLOW MUSIC) ====================
+    # ==================== PÁGINA 2: POSTAL ANIMADA DE BIENVENIDA (VÍDEO + MÚSICA) ====================
     page_header(
         '2',
-        'GUÍA PASO A PASO EN CLASE · WEB CENTRO DE MAYORES SANTA EUGENIA',
-        'Sintonía musical del Centro (Google AI Studio · Lyria 4)',
-        'Vas a crear una sintonía instrumental alegre de 15 segundos exactos para acompañar la Radio del Centro.'
+        'BIENVENIDA AL CENTRO · GUÍA PASO A PASO EN CLASE',
+        'Bienvenida al Centro: Postal animada (Vídeo + Música)',
+        'Se compone de dos piezas que irán juntas en el botón de Bienvenida de la portada: 2A (Vídeo) + 2B (Música).'
     )
 
-    story.append(Paragraph('<b>Dirección web oficial:</b> <a href="https://aistudio.google.com/" color="#1D4ED8">https://aistudio.google.com/</a> (<b>Google AI Studio</b> — NO se entra por <i>labs.google/flow</i>).', s_body))
-    story.append(Spacer(1, 4))
-
-    story.append(Paragraph('Pasos exactos (hazlos en este orden):', s_h2))
-    steps_p2 = [
-        '<b>Paso 1.</b> Entra en <b>aistudio.google.com</b> con tu cuenta de Google.',
-        '<b>Paso 2.</b> En el <b>menú de la izquierda</b>, pulsa en <b>«Audio»</b>.',
-        '<b>Paso 3.</b> Dentro de Audio, elige el modelo <b>«Lyria 4»</b>.',
-        '<b>Paso 4.</b> <b>NO subas ninguna imagen.</b> Copia y pega el <b>PROMPT PRINCIPAL</b> del recuadro amarillo de abajo y pulsa el botón de <b>generar</b>.',
-        '<b>Paso 5.</b> Cuando termine, pulsa <b>Play</b> para escucharla. Si te gusta, pulsa <b>Descargar</b> (se guardará el archivo de audio en tu carpeta de Descargas).'
-    ]
-    for s in steps_p2:
+    # --- 2A. VÍDEO ---
+    story.append(Paragraph('2A. Vídeo de la postal animada → Google Flow Vídeo', s_h2))
+    story.append(Paragraph('<b>Web oficial:</b> <a href="https://labs.google/flow" color="#1D4ED8">https://labs.google/flow</a> · Pulsa <b>«+ New project»</b> (NO entres en «Flow TV»; máx. 3–4 clips/día).', s_body))
+    for s in [
+        '<b>Paso 1.</b> Entra en <b>labs.google/flow</b> y pulsa <b>«+ New project»</b>.',
+        '<b>Paso 2.</b> NO arrastres imágenes. Pega el <b>PROMPT DE VÍDEO</b> y pulsa <b>generar</b>.',
+        '<b>Paso 3.</b> Pulsa <b>«Download»</b> (se guarda el <b>.mp4</b> en Descargas).'
+    ]:
         story.append(Paragraph(s, s_step))
 
-    story.append(Spacer(1, 4))
-    story.append(Paragraph('PROMPT PRINCIPAL listo para copiar y pegar (opción recomendada):', s_h2))
     story.append(st_box(
-        'Sintonía instrumental de 15 segundos exactos. Guitarra española alegre y acordeón suave, ritmo tranquilo, luminoso y acogedor, sin letra ni voz, volumen constante ideal como música de fondo, con final suave.',
-        s_prompt, AMBER_BG, AMBER_BD, pad=10, left_stripe=AMBER_BD
-    ))
-
-    story.append(Spacer(1, 8))
-    story.append(Paragraph('Otras 2 ideas listas para copiar (solo si prefieres otro estilo):', s_h2))
-    story.append(st_box(
-        '<b>Opción B · Elegante de tarde (piano y violín):</b><br/>'
-        'Sintonía instrumental de 15 segundos exactos. Piano cálido y violín suave de cafetería clásica, ritmo tranquilo, melodía serena y acogedora, sin letra ni voz, con final suave.',
-        s_small, GRAY_BG, GRAY_BD, pad=9
-    ))
-    story.append(Spacer(1, 6))
-    story.append(st_box(
-        '<b>Opción C · Castiza madrileña suave (organillo instrumental):</b><br/>'
-        'Sintonía instrumental de 15 segundos exactos. Chotis ligero instrumental de organillo, alegre y muy suave, sin estridencias, sin letra ni voz, con final suave.',
-        s_small, GRAY_BG, GRAY_BD, pad=9
-    ))
-
-    story.append(Spacer(1, 8))
-    story.append(st_box(
-        '<b>Recuerda:</b> pide siempre <b>15 segundos exactos</b> y <b>sin letra ni voz</b>. Así sirve de sintonía de entrada o de música de fondo bajo el boletín de la Radio.',
-        s_warn, RED_BG, RED_BD, pad=8, left_stripe=RED_TX
-    ))
-
-    entrega_box('sintonia_TUNOMBRE.mp3')
-    story.append(PageBreak())
-
-    # ==================== PÁGINA 3: GOOGLE FLOW VÍDEO ====================
-    page_header(
-        '3',
-        'GUÍA PASO A PASO EN CLASE · WEB CENTRO DE MAYORES SANTA EUGENIA',
-        'Postal animada de bienvenida (Google Flow Vídeo)',
-        'Vas a crear un clip corto de vídeo (aprox. 8 segundos) para saludar desde la portada o compartir en WhatsApp.'
-    )
-
-    story.append(Paragraph('<b>Dirección web oficial:</b> <a href="https://labs.google/flow" color="#1D4ED8">https://labs.google/flow</a> (haz clic para abrirla en el navegador).', s_body))
-    story.append(Spacer(1, 4))
-
-    story.append(st_box(
-        '<b>IMPORTANTE:</b> NO entres en «Flow TV». Pulsa siempre el botón <b>«+ New project»</b>. Cada cuenta gratuita tiene un máximo de <b>3 o 4 clips al día</b> (12 créditos por clip).',
-        s_warn, RED_BG, RED_BD, pad=8, left_stripe=RED_TX
-    ))
-    story.append(Spacer(1, 6))
-
-    story.append(Paragraph('Pasos exactos (hazlos en este orden):', s_h2))
-    steps_p3 = [
-        '<b>Paso 1.</b> Entra en <b>labs.google/flow</b> con tu cuenta de Google.',
-        '<b>Paso 2.</b> Pulsa el botón <b>«+ New project»</b> para abrir un proyecto nuevo.',
-        '<b>Paso 3.</b> <b>NO arrastres ni subas ninguna foto.</b> Copia y pega el <b>PROMPT PRINCIPAL</b> del recuadro amarillo de abajo (ya lleva la escena y el movimiento de cámara juntos) y pulsa <b>generar</b>.',
-        '<b>Paso 4.</b> Espera a que aparezca el vídeo, míralo con <b>Play</b> y pulsa <b>«Download» / «Descargar»</b> (archivo <b>.mp4</b> en tu carpeta de Descargas).'
-    ]
-    for s in steps_p3:
-        story.append(Paragraph(s, s_step))
-
-    story.append(Paragraph('PROMPT PRINCIPAL listo para copiar y pegar (opción recomendada):', s_h2))
-    story.append(st_box(
+        '<b>PROMPT DE VÍDEO (listo para copiar):</b><br/>'
         'Escena realista y luminosa en una plaza soleada de barrio en Madrid con árboles verdes, bancos de madera y personas mayores paseando tranquilamente. Luz cálida de mañana, ambiente sereno y acogedor, movimiento de cámara muy lento hacia delante (travelling suave), sin texto ni subtítulos, estilo cine documental.',
-        s_prompt, AMBER_BG, AMBER_BD, pad=10, left_stripe=AMBER_BD
+        s_prompt, AMBER_BG, AMBER_BD, pad=8, left_stripe=AMBER_BD
+    ))
+    story.append(Spacer(1, 5))
+    story.append(st_box(
+        '<b>Alternativa vídeo:</b> Escena realista y cálida en una cafetería luminosa con dos cafés con leche y churros sobre una mesa de madera junto a una ventana con sol de tarde, cámara muy lenta hacia la mesa, sin texto.',
+        s_small, GRAY_BG, GRAY_BD, pad=7
     ))
 
-    story.append(Spacer(1, 8))
-    story.append(Paragraph('Otras 2 ideas listas para copiar (solo si prefieres otra escena):', s_h2))
+    story.append(Spacer(1, 9))
+
+    # --- 2B. MÚSICA ---
+    story.append(Paragraph('2B. Música de la postal animada → Google AI Studio (Lyria 4)', s_h2))
     story.append(st_box(
-        '<b>Opción B · Excursión de primavera:</b><br/>'
-        'Escena realista y luminosa de un autobús turístico llegando tranquilamente a una plaza histórica de Segovia en una mañana soleada de primavera, luz dorada, movimiento de cámara muy lento y estable, sin texto ni subtítulos.',
-        s_small, GRAY_BG, GRAY_BD, pad=9
+        '<b>Ruta oficial:</b> NO se entra por labs.google/flow. Entra en <b>https://aistudio.google.com/</b> → menú izquierdo <b>«Audio»</b> → elige <b>«Lyria 4»</b>.',
+        s_warn, RED_BG, RED_BD, pad=7, left_stripe=RED_TX
     ))
-    story.append(Spacer(1, 6))
+    story.append(Spacer(1, 4))
+    for s in [
+        '<b>Paso 1.</b> Entra en <a href="https://aistudio.google.com/" color="#1D4ED8"><b>aistudio.google.com</b></a> → menú izquierdo <b>«Audio»</b> → elige <b>«Lyria 4»</b>.',
+        '<b>Paso 2.</b> NO subas ninguna imagen. Pega el <b>PROMPT DE MÚSICA</b> y pulsa <b>generar</b>.',
+        '<b>Paso 3.</b> Escúchala con <b>Play</b> y pulsa <b>Descargar</b> (archivo de audio en Descargas).'
+    ]:
+        story.append(Paragraph(s, s_step))
+
     story.append(st_box(
-        '<b>Opción C · Tarde de café y charla:</b><br/>'
-        'Escena realista y cálida en una cafetería luminosa con dos cafés con leche y churros sobre una mesa de madera junto a una ventana con sol de tarde, ambiente hogareño, movimiento de cámara muy lento hacia la mesa, sin texto ni subtítulos.',
-        s_small, GRAY_BG, GRAY_BD, pad=9
+        '<b>PROMPT DE MÚSICA (solo estilo, listo para copiar):</b><br/>'
+        'Sintonía instrumental de 15 segundos exactos. Guitarra española alegre y acordeón suave, ritmo tranquilo, luminoso y acogedor, sin letra ni voz, volumen constante ideal como música de fondo, con final suave.',
+        s_prompt, AMBER_BG, AMBER_BD, pad=8, left_stripe=AMBER_BD
+    ))
+    story.append(Spacer(1, 5))
+    story.append(st_box(
+        '<b>Alternativa música (piano y violín):</b> Sintonía instrumental de 15 segundos exactos. Piano cálido y violín suave de cafetería clásica, ritmo tranquilo, melodía serena y acogedora, sin letra ni voz, con final suave.',
+        s_small, GRAY_BG, GRAY_BD, pad=7
     ))
 
-    entrega_box('postal_video_TUNOMBRE.mp4')
+    entrega_box('bienvenida_video_TUNOMBRE.mp4  y  bienvenida_musica_TUNOMBRE.mp3')
 
     doc.build(story)
     print(f"OK: {PDF_OUT}")
