@@ -13,7 +13,7 @@
 
 const SHEET_NAME = 'Entradas';
 const MAX_PER_HOUR = 100;
-const DEFAULT_PIN = '2026';
+const MAX_BAD_PIN_PER_HOUR = 20;
 const ALLOWED_SECTIONS = [
   'excursiones', 'talleres', 'menu', 'normas', 'guias', 'juegos', 'multimedia'
 ];
@@ -40,34 +40,41 @@ function doPost(e) {
     }
     const data = JSON.parse(e.postData.contents);
 
-    // 1. Honeypot y tiempo mínimo (anti-bot invisible)
+    // 1. Honeypot y tiempo mínimo obligatorio (anti-bot invisible)
     if (data.website && String(data.website).trim() !== '') {
       return jsonResponse({ ok: false, error: 'Envío rechazado.' });
     }
-    if (typeof data.elapsedMs === 'number' && data.elapsedMs < 3000) {
+    if (typeof data.elapsedMs !== 'number' || !isFinite(data.elapsedMs) || data.elapsedMs < 3000) {
       return jsonResponse({ ok: false, error: 'Espera unos segundos antes de enviar.' });
     }
 
-    // 2. Casilla RGPD obligatoria
+    // 2. Límite de tasa global por hora ANTES de validar el PIN (frena fuerza bruta)
+    const cache = CacheService.getScriptCache();
+    const hourStamp = Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyyMMddHH');
+    const hourKey = 'hits_' + hourStamp;
+    const badPinKey = 'badpin_' + hourStamp;
+    const hits = Number(cache.get(hourKey) || '0');
+    const badPins = Number(cache.get(badPinKey) || '0');
+    if (hits >= MAX_PER_HOUR || badPins >= MAX_BAD_PIN_PER_HOUR) {
+      return jsonResponse({ ok: false, error: 'Límite temporal de envíos o intentos alcanzado. Inténtalo más tarde.' });
+    }
+    cache.put(hourKey, String(hits + 1), 3600);
+
+    // 3. Casilla RGPD obligatoria
     if (data.rgpdOk !== true) {
       return jsonResponse({ ok: false, error: 'Debes confirmar la casilla de privacidad (sin DNI ni teléfonos).' });
     }
 
-    // 3. Código de clase (4 dígitos) en ScriptProperties
+    // 4. Código de clase en ScriptProperties (sin PIN por defecto en el código público)
     const props = PropertiesService.getScriptProperties();
-    const expectedPin = String(props.getProperty('PIN_AULA') || DEFAULT_PIN).trim();
+    const expectedPin = String(props.getProperty('PIN_AULA') || '').trim();
+    if (!expectedPin) {
+      return jsonResponse({ ok: false, error: 'El profesor aún no ha configurado PIN_AULA en Propiedades del script.' });
+    }
     if (String(data.pin || '').trim() !== expectedPin) {
+      cache.put(badPinKey, String(badPins + 1), 3600);
       return jsonResponse({ ok: false, error: 'Código de clase incorrecto. Pregunta al profesor.' });
     }
-
-    // 4. Límite de tasa por hora (100/hora para toda la clase)
-    const cache = CacheService.getScriptCache();
-    const hourKey = 'hits_' + Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyyMMddHH');
-    const hits = Number(cache.get(hourKey) || '0');
-    if (hits >= MAX_PER_HOUR) {
-      return jsonResponse({ ok: false, error: 'Se alcanzó el límite temporal de envíos. Inténtalo más tarde.' });
-    }
-    cache.put(hourKey, String(hits + 1), 3600);
 
     // 5. Validación de sección y campos permitidos
     const seccion = String(data.seccion || '').trim().toLowerCase();

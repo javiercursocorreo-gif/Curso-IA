@@ -299,8 +299,10 @@ def build_pdf():
     story.append(Spacer(1, 8))
 
     story.append(Paragraph(
-        "Dado que el prototipo está formado exclusivamente por archivos estáticos (<code>HTML</code>, imágenes y <code>web_data.json</code>), "
-        "es técnicamente viable elegir distintos niveles de exposición según las necesidades del <b>Centro de Mayores Santa Eugenia</b>:",
+        "Dado que el prototipo combina archivos estáticos (<code>05</code>, <code>05B</code>, imágenes y <code>datos/web_data.json</code>) "
+        "y un formulario interno de aula (<code>15_FORMULARIO_ENTRADAS_WEB_MAYORES.html</code> → <code>15_APPS_SCRIPT_CODE.gs</code> → Google Sheet) "
+        "<b>que recoge únicamente propuestas de contenido público sin datos personales</b> (sin correo, sin IP, con PIN de aula y casilla RGPD), "
+        "existen distintos niveles de exposición según el despliegue elegido para el <b>Centro de Mayores Santa Eugenia</b>:",
         body_style
     ))
     story.append(Spacer(1, 4))
@@ -342,13 +344,10 @@ def build_pdf():
     story.append(Spacer(1, 8))
 
     story.append(make_callout(
-        "🏛️ Encaje Práctico con la Administración (Ayuntamiento / Comunidad de Madrid)",
-        "<b>1) Como «web oficial»:</b> no debe alojarse externamente ni usar escudos o dominios oficiales sin autorización y validación de ICM / Informática municipal (ENS, accesibilidad y RGPD).<br/>"
-        "<b>2) Como «tablón / proyecto didáctico del taller»:</b> resulta mucho más viable si cumple tres reglas: "
-        "(a) <b>cero datos personales</b> (sin DNI, teléfonos privados ni formularios que guarden datos), "
-        "(b) <b>aviso visible</b> de proyecto educativo / no oficial remitiendo siempre a secretaría para inscripciones, y "
-        "(c) <b>visto bueno previo de la dirección del centro</b>.<br/>"
-        "<b>3) Si se difunde por WhatsApp:</b> usar preferentemente un <b>Canal unidireccional</b> (nadie ve el teléfono de nadie) y alta <b>voluntaria</b> mediante QR o enlace, nunca añadiendo teléfonos de socios por cuenta propia.",
+        "🏛️ Encaje Legal, RGPD, Accesibilidad y Administración Titular",
+        "<b>1) Administración titular:</b> si el centro es municipal depende del <b>Ayuntamiento de Madrid (IAM)</b>; si es autonómico, de la <b>Comunidad de Madrid (Madrid Digital, antes ICM)</b>. El despliegue como «web oficial» requiere validación del organismo titular (ENS, accesibilidad RD 1112/2018 con Declaración de Accesibilidad y RGPD).<br/>"
+        "<b>2) Uso actual como tablón didáctico del taller:</b> viable cumpliendo: (a) <b>cero datos personales de socios</b> (se autoriza el formulario de aula <code>15</code> solo para textos públicos, sin correo ni IP), (b) <b>aviso visible de proyecto educativo / no oficial</b> remitiendo a Secretaría, (c) <b>consentimiento Art. 4.1 y 6.1.a RGPD + LO 1/1982</b> revocable si aparecieran fotos identificables, (d) <b>alérgenos Reglamento UE 1169/2011 y RD 126/2015</b> verificables en cafetería, y (e) <b>sin cookies de rastreo</b> (el <code>localStorage</code> técnico para letra/modo oscuro está exento según la Guía AEPD).<br/>"
+        "<b>3) Canal de WhatsApp:</b> siempre unidireccional, alta voluntaria mediante QR/enlace y descripción explícita de <i>«Canal no oficial del taller»</i> sin escudos institucionales ni datos personales.",
         bg_hex='#FFFBEB', border_hex='#D97706'
     ))
 
