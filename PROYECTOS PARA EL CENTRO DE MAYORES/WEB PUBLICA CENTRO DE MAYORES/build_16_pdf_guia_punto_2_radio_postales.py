@@ -133,7 +133,7 @@ def build_pdf():
     story.append(Spacer(1, 6))
     story.append(Paragraph('<b>Si te atreves a cambiar algo (opcional):</b> en el texto de ejemplo puedes cambiar «Segovia» por otra excursión o «cocido madrileño» por el plato que te apetezca.', s_sub))
 
-    entrega_box('radio_boletin_TUNOMBRE.mp3')
+    entrega_box('radio_boletin_semana_15_febrero_TUNOMBRE.mp3')
     story.append(PageBreak())
 
     # ==================== PÁGINA 2: GOOGLE FLOW MUSIC ====================
