@@ -136,23 +136,24 @@ def build_pdf():
     entrega_box('bienvenida_centro_TUNOMBRE.mp3')
     story.append(PageBreak())
 
-    # ==================== PÁGINA 2: GOOGLE FLOW MUSIC ====================
+    # ==================== PÁGINA 2: GOOGLE AI STUDIO (LYRIA 4 / FLOW MUSIC) ====================
     page_header(
         '2',
         'GUÍA PASO A PASO EN CLASE · WEB CENTRO DE MAYORES SANTA EUGENIA',
-        'Sintonía musical del Centro (Google Flow Music)',
+        'Sintonía musical del Centro (Google AI Studio · Lyria 4)',
         'Vas a crear una sintonía instrumental alegre de 15 segundos exactos para acompañar la Radio del Centro.'
     )
 
-    story.append(Paragraph('<b>Dirección web oficial:</b> <a href="https://labs.google/flow" color="#1D4ED8">https://labs.google/flow</a> (haz clic para abrirla en el navegador).', s_body))
+    story.append(Paragraph('<b>Dirección web oficial:</b> <a href="https://aistudio.google.com/" color="#1D4ED8">https://aistudio.google.com/</a> (<b>Google AI Studio</b> — NO se entra por <i>labs.google/flow</i>).', s_body))
     story.append(Spacer(1, 4))
 
     story.append(Paragraph('Pasos exactos (hazlos en este orden):', s_h2))
     steps_p2 = [
-        '<b>Paso 1.</b> Entra en <b>labs.google/flow</b> con tu cuenta de Google.',
-        '<b>Paso 2.</b> Mira en la parte de <b>arriba</b> de la pantalla y pulsa la pestaña <b>«Flow Music»</b>.',
-        '<b>Paso 3.</b> <b>NO subas ninguna imagen.</b> Ve directamente al cuadro de texto, copia y pega el <b>PROMPT PRINCIPAL</b> del recuadro amarillo de abajo y pulsa el botón de <b>generar</b>.',
-        '<b>Paso 4.</b> Cuando termine, pulsa <b>Play</b> para escucharla. Si te gusta, pulsa los <b>3 puntos a la derecha</b> de la canción → <b>«Download» / «MP3»</b>. Se guardará en tu carpeta de Descargas.'
+        '<b>Paso 1.</b> Entra en <b>aistudio.google.com</b> con tu cuenta de Google.',
+        '<b>Paso 2.</b> En el <b>menú de la izquierda</b>, pulsa en <b>«Audio»</b>.',
+        '<b>Paso 3.</b> Dentro de Audio, elige el modelo <b>«Lyria 4»</b>.',
+        '<b>Paso 4.</b> <b>NO subas ninguna imagen.</b> Copia y pega el <b>PROMPT PRINCIPAL</b> del recuadro amarillo de abajo y pulsa el botón de <b>generar</b>.',
+        '<b>Paso 5.</b> Cuando termine, pulsa <b>Play</b> para escucharla. Si te gusta, pulsa <b>Descargar</b> (se guardará el archivo de audio en tu carpeta de Descargas).'
     ]
     for s in steps_p2:
         story.append(Paragraph(s, s_step))
