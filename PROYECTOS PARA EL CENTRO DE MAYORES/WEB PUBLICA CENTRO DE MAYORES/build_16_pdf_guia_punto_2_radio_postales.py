@@ -115,18 +115,18 @@ def build_pdf():
 
     story.append(Paragraph('TEXTO DE EJEMPLO para pegar como fuente (copia todo el recuadro):', s_h2))
     story.append(st_box(
-        'Centro de Mayores Santa Eugenia (Madrid) - Boletín de esta semana.\n\n'
-        '• Excursión de primavera a Segovia: jueves 22 de mayo. Salida a las 08:30 desde la puerta del centro y regreso a las 19:30. Precio: 28 euros (incluye autobús y comida). 50 plazas. Inscripción en secretaría de lunes a viernes de 10:00 a 13:00.\n'
-        '• Talleres destacados: Gimnasia suave (lunes y miércoles a las 10:00) y Baile de salón (viernes a las 17:30).\n'
-        '• Cafetería: este viernes habrá cocido madrileño y postre casero.\n'
-        '• Aviso: recuerda traer el carné de socio renovado para apuntarte a cualquier actividad.',
+        'Centro de Mayores Santa Eugenia (Madrid) - Noticias de esta semana.\n\n'
+        '• Excursión de primavera a Segovia: gran éxito de participación en nuestra salida cultural por el Acueducto y el casco antiguo.\n'
+        '• Campeonato de ajedrez del centro: esta semana comienzan las primeras partidas amistosas entre socios en la sala social.\n'
+        '• Baile de salón: este viernes por la tarde celebramos una nueva sesión con música de siempre y muy buen ambiente.\n'
+        '• En la cafetería: vuelve el tradicional cocido casero de los viernes.',
         ParagraphStyle('ex1', fontName='Helvetica', fontSize=9.4, leading=13, textColor=TEXT),
         GRAY_BG, GRAY_BD, pad=9
     ))
 
     story.append(Paragraph('PROMPT para pegar en «Resumen de audio → Personalizar»:', s_h2))
     story.append(st_box(
-        'Haz un boletín de radio alegre, cercano y pausado en español para los socios del Centro de Mayores Santa Eugenia en Madrid, de unos 2 minutos. Empieza saludando con cariño, cuenta la excursión a Segovia, los talleres y el menú del viernes, y termina recordando que pueden apuntarse en secretaría. Sin tecnicismos ni palabras en inglés.',
+        'Haz un boletín de radio alegre, cercano y pausado en español para los socios del Centro de Mayores Santa Eugenia en Madrid, de unos 2 minutos. Empieza saludando con cariño, resume como noticias de la semana la excursión a Segovia, el campeonato de ajedrez, la tarde de baile de salón y el cocido casero del viernes, y cierra deseando una feliz semana a todos. Sin datos de precios ni horarios largos, y sin palabras en inglés.',,
         s_prompt, AMBER_BG, AMBER_BD, pad=10, left_stripe=AMBER_BD
     ))
 
