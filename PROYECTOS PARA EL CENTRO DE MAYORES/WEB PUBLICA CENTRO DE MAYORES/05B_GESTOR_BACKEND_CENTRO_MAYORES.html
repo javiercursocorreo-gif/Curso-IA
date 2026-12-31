@@ -203,9 +203,9 @@
     </header>
 
     <nav class="tabs">
-      <button class="tab-btn active" onclick="openTab('stats', this)">📊 1. Estadísticas de uso</button>
-      <button class="tab-btn" onclick="openTab('visor', this)">📥 2. Entradas del Formulario (Tarjetas)</button>
-      <button class="tab-btn" onclick="openTab('losetas', this)">🗂️ 3. Losetas publicadas (Ocultar)</button>
+      <button class="tab-btn active" onclick="openTab('stats', this)">📊 1. Estadísticas</button>
+      <button class="tab-btn" onclick="openTab('visor', this)">🔒 2. Entradas (Tarjetas)</button>
+      <button class="tab-btn" onclick="openTab('losetas', this)">🔒 3. Aprobadas (Ocultar)</button>
     </nav>
 
     <!-- PESTAÑA 1: ESTADÍSTICAS -->
@@ -253,14 +253,14 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 3: LOSETAS PUBLICADAS (OCULTAR / MOSTRAR) -->
+    <!-- PESTAÑA 3: APROBADAS (OCULTAR / DESAPROBAR) -->
     <section class="tab-panel" id="tab-losetas">
       <div class="card">
-        <h2>🗂️ Losetas publicadas (Ocultar sin borrar)</h2>
-        <p class="muted">Marca cualquier loseta o subloseta como <strong>oculta</strong> para retirarla temporalmente sin destruirla. Se guarda en este navegador y puedes exportar la lista para que Antigravity la aplique en la Web Pública.</p>
+        <h2>🗂️ Cuadro de Mando · Aprobadas y Ocultas (Profesor)</h2>
+        <p class="muted">Aquí ves todas las losetas aprobadas en la web. Puedes <strong>ocultar / desaprobar</strong> cualquiera temporalmente (sin borrarla) o volver a aprobarla cuando quieras, y exportar el listado para que Antigravity lo aplique.</p>
         <div class="toolbar" style="margin-top:12px;">
           <button class="btn btn-amber" onclick="exportHiddenJson()">📥 Exportar lista de ocultas (.json)</button>
-          <button class="btn btn-outline" onclick="clearHidden()">↺ Mostrar todas de nuevo</button>
+          <button class="btn btn-outline" onclick="clearHidden()">↺ Reactivar / aprobar todas</button>
         </div>
         <div class="tile-list" id="tileList"></div>
       </div>
@@ -311,7 +311,21 @@
       window._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
     }
 
+    let profUnlocked = false;
     function openTab(id, btn) {
+      if ((id === 'visor' || id === 'losetas') && !profUnlocked) {
+        const clave = prompt('🔒 Área privada del Profesor.\nIntroduce tu clave de Profesor:');
+        if (clave === null) return;
+        if (clave.trim() !== 'jgr') {
+          toast('❌ Clave de Profesor incorrecta');
+          return;
+        }
+        profUnlocked = true;
+        toast('🔓 Modo Profesor activado (solo en memoria)');
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.textContent = b.textContent.replace('🔒', '🔓');
+        });
+      }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
@@ -360,11 +374,11 @@
         return `
           <div class="tile-row ${isHidden ? 'hidden-tile' : ''}">
             <div class="tile-info">
-              <strong>${escapeHtml(t.nombre)} ${isHidden ? '<span class="pill pill-warn">Oculta</span>' : '<span class="pill pill-ok">Visible</span>'}</strong>
+              <strong>${escapeHtml(t.nombre)} ${isHidden ? '<span class="pill pill-warn">Desaprobada / Oculta</span>' : '<span class="pill pill-ok">Aprobada / Visible</span>'}</strong>
               <span>${escapeHtml(t.tipo)} · ID: <code>${escapeHtml(t.id)}</code></span>
             </div>
             <button class="btn ${isHidden ? 'btn-green' : 'btn-amber'}" onclick="toggleTile('${escapeHtml(t.id)}')">
-              ${isHidden ? '👁️ Mostrar' : '🙈 Ocultar'}
+              ${isHidden ? '👁️ Volver a aprobar' : '🙈 Desaprobar / Ocultar'}
             </button>
           </div>`;
       }).join('');
