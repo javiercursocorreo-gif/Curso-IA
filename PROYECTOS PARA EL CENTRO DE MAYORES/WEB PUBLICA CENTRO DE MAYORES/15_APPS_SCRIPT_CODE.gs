@@ -146,11 +146,11 @@ function doGet(e) {
   try {
     const params = (e && e.parameter) ? e.parameter : {};
     const props = PropertiesService.getScriptProperties();
-    const expectedPin = String(props.getProperty('PIN_PROFESOR') || '').trim();
-    if (!expectedPin) {
+    const expectedProfPin = String(props.getProperty('PIN_PROFESOR') || '').trim();
+    if (!expectedProfPin) {
       return jsonResponse({ ok: false, error: 'Falta configurar PIN_PROFESOR en Propiedades del script.' });
     }
-    if (String(params.pin || '').trim() !== expectedPin) {
+    if (String(params.pin || '').trim() !== expectedProfPin) {
       return jsonResponse({ ok: false, error: 'Clave de profesor incorrecta.' });
     }
 
