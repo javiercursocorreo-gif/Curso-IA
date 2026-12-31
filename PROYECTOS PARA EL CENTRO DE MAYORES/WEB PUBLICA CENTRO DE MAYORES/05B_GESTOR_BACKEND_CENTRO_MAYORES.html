@@ -166,15 +166,40 @@
     .entry-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .tile-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .tree-group {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel-2);
+      overflow: hidden;
+    }
+    .tree-group.hidden-tile { opacity: 0.65; border-style: dashed; border-color: rgba(245,158,11,0.6); }
+    .tree-group > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(30,41,59,0.75);
+      user-select: none;
+    }
+    .tree-group > summary::-webkit-details-marker { display: none; }
+    .tree-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tree-caret { display: inline-block; width: 16px; color: #7dd3fc; font-weight: 900; transition: transform 0.15s ease; }
+    .tree-group[open] > summary .tree-caret { transform: rotate(90deg); }
+    .tree-group[open] > summary { border-bottom: 1px solid var(--border); }
+    .tree-children { padding: 10px 12px 12px 28px; display: flex; flex-direction: column; gap: 8px; }
     .tile-row {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 15px;
+      background: rgba(15,23,42,0.85); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px;
     }
     .tile-row.hidden-tile { opacity: 0.6; border-style: dashed; border-color: rgba(245,158,11,0.55); }
     .tile-info { display: flex; flex-direction: column; gap: 2px; }
-    .tile-info strong { font-size: 0.98rem; color: #fff; }
-    .tile-info span { font-size: 0.82rem; color: var(--muted); }
+    .tile-info strong { font-size: 0.96rem; color: #fff; }
+    .tile-info span { font-size: 0.81rem; color: var(--muted); }
 
     #toast {
       position: fixed; bottom: 20px; right: 20px; display: none;
@@ -261,6 +286,8 @@
         <div class="toolbar" style="margin-top:12px;">
           <button class="btn btn-amber" onclick="exportHiddenJson()">📥 Exportar lista de ocultas (.json)</button>
           <button class="btn btn-outline" onclick="clearHidden()">↺ Reactivar / aprobar todas</button>
+          <button class="btn btn-outline" onclick="toggleAllTree(true)">➕ Abrir todas</button>
+          <button class="btn btn-outline" onclick="toggleAllTree(false)">➖ Cerrar todas</button>
         </div>
         <div class="tile-list" id="tileList"></div>
       </div>
@@ -273,25 +300,58 @@
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzXyBqsUUsBrKelKRJYIjAjQqdHb6Gy-RsN0cXwGc3HpSg8-RL9BPeIoBlBtYYQMx8H/exec';
     const HIDDEN_KEY = 'web_mayores_hidden_tiles_v1';
 
-    const CATALOGO_LOSETAS = [
-      { id: 'tile-excursiones', tipo: 'Loseta principal', nombre: '🚌 Excursiones y Salidas' },
-      { id: 'tile-talleres', tipo: 'Loseta principal', nombre: '🎨 Clases y Talleres' },
-      { id: 'tile-cafeteria', tipo: 'Loseta principal', nombre: '☕ Cafetería y Menú' },
-      { id: 'tile-normas', tipo: 'Loseta principal', nombre: '📜 Normas y Horarios' },
-      { id: 'tile-guias', tipo: 'Loseta principal', nombre: '💡 Guías de Ayuda' },
-      { id: 'tile-juegos', tipo: 'Loseta principal', nombre: '🎮 Rincón de Juegos' },
-      { id: 'tile-radio', tipo: 'Loseta principal', nombre: '📻 Radio y Postales' },
-      { id: 'toledo', tipo: 'Subloseta · Excursiones', nombre: 'Viaje Cultural a Toledo' },
-      { id: 'como-apuntarse', tipo: 'Subloseta · Excursiones', nombre: '¿Cómo y cuándo apuntarse a los viajes?' },
-      { id: 'taller-ia', tipo: 'Subloseta · Talleres', nombre: 'Taller de Robótica e Inteligencia Artificial' },
-      { id: 'gimnasia', tipo: 'Subloseta · Talleres', nombre: 'Gimnasia de Mantenimiento' },
-      { id: 'baile', tipo: 'Subloseta · Talleres', nombre: 'Baile de Salón y Sevillanas' },
-      { id: 'menu-semanal', tipo: 'Subloseta · Cafetería', nombre: 'Menú Semanal (Lunes a Domingo)' },
-      { id: 'desayunos', tipo: 'Subloseta · Cafetería', nombre: 'Carta de Desayunos y Meriendas' },
-      { id: 'normas-horario', tipo: 'Subloseta · Normas', nombre: 'Horarios de Apertura del Centro' },
-      { id: 'normas-carnet', tipo: 'Subloseta · Normas', nombre: 'Normas de Acceso y Carné de Socio' },
-      { id: 'guia-cita-medica', tipo: 'Subloseta · Guías', nombre: 'Cómo pedir cita médica con el móvil' },
-      { id: 'guia-estafas', tipo: 'Subloseta · Guías', nombre: 'Cómo evitar estafas por SMS y WhatsApp' }
+    const ARBOL_LOSETAS = [
+      {
+        id: 'tile-excursiones',
+        nombre: '🚌 Excursiones y Salidas',
+        hijos: [
+          { id: 'toledo', nombre: 'Viaje Cultural a Toledo' },
+          { id: 'como-apuntarse', nombre: '¿Cómo y cuándo apuntarse a los viajes?' }
+        ]
+      },
+      {
+        id: 'tile-talleres',
+        nombre: '🎨 Clases y Talleres',
+        hijos: [
+          { id: 'taller-ia', nombre: 'Taller de Robótica e Inteligencia Artificial' },
+          { id: 'gimnasia', nombre: 'Gimnasia de Mantenimiento' },
+          { id: 'baile', nombre: 'Baile de Salón y Sevillanas' }
+        ]
+      },
+      {
+        id: 'tile-cafeteria',
+        nombre: '☕ Cafetería y Menú',
+        hijos: [
+          { id: 'menu-semanal', nombre: 'Menú Semanal (Lunes a Domingo)' },
+          { id: 'desayunos', nombre: 'Carta de Desayunos y Meriendas' }
+        ]
+      },
+      {
+        id: 'tile-normas',
+        nombre: '📜 Normas y Horarios',
+        hijos: [
+          { id: 'normas-horario', nombre: 'Horarios de Apertura del Centro' },
+          { id: 'normas-carnet', nombre: 'Normas de Acceso y Carné de Socio' }
+        ]
+      },
+      {
+        id: 'tile-guias',
+        nombre: '💡 Guías de Ayuda',
+        hijos: [
+          { id: 'guia-cita-medica', nombre: 'Cómo pedir cita médica con el móvil' },
+          { id: 'guia-estafas', nombre: 'Cómo evitar estafas por SMS y WhatsApp' }
+        ]
+      },
+      {
+        id: 'tile-juegos',
+        nombre: '🎮 Rincón de Juegos',
+        hijos: []
+      },
+      {
+        id: 'tile-radio',
+        nombre: '📻 Radio y Postales',
+        hijos: []
+      }
     ];
 
     function escapeHtml(s) {
@@ -366,21 +426,48 @@
       toast('📥 Exportado losetas_ocultas_web_mayores.json');
     }
 
+    function toggleAllTree(open) {
+      document.querySelectorAll('#tileList details.tree-group').forEach(d => { d.open = open; });
+    }
+
     function renderTiles() {
       const hidden = getHiddenSet();
+      const prevOpen = new Set();
+      document.querySelectorAll('#tileList details.tree-group[open]').forEach(d => prevOpen.add(d.dataset.gid));
       const box = document.getElementById('tileList');
-      box.innerHTML = CATALOGO_LOSETAS.map(t => {
-        const isHidden = hidden.has(t.id);
+      box.innerHTML = ARBOL_LOSETAS.map(g => {
+        const gHidden = hidden.has(g.id);
+        const countTxt = g.hijos.length === 0 ? 'Sin fichas interiores' : `${g.hijos.length} elemento${g.hijos.length === 1 ? '' : 's'}`;
+        const childrenHtml = g.hijos.length === 0
+          ? `<div class="muted" style="font-size:0.86rem; padding:4px 2px;">Los elementos de esta sección se cargan desde <code>datos/web_data.json</code>.</div>`
+          : g.hijos.map(h => {
+              const hHidden = hidden.has(h.id);
+              return `
+                <div class="tile-row ${hHidden ? 'hidden-tile' : ''}">
+                  <div class="tile-info">
+                    <strong>${escapeHtml(h.nombre)} ${hHidden ? '<span class="pill pill-warn">Desaprobada / Oculta</span>' : '<span class="pill pill-ok">Aprobada / Visible</span>'}</strong>
+                    <span>ID: <code>${escapeHtml(h.id)}</code></span>
+                  </div>
+                  <button class="btn ${hHidden ? 'btn-green' : 'btn-amber'}" onclick="toggleTile('${escapeHtml(h.id)}')">
+                    ${hHidden ? '👁️ Volver a aprobar' : '🙈 Desaprobar / Ocultar'}
+                  </button>
+                </div>`;
+            }).join('');
         return `
-          <div class="tile-row ${isHidden ? 'hidden-tile' : ''}">
-            <div class="tile-info">
-              <strong>${escapeHtml(t.nombre)} ${isHidden ? '<span class="pill pill-warn">Desaprobada / Oculta</span>' : '<span class="pill pill-ok">Aprobada / Visible</span>'}</strong>
-              <span>${escapeHtml(t.tipo)} · ID: <code>${escapeHtml(t.id)}</code></span>
-            </div>
-            <button class="btn ${isHidden ? 'btn-green' : 'btn-amber'}" onclick="toggleTile('${escapeHtml(t.id)}')">
-              ${isHidden ? '👁️ Volver a aprobar' : '🙈 Desaprobar / Ocultar'}
-            </button>
-          </div>`;
+          <details class="tree-group ${gHidden ? 'hidden-tile' : ''}" data-gid="${escapeHtml(g.id)}" ${prevOpen.has(g.id) ? 'open' : ''}>
+            <summary>
+              <div class="tree-left">
+                <span class="tree-caret">▶</span>
+                <strong style="font-size:1.02rem;">${escapeHtml(g.nombre)}</strong>
+                <span class="pill ${gHidden ? 'pill-warn' : 'pill-ok'}">${gHidden ? 'Oculta' : 'Visible'}</span>
+                <span class="muted" style="font-size:0.82rem;">(${escapeHtml(countTxt)})</span>
+              </div>
+              <button type="button" class="btn ${gHidden ? 'btn-green' : 'btn-amber'}" onclick="event.preventDefault(); event.stopPropagation(); toggleTile('${escapeHtml(g.id)}')">
+                ${gHidden ? '👁️ Volver a aprobar' : '🙈 Ocultar loseta'}
+              </button>
+            </summary>
+            <div class="tree-children">${childrenHtml}</div>
+          </details>`;
       }).join('');
     }
 
