@@ -127,22 +127,22 @@ def main():
     build_one(
         "18B_GUIA_1_2_VIDEO_CORTO_FLOW.pdf",
         "Guía 1.2 · Vídeo Corto en Google Flow",
-        "CHECKLIST · PASO 1.2 · GOOGLE FLOW VÍDEO",
+        "GUÍA PASO A PASO · PASO 1.2 · GOOGLE FLOW VÍDEO",
         "1.2 Vídeo Corto de Bienvenida (Google Flow)",
-        "Genera un clip cinematográfico luminoso (sin subir fotos) en labs.google/flow.",
+        "Busca la foto real del Centro de Mayores Santa Eugenia, súbela a labs.google/flow y anímala con personas llegando (~8 s fijos).",
         BLUE, BLUE_BG, BLUE_BD,
         [
-            "Entra en <b>https://labs.google/flow</b> (<b>NO</b> entres en Flow TV).",
-            "Pulsa <b>«+ New project»</b> (Nuevo proyecto).",
-            "Pega el prompt de abajo en el cuadro de texto (escena y cámara van en el mismo mensaje; no hace falta subir imagen).",
-            "Revisa la vista previa del vídeo corto generado (consume ~12 créditos de los 50 diarios).",
-            "Pulsa <b>Descargar</b> y guarda el archivo como <b>2_video_bienvenida.mp4</b>.",
-            "Súbelo a la tarea de <b>Google Classroom</b>."
+            "Abre <b>Google Imágenes</b> y busca: <b>«Centro Municipal de Mayores Santa Eugenia Madrid»</b> (sale la primera foto del Ayuntamiento de Madrid). Pulsa botón derecho → <b>Guardar imagen como...</b> y llámala <b>fachada-centro.jpg</b>.",
+            "Comprueba que en la foto real NO salgan caras reconocibles en primer plano (por privacidad RGPD).",
+            "Entra en <b>https://labs.google/flow</b> (<b>NO</b> entres en Flow TV) y pulsa <b>«+ New project»</b>.",
+            "Pulsa el botón <b>«+»</b> (modo <b>Frames to Video</b>) y sube tu foto <b>fachada-centro.jpg</b> como fotograma inicial.",
+            "Pega el prompt de abajo y genera el vídeo. Recuerda: <b>la duración es fija (~8 segundos por clip)</b> y consume ~12 créditos de los 50 diarios.",
+            "Pulsa <b>Descargar</b>, guárdalo como <b>2_video_bienvenida.mp4</b> y súbelo luego con los otros 2 archivos en el paso <b>1.4</b>."
         ],
-        "Prompt listo para copiar en Google Flow Vídeo",
-        "«Plano cinematográfico luminoso y sereno al amanecer de un centro cultural de barrio en Madrid con fachada cálida, árboles verdes y una plaza tranquila con luz natural dorada.<br/><br/>Movimiento muy lento y suave de cámara hacia delante (paneo estable), personas mayores sonriendo y paseando relajadas a lo lejos.<br/><br/>Estilo realista natural, colores cálidos, sin texto en pantalla, sin logotipos y sin marcas de agua.»",
-        "Haz máximo 2 o 3 pruebas al día para no agotar los créditos diarios gratis de Google Flow.",
-        "1 vídeo corto luminoso en formato MP4 listo para la postal animada de Bienvenida."
+        "Prompt listo para copiar en Google Flow Vídeo (fachada real + gente)",
+        "«Slow, smooth cinematic push-in camera movement toward the entrance of this exact building, cleanly enhanced to crisp natural daylight HD sharpness. Keep the exact facade, blue balcony band, green ground-floor windows, red walkway and architecture completely unchanged.<br/><br/>Add a small group of friendly Spanish senior citizens (around 65-75 years old) walking peacefully and smiling naturally along the red walkway toward the entrance door, seen from a natural medium-wide distance.<br/><br/>Warm sunny morning daylight, gentle breeze moving the tree branches, realistic natural video, NO text overlays, NO logos, NO flicker.»",
+        "La foto oficial del Ayuntamiento tiene tamaño pequeño, pero Google Flow la anima y mejora la nitidez automáticamente al generar el vídeo (~8 segundos fijos).",
+        "1 vídeo corto realista (~8 s) con la fachada real del Centro de Mayores Santa Eugenia listo para el montaje final."
     )
 
     build_one(
