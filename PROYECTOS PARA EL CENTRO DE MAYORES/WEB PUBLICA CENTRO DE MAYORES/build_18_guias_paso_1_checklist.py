@@ -166,6 +166,103 @@ def main():
         "1 archivo de música suave (MP3) + entrega final de los 3 archivos en Google Classroom."
     )
 
+    build_one(
+        "18D_GUIA_2_2_REVISAR_TEXTO_GEMINI.pdf",
+        "Guía 2.2 · Redactar y revisar textos con Gemini",
+        "GUÍA PASO A PASO · PASO 2.2 · GEMINI",
+        "2.2 Redactar o revisar el texto con Gemini",
+        "Convierte apuntes sueltos en un texto claro, corto y fácil de leer antes de pegarlo en el Formulario.",
+        BLUE, BLUE_BG, BLUE_BD,
+        [
+            "Entra en <b>https://gemini.google.com/</b>.",
+            "Copia y pega el prompt de abajo sustituyendo lo que está entre corchetes por tus datos reales.",
+            "Lee el resultado en voz alta: comprueba que no falte fecha, hora, lugar ni precio (y que NO haya DNI ni teléfonos privados).",
+            "Pulsa <b>Copiar</b> en la respuesta de Gemini y pégala en el <b>Formulario de entrada de datos</b>."
+        ],
+        "Prompt listo para copiar en Gemini",
+        "«Reescribe este aviso para la web del Centro de Mayores Santa Eugenia. Usa frases cortas, letra clara, tono amable y sin tecnicismos. Pon al principio un título atractivo de máximo 8 palabras y luego los datos clave en lista.<br/><br/>Mis datos: [pega aquí tus apuntes de excursión, taller, menú o norma].»",
+        "Si te queda muy largo, dile a Gemini: «Acórtalo a la mitad para que quepa en una pantalla de móvil».",
+        "Un texto limpio, claro y listo para copiar y pegar en el Formulario de entrada de datos."
+    )
+
+    build_one(
+        "18E_GUIA_2_3_ENVIAR_RGPD_Y_CODIGO.pdf",
+        "Guía 2.3 · Código de clase, RGPD y envío seguro",
+        "GUÍA PASO A PASO · PASO 2.3 · SEGURIDAD Y ENVÍO",
+        "2.3 Código de clase, casilla RGPD y envío",
+        "Qué comprobar antes de pulsar Enviar Propuesta al Profesor.",
+        GREEN, GREEN_BG, GREEN_BD,
+        [
+            "Revisa que NO has escrito <b>DNI, dirección postal, teléfono personal, email privado ni datos médicos</b> de nadie.",
+            "En el campo <b>Otros detalles o notas libres</b>, si ves que falta o sobra algún campo en el formulario, apúntalo ahí para que el profesor lo cambie.",
+            "Escribe el <b>Código de clase</b> que indique el profesor en la pizarra.",
+            "Marca la <b>casilla RGPD</b> y pulsa <b>Enviar Propuesta al Profesor</b>.",
+            "Espera a ver el <b>mensaje verde de confirmación</b> (tu propuesta queda pendiente de revisión antes de salir en la web)."
+        ],
+        "Lista rápida de revisión (antes de enviar)",
+        "✓ Título claro y corto.<br/>✓ Sin datos personales privados (DNI, móviles, fotos sin permiso).<br/>✓ Código de clase escrito.<br/>✓ Casilla RGPD marcada.<br/>✓ Mensaje verde recibido.",
+        "Nada se publica automáticamente: todo pasa primero por la revisión del profesor para que la web sea 100 % segura.",
+        "Envío registrado correctamente y a la espera de publicación en la Web Pública."
+    )
+
+    build_one(
+        "18F_GUIA_3_3_SUBIR_FOTO_CLASSROOM.pdf",
+        "Guía 3.3 · Descargar y entregar la foto en Classroom",
+        "GUÍA PASO A PASO · PASO 3.3 · ENTREGA",
+        "3.3 Descargar y subir la foto a Classroom",
+        "Cómo guardar la imagen con buen nombre y entregarla sin errores.",
+        AMBER, AMBER_BG, AMBER_BD,
+        [
+            "Pulsa <b>Descargar</b> sobre la imagen horizontal (16:9) que has creado en Nano Banana 3.",
+            "Comprueba en tu carpeta <b>Descargas</b> que el archivo se abre bien y no tiene texto raro ni marcas de agua.",
+            "Cámbiale el nombre a algo claro en minúsculas y sin espacios (ejemplo: <b>excursion-toledo.jpg</b> o <b>cafeteria-menu.jpg</b>).",
+            "Entra en <b>Google Classroom</b> → tarea de la Web del Centro de Mayores → <b>+ Añadir o crear</b> → <b>Archivo</b> → elige tu foto y pulsa <b>Entregar</b>."
+        ],
+        "Ejemplo de nombres correctos vs. nombres a evitar",
+        "✓ Correctos: <b>taller-pintura.jpg</b>, <b>excursion-segovia.jpg</b>, <b>normas-entrada.jpg</b>.<br/><br/>✗ Evitar: <b>Imagen de WhatsApp 2026-12-31 (3).jpg</b> (largo, con espacios y paréntesis).",
+        "Un nombre corto sin tildes ni espacios hace que la web cargue la foto a la primera en todos los móviles.",
+        "Foto descargada, bien nombrada y entregada en la tarea de Classroom."
+    )
+
+    build_one(
+        "18G_GUIA_4_1_REDACTAR_GUIA_PRACTICA_GEMINI.pdf",
+        "Guía 4.1 · Crear una guía práctica sencilla con Gemini",
+        "GUÍA PASO A PASO · PASO 4.1 · GEMINI",
+        "4.1 Redactar una guía práctica sencilla",
+        "Cómo pedir a Gemini una mini-guía de ayuda (cita médica, evitar estafas, transporte) en pasos muy claros.",
+        BLUE, BLUE_BG, BLUE_BD,
+        [
+            "Entra en <b>https://gemini.google.com/</b>.",
+            "Elige un tema útil para los compañeros del centro (ej.: pedir cita médica, detectar mensajes falsos, usar el abono transporte).",
+            "Pega el prompt de abajo en Gemini y revisa que todos los pasos sean reales y fáciles de seguir.",
+            "Guarda el texto limpio (puedes copiarlo al Formulario o llevarlo al paso <b>4.2</b> para ponerle voz)."
+        ],
+        "Prompt listo para copiar en Gemini",
+        "«Crea una guía muy sencilla de máximo 6 pasos numerados para personas mayores de 65 años sobre: [escribe aquí el tema, por ejemplo: cómo reconocer un SMS falso del banco].<br/><br/>Usa frases cortas, lenguaje cotidiano de España, cero palabras técnicas y termina con un consejo claro de seguridad.»",
+        "Siempre comprueba en clase que los pasos y teléfonos oficiales (012, 112, etc.) sean reales antes de publicarlos.",
+        "Una guía breve de 5–6 pasos lista para la sección Guías de Ayuda y para locutarla en el paso 4.2."
+    )
+
+    build_one(
+        "18H_GUIA_4_2_LOCUCION_AI_STUDIO.pdf",
+        "Guía 4.2 · Crear la locución clara en Google AI Studio",
+        "GUÍA PASO A PASO · PASO 4.2 · GOOGLE AI STUDIO",
+        "4.2 Crear la locución en español (AI Studio)",
+        "Convierte tu guía escrita en un audio de voz clara y pausada para poder escucharla sin leer.",
+        PURPLE, PURPLE_BG, PURPLE_BD,
+        [
+            "Entra en <b>https://aistudio.google.com/</b> con tu cuenta de Google.",
+            "En el menú de la izquierda, entra en la sección de <b>Audio / Speech</b> (generación de voz).",
+            "Elige una voz natural en <b>español de España</b> y ritmo pausado.",
+            "Pega el texto de tu guía (del paso 4.1) y añade la indicación de tono de abajo.",
+            "Escucha el audio completo, pulsa <b>Descargar</b> (MP3/WAV) y súbelo a <b>Google Classroom</b>."
+        ],
+        "Indicación de estilo de voz para pegar arriba del texto",
+        "«Lee este texto en español de España con voz cálida, tranquila, muy clara y pausada, haciendo pequeñas pausas entre cada paso numerado, pensada para personas mayores de 65 años.»",
+        "Evita textos demasiado largos: entre 30 y 60 segundos se escucha mucho más cómodo en el móvil.",
+        "Un archivo de audio claro en español listo para acompañar la guía en la Web Pública."
+    )
+
 
 if __name__ == "__main__":
     main()
