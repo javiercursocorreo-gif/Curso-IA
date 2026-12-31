@@ -132,16 +132,16 @@ def main():
         "Busca la foto real del Centro de Mayores Santa Eugenia, súbela a labs.google/flow y anímala con personas llegando (~8 s fijos).",
         BLUE, BLUE_BG, BLUE_BD,
         [
-            "Abre <b>Google Imágenes</b> y busca: <b>«Centro Municipal de Mayores Santa Eugenia Madrid»</b> (sale la primera foto del Ayuntamiento de Madrid). Pulsa botón derecho → <b>Guardar imagen como...</b> y llámala <b>fachada-centro.jpg</b>.",
-            "Comprueba que en la foto real NO salgan caras reconocibles en primer plano (por privacidad RGPD).",
+            "Abre <b>Google</b>, busca <b>«Centro Municipal de Mayores Santa Eugenia Madrid»</b>, pincha en la pestaña <b>«Imágenes»</b> y verás la primera foto del Ayuntamiento de Madrid.",
+            "Descarga la imagen (si te sale <b>Guardar imagen</b>, déjala en la carpeta <b>Descargas</b> sin cambiar de sitio para encontrarla rápido). Comprueba que no salgan caras en primer plano.",
             "Entra en <a href='https://labs.google/flow' color='#1D4ED8'><u><b>https://labs.google/flow</b></u></a> (<b>NO</b> entres en Flow TV) y pulsa <b>«+ New project»</b>.",
-            "Pulsa el botón <b>«+»</b> (modo <b>Frames to Video</b>) y sube tu foto <b>fachada-centro.jpg</b> como fotograma inicial.",
+            "Pulsa el botón <b>«+»</b> (modo <b>Frames to Video</b>) y sube la imagen desde tu carpeta <b>Descargas</b> como fotograma inicial.",
             "Pega el prompt de abajo y genera el vídeo. Recuerda: <b>la duración es fija (~8 segundos por clip)</b> y consume ~12 créditos de los 50 diarios.",
-            "Pulsa <b>Descargar</b>, guárdalo como <b>2_video_bienvenida.mp4</b> y súbelo luego con los otros 2 archivos en el paso <b>1.4</b>."
+            "Descarga el vídeo generado (<b>2_video_bienvenida.mp4</b>) y súbelo luego con los otros 2 archivos en el paso <b>1.4</b>."
         ],
-        "Prompt listo para copiar en Google Flow Vídeo (fachada real + gente)",
-        "«Slow, smooth cinematic push-in camera movement toward the entrance of this exact building, cleanly enhanced to crisp natural daylight HD sharpness. Keep the exact facade, blue balcony band, green ground-floor windows, red walkway and architecture completely unchanged.<br/><br/>Add a small group of friendly Spanish senior citizens (around 65-75 years old) walking peacefully and smiling naturally along the red walkway toward the entrance door, seen from a natural medium-wide distance.<br/><br/>Warm sunny morning daylight, gentle breeze moving the tree branches, realistic natural video, NO text overlays, NO logos, NO flicker.»",
-        "La foto oficial del Ayuntamiento tiene tamaño pequeño, pero Google Flow la anima y mejora la nitidez automáticamente al generar el vídeo (~8 segundos fijos).",
+        "Prompt listo para copiar en Google Flow Vídeo (fachada real + gente + 16:9 sin bordes negros)",
+        "«Slow, smooth cinematic push-in camera movement toward the entrance of this exact building, cleanly enhanced to crisp natural daylight HD sharpness in FULL 16:9 widescreen edge-to-edge. Outpaint and naturally continue the building facade, sky, trees, green lawn and red walkway to fill the left and right sides completely — NO black bars, NO pillarbox borders, NO empty margins.<br/><br/>Keep the exact facade, blue balcony band, green ground-floor windows, red walkway and architecture completely unchanged. Add a small group of friendly Spanish senior citizens (around 65-75 years old) walking peacefully and smiling naturally along the red walkway toward the entrance door, seen from a natural medium-wide distance.<br/><br/>Warm sunny morning daylight, gentle breeze moving the tree branches, realistic natural video, NO text overlays, NO logos, NO flicker.»",
+        "La foto del Ayuntamiento es cuadrada/pequeña y al meterla en 16:9 pueden aparecer dos franjas negras a los lados: el prompt ya le ordena a Google Flow rellenar los laterales con la propia escena para que no salgan bordes negros (~8 s fijos).",
         "1 vídeo corto realista (~8 s) con la fachada real del Centro de Mayores Santa Eugenia listo para el montaje final."
     )
 
