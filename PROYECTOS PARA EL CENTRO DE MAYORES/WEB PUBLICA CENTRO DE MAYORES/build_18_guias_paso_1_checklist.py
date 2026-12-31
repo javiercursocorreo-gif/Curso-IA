@@ -111,7 +111,7 @@ def main():
         "Crea un resumen en voz clara y cercana (1 minuto) presentando el Centro de Mayores Santa Eugenia.",
         PURPLE, PURPLE_BG, PURPLE_BD,
         [
-            "Entra en <b>https://notebooklm.google.com/</b> con tu cuenta de Google.",
+            "Entra en <a href='https://notebooklm.google.com/' color='#1D4ED8'><u><b>https://notebooklm.google.com/</b></u></a> con tu cuenta de Google.",
             "Pulsa <b>«+ Nuevo cuaderno»</b>.",
             "Añade como fuente un texto breve (o copia el texto de abajo en <b>«Texto copiado»</b>) con los talleres, excursiones, cafetería y horarios del centro.",
             "En el panel derecho (<b>Studio</b>), pulsa <b>«Resumen de audio»</b> (<i>Audio Overview</i>) y elige idioma <b>Español</b>.",
@@ -134,7 +134,7 @@ def main():
         [
             "Abre <b>Google Imágenes</b> y busca: <b>«Centro Municipal de Mayores Santa Eugenia Madrid»</b> (sale la primera foto del Ayuntamiento de Madrid). Pulsa botón derecho → <b>Guardar imagen como...</b> y llámala <b>fachada-centro.jpg</b>.",
             "Comprueba que en la foto real NO salgan caras reconocibles en primer plano (por privacidad RGPD).",
-            "Entra en <b>https://labs.google/flow</b> (<b>NO</b> entres en Flow TV) y pulsa <b>«+ New project»</b>.",
+            "Entra en <a href='https://labs.google/flow' color='#1D4ED8'><u><b>https://labs.google/flow</b></u></a> (<b>NO</b> entres en Flow TV) y pulsa <b>«+ New project»</b>.",
             "Pulsa el botón <b>«+»</b> (modo <b>Frames to Video</b>) y sube tu foto <b>fachada-centro.jpg</b> como fotograma inicial.",
             "Pega el prompt de abajo y genera el vídeo. Recuerda: <b>la duración es fija (~8 segundos por clip)</b> y consume ~12 créditos de los 50 diarios.",
             "Pulsa <b>Descargar</b>, guárdalo como <b>2_video_bienvenida.mp4</b> y súbelo luego con los otros 2 archivos en el paso <b>1.4</b>."
@@ -153,7 +153,7 @@ def main():
         "Crea una música instrumental alegre y suave (30 segundos) sin voz para acompañar la bienvenida.",
         AMBER, AMBER_BG, AMBER_BD,
         [
-            "Entra en <b>https://aistudio.google.com/</b> (<b>NO</b> entres por labs.google/flow para música).",
+            "Entra en <a href='https://aistudio.google.com/' color='#1D4ED8'><u><b>https://aistudio.google.com/</b></u></a> (<b>NO</b> entres por labs.google/flow para música).",
             "En el menú de la izquierda, pulsa <b>«Audio»</b>.",
             "Elige el modelo <b>«Lyria 4»</b>.",
             "Pega el prompt musical de abajo (sin subir ninguna imagen ni audio) y pulsa generar.",
@@ -174,7 +174,7 @@ def main():
         "Convierte apuntes sueltos en un texto claro, corto y fácil de leer antes de pegarlo en el Formulario.",
         BLUE, BLUE_BG, BLUE_BD,
         [
-            "Entra en <b>https://gemini.google.com/</b>.",
+            "Entra en <a href='https://gemini.google.com/' color='#1D4ED8'><u><b>https://gemini.google.com/</b></u></a>.",
             "Copia y pega el prompt de abajo sustituyendo lo que está entre corchetes por tus datos reales.",
             "Lee el resultado en voz alta: comprueba que no falte fecha, hora, lugar ni precio (y que NO haya DNI ni teléfonos privados).",
             "Pulsa <b>Copiar</b> en la respuesta de Gemini y pégala en el <b>Formulario de entrada de datos</b>."
@@ -232,7 +232,7 @@ def main():
         "Cómo pedir a Gemini una mini-guía de ayuda (cita médica, evitar estafas, transporte) en pasos muy claros.",
         BLUE, BLUE_BG, BLUE_BD,
         [
-            "Entra en <b>https://gemini.google.com/</b>.",
+            "Entra en <a href='https://gemini.google.com/' color='#1D4ED8'><u><b>https://gemini.google.com/</b></u></a>.",
             "Elige un tema útil para los compañeros del centro (ej.: pedir cita médica, detectar mensajes falsos, usar el abono transporte).",
             "Pega el prompt de abajo en Gemini y revisa que todos los pasos sean reales y fáciles de seguir.",
             "Guarda el texto limpio (puedes copiarlo al Formulario o llevarlo al paso <b>4.2</b> para ponerle voz)."
@@ -251,7 +251,7 @@ def main():
         "Convierte tu guía escrita en un audio de voz clara y pausada para poder escucharla sin leer.",
         PURPLE, PURPLE_BG, PURPLE_BD,
         [
-            "Entra en <b>https://aistudio.google.com/</b> con tu cuenta de Google.",
+            "Entra en <a href='https://aistudio.google.com/' color='#1D4ED8'><u><b>https://aistudio.google.com/</b></u></a> con tu cuenta de Google.",
             "En el menú de la izquierda, entra en la sección de <b>Audio / Speech</b> (generación de voz).",
             "Elige una voz natural en <b>español de España</b> y ritmo pausado.",
             "Pega el texto de tu guía (del paso 4.1) y añade la indicación de tono de abajo.",
