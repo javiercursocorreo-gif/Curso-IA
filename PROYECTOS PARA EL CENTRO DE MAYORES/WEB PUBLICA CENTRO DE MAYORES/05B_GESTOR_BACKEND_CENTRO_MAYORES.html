@@ -254,9 +254,6 @@
           <div class="big">💻 Código total de la web: <span id="totalLinesVal">—</span> líneas</div>
           <div class="sub"><span id="totalFilesVal">—</span> archivos (.html, .gs, .json, .js, .css) · Actualizado: <span id="linesUpdatedVal">—</span></div>
         </div>
-        <div class="info-box">
-          💡 <strong>Cómo funciona hoy:</strong> los <strong>textos</strong> del Formulario <code>15_</code> llegan al Google Sheet y los lees cómodamente en la pestaña <strong>📥 2. Entradas del Formulario (Tarjetas)</strong>. Las <strong>fotos, vídeos y audios</strong> llegan por Google Classroom.
-        </div>
       </div>
     </section>
 
@@ -264,16 +261,18 @@
     <section class="tab-panel" id="tab-visor">
       <div class="card">
         <h2>📥 Visor de Tarjetas (Google Sheet del Formulario)</h2>
-        <p class="muted">Introduce el código de clase para cargar tus filas de Google Sheets en formato de <strong>tarjetas grandes y legibles</strong> (sin mover barras horizontales).</p>
+        <p class="muted">Lectura directa de tus filas de Google Sheets en formato de <strong>tarjetas grandes y legibles</strong> usando tu <strong>clave de Profesor</strong> (los alumnos NO pueden leer estos envíos con el código de clase).</p>
         <div class="auth-bar">
-          <input id="pinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Código de clase">
           <select id="estadoFilter">
             <option value="">Todos los estados</option>
             <option value="pendiente" selected>Solo pendientes</option>
           </select>
           <button class="btn btn-blue" onclick="cargarTarjetas()">🔄 Cargar envíos</button>
         </div>
-        <div class="status-msg" id="visorStatus">Escribe el código de clase y pulsa «Cargar envíos». El código no se guarda en ningún archivo.</div>
+        <div class="status-msg" id="visorStatus">Pulsa «Cargar envíos» para leer las propuestas desde Google Sheets. Tu clave de Profesor solo vive en memoria.</div>
+        <div class="info-box">
+          💡 <strong>Cómo funciona hoy:</strong> los <strong>textos</strong> del Formulario <code>15_</code> llegan al Google Sheet y los lees cómodamente aquí en formato de tarjetas. Las <strong>fotos, vídeos y audios</strong> llegan por Google Classroom.
+        </div>
         <div class="entry-grid" id="entryGrid"></div>
       </div>
     </section>
@@ -371,16 +370,18 @@
       window._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
     }
 
-    let profUnlocked = false;
+    let profKey = '';
     function openTab(id, btn) {
-      if ((id === 'visor' || id === 'losetas') && !profUnlocked) {
+      if ((id === 'visor' || id === 'losetas') && !profKey) {
         const clave = prompt('🔒 Área privada del Profesor.\nIntroduce tu clave de Profesor:');
         if (clave === null) return;
-        if (clave.trim() !== 'jgr') {
+        const limpio = clave.trim();
+        if (!limpio) return;
+        if (limpio !== 'jgr') {
           toast('❌ Clave de Profesor incorrecta');
           return;
         }
-        profUnlocked = true;
+        profKey = limpio;
         toast('🔓 Modo Profesor activado (solo en memoria)');
         document.querySelectorAll('.tab-btn').forEach(b => {
           b.textContent = b.textContent.replace('🔒', '🔓');
@@ -486,11 +487,11 @@
     }
 
     async function cargarTarjetas() {
-      const pin = document.getElementById('pinInput').value.trim();
+      const pin = profKey;
       const estado = document.getElementById('estadoFilter').value;
       const status = document.getElementById('visorStatus');
       const grid = document.getElementById('entryGrid');
-      if (!pin) { status.textContent = '⚠️ Escribe primero el código de clase.'; return; }
+      if (!pin) { status.textContent = '⚠️ Desbloquea primero la pestaña con tu clave de Profesor.'; return; }
       status.textContent = '⏳ Leyendo Google Sheet...';
       grid.innerHTML = '';
       try {

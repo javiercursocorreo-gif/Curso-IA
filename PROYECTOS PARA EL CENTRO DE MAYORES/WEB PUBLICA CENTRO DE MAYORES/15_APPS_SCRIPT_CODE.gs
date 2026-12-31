@@ -137,19 +137,21 @@ function doPost(e) {
 }
 
 /**
- * Lectura segura de propuestas desde Antigravity o el panel del profesor.
- * Uso: GET ?pin=2026  (opcional: &estado=pendiente)
+ * Lectura segura de propuestas SOLO para el profesor desde el Backend (05B) o Antigravity.
+ * Requiere configurar en Propiedades del script:
+ *   Clave: PIN_PROFESOR   Valor: (tu clave privada de profesor, distinta de PIN_AULA)
+ * Uso: GET ?pin=CLAVE_PROFESOR  (opcional: &estado=pendiente)
  */
 function doGet(e) {
   try {
     const params = (e && e.parameter) ? e.parameter : {};
     const props = PropertiesService.getScriptProperties();
-    const expectedPin = String(props.getProperty('PIN_AULA') || '').trim();
+    const expectedPin = String(props.getProperty('PIN_PROFESOR') || '').trim();
     if (!expectedPin) {
-      return jsonResponse({ ok: false, error: 'Falta configurar PIN_AULA en Propiedades del script.' });
+      return jsonResponse({ ok: false, error: 'Falta configurar PIN_PROFESOR en Propiedades del script.' });
     }
     if (String(params.pin || '').trim() !== expectedPin) {
-      return jsonResponse({ ok: false, error: 'Código incorrecto.' });
+      return jsonResponse({ ok: false, error: 'Clave de profesor incorrecta.' });
     }
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
