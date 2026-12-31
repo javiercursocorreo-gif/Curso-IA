@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checklist Secuencial (Pasos 1 → 4) · Web Centro de Mayores Santa Eugenia</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .back { color: #7dd3fc; text-decoration: none; font-weight: 800; font-size: 0.94rem; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 10px; padding: 8px 14px; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
+    .btn-sm:hover { border-color: #7dd3fc; color: #fff; }
+
+    .hero {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      padding: 4px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .hero h1 { font-size: clamp(1.45rem, 3vw, 2rem); margin-bottom: 6px; }
+    .hero p { color: #cbd5e1; font-size: 0.95rem; max-width: 680px; margin: 0 auto 14px; }
+
+    .prog-wrap { background: #0f172a; border: 1px solid #334155; border-radius: 999px; height: 18px; overflow: hidden; max-width: 520px; margin: 0 auto 6px; }
+    .prog-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #22c55e); transition: width 0.25s ease; }
+    .prog-txt { font-size: 0.85rem; font-weight: 800; color: #7dd3fc; }
+
+    .step-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      border-left: 6px solid var(--c, #38bdf8);
+      border-radius: 18px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .step-num {
+      width: 38px; height: 38px; border-radius: 999px;
+      background: var(--c, #0284c7); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.05rem; flex-shrink: 0;
+    }
+    .step-head h2 { font-size: 1.18rem; color: #fff; }
+    .step-sub { color: #94a3b8; font-size: 0.85rem; margin-left: auto; font-weight: 700; }
+
+    .check-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .check-item:hover { border-color: var(--c, #38bdf8); }
+    .check-item.done { background: rgba(20, 83, 45, 0.35); border-color: rgba(34, 197, 94, 0.6); }
+    .check-item input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; accent-color: #22c55e; flex-shrink: 0; cursor: pointer; }
+    .check-body { flex: 1; font-size: 0.95rem; color: #e2e8f0; }
+    .check-item.done .check-body strong { color: #86efac; }
+
+    .links-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .link-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: #fff;
+      background: var(--bg, #0284c7);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .link-btn:hover { filter: brightness(1.1); }
+
+    .done-banner {
+      display: none;
+      background: rgba(20, 83, 45, 0.55);
+      border: 2px solid #22c55e;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      color: #dcfce7;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .done-banner.show { display: block; }
+
+    @media print {
+      body { background: #fff; color: #0f172a; padding: 0; }
+      .topbar, .prog-wrap, .prog-txt { display: none; }
+      .hero, .step-card, .check-item { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+      .check-body, .hero p { color: #334155; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="12_HOJA_DE_RUTA_WEB_Y_9_HERRAMIENTAS_GOOGLE.html?v=20261231">← Volver a la Hoja de Ruta</a>
+      <div class="actions">
+        <button class="btn-sm" onclick="resetChecks()">🔄 Reiniciar checklist</button>
+        <button class="btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <span class="badge">GUÍA SECUENCIAL DE CLASE · SIN CÓDIGO</span>
+      <h1>✅ Checklist Paso a Paso (Pasos 1 → 4)</h1>
+      <p>Marca cada casilla conforme avances en orden desde el <strong>Punto 1</strong> hasta el <strong>Punto 4</strong>. Todo se guarda automáticamente en este dispositivo.</p>
+      <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+      <div class="prog-txt" id="progTxt">0 / 12 completados (0 %)</div>
+    </div>
+
+    <!-- PASO 1 -->
+    <section class="step-card" style="--c:#0284c7;">
+      <div class="step-head">
+        <span class="step-num">1</span>
+        <h2>Textos reales (Excursiones, talleres, menú, normas)</h2>
+        <span class="step-sub">Formulario + Gemini</span>
+      </div>
+      <label class="check-item"><input type="checkbox" data-id="c1"><span class="check-body"><strong>1.1 Abrir el Formulario de entrada de datos</strong> y elegir la sección que vas a rellenar (excursión, taller, menú, norma o aviso).</span></label>
+      <label class="check-item"><input type="checkbox" data-id="c2"><span class="check-body"><strong>1.2 Redactar o revisar el texto con Gemini</strong> para que sea claro, corto y fácil de leer para mayores.</span></label>
+      <label class="check-item"><input type="checkbox" data-id="c3"><span class="check-body"><strong>1.3 Introducir el Código de clase, marcar la casilla RGPD y pulsar Enviar</strong> (prohibido DNI, teléfonos privados o fotos sin permiso).</span></label>
+      <div class="links-row">
+        <a class="link-btn" style="--bg:#d97706;" href="15_FORMULARIO_ENTRADAS_WEB_MAYORES.html?v=20261230" target="_blank">📝 Abrir Formulario de entrada de datos ↗</a>
+        <a class="link-btn" style="--bg:#0284c7;" href="https://gemini.google.com/" target="_blank">✨ Abrir Gemini ↗</a>
+      </div>
+    </section>
+
+    <!-- PASO 2 -->
+    <section class="step-card" style="--c:#7c3aed;">
+      <div class="step-head">
+        <span class="step-num">2</span>
+        <h2>Bienvenida al Centro (Voz + Postal animada)</h2>
+        <span class="step-sub">NotebookLM + Flow + Lyria 4</span>
+      </div>
+      <label class="check-item"><input type="checkbox" data-id="c4"><span class="check-body"><strong>2.1 Abrir la Guía paso a paso (PDF)</strong> y preparar el guion y el audio de bienvenida en NotebookLM.</span></label>
+      <label class="check-item"><input type="checkbox" data-id="c5"><span class="check-body"><strong>2.2 Generar el vídeo corto</strong> en Google Flow Vídeo (escena + movimiento suave en un solo prompt).</span></label>
+      <label class="check-item"><input type="checkbox" data-id="c6"><span class="check-body"><strong>2.3 Generar la música de fondo</strong> en Google AI Studio → Audio → Lyria 4 y subir los 3 archivos a Classroom.</span></label>
+      <div class="links-row">
+        <a class="link-btn" style="--bg:#7c3aed;" href="16_GUIA_PASO_A_PASO_RADIO_Y_POSTALES.pdf?v=20261230y" target="_blank">📄 Guía paso a paso (PDF) ↗</a>
+        <a class="link-btn" style="--bg:#0f766e;" href="https://notebooklm.google.com/" target="_blank">📘 NotebookLM ↗</a>
+        <a class="link-btn" style="--bg:#2563eb;" href="https://labs.google/flow" target="_blank">🎬 Google Flow Vídeo ↗</a>
+        <a class="link-btn" style="--bg:#be185d;" href="https://aistudio.google.com/" target="_blank">🎵 AI Studio (Lyria 4) ↗</a>
+      </div>
+    </section>
+
+    <!-- PASO 3 -->
+    <section class="step-card" style="--c:#f59e0b;">
+      <div class="step-head">
+        <span class="step-num">3</span>
+        <h2>Fotos y portadas (Excursiones, talleres, cafetería)</h2>
+        <span class="step-sub">Nano Banana 3</span>
+      </div>
+      <label class="check-item"><input type="checkbox" data-id="c7"><span class="check-body"><strong>3.1 Elegir qué tarjeta o subtarjeta necesita foto</strong> revisando antes cómo se ve la Web Pública actual.</span></label>
+      <label class="check-item"><input type="checkbox" data-id="c8"><span class="check-body"><strong>3.2 Generar la imagen horizontal (16:9) sin texto ni marcas</strong> usando Nano Banana 3 (guía de ejercicios gratis).</span></label>
+      <label class="check-item"><input type="checkbox" data-id="c9"><span class="check-body"><strong>3.3 Descargar y entregar la foto</strong> en la tarea correspondiente de Classroom con nombre claro (sin espacios raros).</span></label>
+      <div class="links-row">
+        <a class="link-btn" style="--bg:#0284c7;" href="05_WEB_PUBLICA_CENTRO_MAYORES.html?v=20261231" target="_blank">🌐 Ver Web Pública actual ↗</a>
+        <a class="link-btn" style="--bg:#d97706;" href="../../CLASES/ECOSISTEMA_GOOGLE_IA/3.%20GOOGLE_FLOW/EJERCICIOS_NANO_BANANA_3_GRATIS_FLOW.pdf?v=20261219" target="_blank">🍌 Guía Nano Banana 3 (PDF) ↗</a>
+      </div>
+    </section>
+
+    <!-- PASO 4 -->
+    <section class="step-card" style="--c:#16a34a;">
+      <div class="step-head">
+        <span class="step-num">4</span>
+        <h2>Guías paso a paso, locución y revisión final</h2>
+        <span class="step-sub">Gemini + AI Studio + Cierre</span>
+      </div>
+      <label class="check-item"><input type="checkbox" data-id="c10"><span class="check-body"><strong>4.1 Redactar una guía práctica sencilla</strong> (p. ej., cita médica o evitar estafas) con Gemini en pasos numerados cortos.</span></label>
+      <label class="check-item"><input type="checkbox" data-id="c11"><span class="check-body"><strong>4.2 Crear la locución clara en español</strong> en Google AI Studio para que se pueda escuchar sin leer.</span></label>
+      <label class="check-item"><input type="checkbox" data-id="c12"><span class="check-body"><strong>4.3 Verificar que todo lo anterior está enviado</strong> y listo para que el profesor lo apruebe y publique en la Web Pública.</span></label>
+      <div class="links-row">
+        <a class="link-btn" style="--bg:#0284c7;" href="https://gemini.google.com/" target="_blank">✨ Abrir Gemini ↗</a>
+        <a class="link-btn" style="--bg:#0f766e;" href="https://aistudio.google.com/" target="_blank">🎙️ Google AI Studio (Voces) ↗</a>
+        <a class="link-btn" style="--bg:#16a34a;" href="05B_GESTOR_BACKEND_CENTRO_MAYORES.html?v=20261230" target="_blank">📊 Ver Estadísticas de uso ↗</a>
+      </div>
+    </section>
+
+    <div class="done-banner" id="doneBanner">
+      🎉 ¡Enhorabuena! Has completado los 4 pasos de la clase. Ya está todo listo para que el profesor revise y publique.
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'checklist_web_mayores_v1';
+    const boxes = Array.from(document.querySelectorAll('input[type="checkbox"][data-id]'));
+
+    function load() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+        boxes.forEach(cb => {
+          cb.checked = !!saved[cb.dataset.id];
+          cb.closest('.check-item').classList.toggle('done', cb.checked);
+        });
+      } catch (e) {}
+      updateProgress();
+    }
+
+    function save() {
+      const state = {};
+      boxes.forEach(cb => { state[cb.dataset.id] = cb.checked; });
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function updateProgress() {
+      const total = boxes.length;
+      const done = boxes.filter(cb => cb.checked).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progBar').style.width = pct + '%';
+      document.getElementById('progTxt').textContent = `${done} / ${total} completados (${pct} %)`;
+      document.getElementById('doneBanner').classList.toggle('show', done === total && total > 0);
+    }
+
+    function resetChecks() {
+      boxes.forEach(cb => {
+        cb.checked = false;
+        cb.closest('.check-item').classList.remove('done');
+      });
+      save();
+      updateProgress();
+    }
+
+    boxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        cb.closest('.check-item').classList.toggle('done', cb.checked);
+        save();
+        updateProgress();
+      });
+    });
+
+    load();
+  </script>
+</body>
+</html>
