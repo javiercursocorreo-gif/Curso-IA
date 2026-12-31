@@ -136,7 +136,7 @@ def main():
             "Descarga la imagen (si te sale <b>Guardar imagen</b>, déjala en la carpeta <b>Descargas</b> sin cambiar de sitio para encontrarla rápido). Comprueba que no salgan caras en primer plano.",
             "Entra en <a href='https://labs.google/flow' color='#1D4ED8'><u><b>https://labs.google/flow</b></u></a> (<b>NO</b> entres en Flow TV) y pulsa <b>«+ New project»</b>.",
             "Pulsa el botón <b>«+»</b> (modo <b>Frames to Video</b>) y sube la imagen desde tu carpeta <b>Descargas</b> como fotograma inicial.",
-            "Pega el prompt de abajo y genera el vídeo. Recuerda: <b>la duración es fija (~8 segundos por clip)</b> y consume ~12 créditos de los 50 diarios.",
+            "Pega el prompt de abajo y genera el vídeo. Luego te volverá a pedir <b>Aprobar</b>. Recuerda: <b>la duración es fija (~8 segundos por clip)</b> y consume ~12 créditos de los 50 diarios.",
             "Descarga el vídeo generado (<b>2_video_bienvenida.mp4</b>) y súbelo luego con los otros 2 archivos en el paso <b>1.4</b>."
         ],
         "Prompt listo para copiar en Google Flow Vídeo (fachada real + gente + 16:9 sin bordes negros)",
